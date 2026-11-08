@@ -865,22 +865,22 @@ dialog::backdrop {
   flex: 1;
   flex-direction: column;
   justify-content: space-evenly;
-  gap: 0.2rem;
-  margin: clamp(18px, 4vh, 56px) 0;
+  gap: 0.1rem;
+  margin: clamp(14px, 3vh, 40px) 0;
 }
 
 .menu-link {
   display: grid;
-  grid-template-columns: 1.15em 1fr;
-  gap: 0.55em;
+  grid-template-columns: 1.05em 1fr;
+  gap: 0.5em;
   align-items: center;
   width: 100%;
-  padding: 0.55em 12% 0.55em 0;
+  padding: 0.42em 12% 0.42em 0;
   border: 0;
   background: transparent;
   color: inherit;
   font-family: 'Jost', system-ui, sans-serif;
-  font-size: clamp(1.35rem, 2.7vw, 2.6rem);
+  font-size: clamp(1.05rem, 1.9vw, 1.75rem);
   font-weight: 300;
   line-height: 1.2;
   text-align: left;
