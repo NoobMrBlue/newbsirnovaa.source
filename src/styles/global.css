@@ -1793,8 +1793,9 @@ dialog::backdrop {
     transform: translate3d(0, -8vh, 0) rotate(0deg);
   }
   8% { opacity: 0.95; }
+  75% { opacity: 0.9; }
   100% {
-    opacity: 0.9;
+    opacity: 0;
     transform: translate3d(var(--drift, 0px), 108vh, 0) rotate(var(--spin, 360deg));
   }
 }

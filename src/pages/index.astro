@@ -344,6 +344,23 @@ const works = [
           <span>Mason Mau’s Portfolio<span class="sr-only"> (opens in a new tab)</span></span>
         </a>
 
+        <a class="menu-link" href="https://github.com/NoobMrBlue" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.61-3.37-1.18-3.37-1.18-.46-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.35 1.08 2.92.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.8c.85 0 1.71.12 2.51.34 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path>
+          </svg>
+          <span>GitHub<span class="sr-only"> (opens in a new tab)</span></span>
+        </a>
+
+        <button id="discord-copy" class="menu-link" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true" focusable="false">
+            <path d="M8.5 7.2c2-.9 5-.9 7 0M8.1 16.1c1.2.8 2.6 1.1 3.9 1.1s2.7-.3 3.9-1.1"></path>
+            <path d="M6.6 6.2A16 16 0 0 1 12 5.4c1.9 0 3.7.3 5.4.8 1.4 2.4 2.1 4.9 1.8 7.6-1.4 1.4-3.1 2.3-5 2.8l-1-1.5M9.8 15.1l-1 1.5c-1.9-.5-3.6-1.4-5-2.8-.3-2.7.4-5.2 1.8-7.6"></path>
+            <circle cx="9.2" cy="12" r="1" fill="currentColor" stroke="none"></circle>
+            <circle cx="14.8" cy="12" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span>Discord <small id="discord-copy-label" style="font-size:0.72em;opacity:0.7">(noobsirnova — click to copy)</small></span>
+        </button>
+
         <div class="menu-group">
           <button id="mywork-trigger" class="menu-link menu-link-toggle" type="button" aria-expanded="false" aria-controls="mywork-choices">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -705,6 +722,17 @@ const works = [
       item.addEventListener('mouseleave', () => { if (menuHint) menuHint.textContent = ''; });
       item.addEventListener('focusin', () => { if (menuHint) menuHint.textContent = text; });
       item.addEventListener('focusout', () => { if (menuHint) menuHint.textContent = ''; });
+    });
+
+    document.getElementById('discord-copy')?.addEventListener('click', async () => {
+      const label = document.getElementById('discord-copy-label');
+      try {
+        await navigator.clipboard.writeText('noobsirnova');
+        if (label) label.textContent = '(copied!)';
+      } catch {
+        if (label) label.textContent = '(noobsirnova)';
+      }
+      window.setTimeout(() => { if (label) label.textContent = '(noobsirnova — click to copy)'; }, 1800);
     });
 
     aboutTrigger?.addEventListener('click', () => {
