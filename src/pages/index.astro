@@ -326,7 +326,7 @@ const works = [
       </div>
 
       <nav class="menu-links" aria-label="Main navigation">
-        <a class="menu-link has-hint" href="https://links.cachefish.com/" target="_blank" rel="noopener noreferrer" data-hint="A curated collection of useful links and resources.">
+        <a class="menu-link" href="https://links.cachefish.com/" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="18" cy="5" r="2.6"></circle>
             <circle cx="6" cy="12" r="2.6"></circle>
@@ -336,7 +336,7 @@ const works = [
           <span>Linkcuration<span class="sr-only"> (opens in a new tab)</span></span>
         </a>
 
-        <a class="menu-link has-hint" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer" data-hint="Mason Mau’s portfolio — inspiration and help with the menu design.">
+        <a class="menu-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="8" r="4.2"></circle>
             <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
@@ -401,7 +401,6 @@ const works = [
         <p class="menu-credit">
           Inspiration and help from <a class="credit-highlight" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Mason Mau<span class="sr-only"> (opens in a new tab)</span></a> for helping out with the menu.
         </p>
-        <p id="menu-hint" class="menu-hint" aria-live="polite"></p>
         <p class="menu-ownership">Created by NewbSirNovaa. This website and its content cannot be stolen.</p>
       </footer>
     </div>
@@ -702,19 +701,8 @@ const works = [
       const open = myWorkTrigger.getAttribute('aria-expanded') === 'true';
       myWorkTrigger.setAttribute('aria-expanded', String(!open));
       myWorkChoices?.classList.toggle('is-open', !open);
-      myWorkChoices?.setAttribute('aria-hidden', String(open));
+    myWorkChoices?.setAttribute('aria-hidden', String(open));
     });
-
-    const menuHint = document.getElementById('menu-hint');
-    menuDialog?.querySelectorAll('.has-hint[data-hint]').forEach((item) => {
-      const text = item.getAttribute('data-hint') || '';
-      item.addEventListener('mouseenter', () => { if (menuHint) menuHint.textContent = text; });
-      item.addEventListener('mouseleave', () => { if (menuHint) menuHint.textContent = ''; });
-      item.addEventListener('focusin', () => { if (menuHint) menuHint.textContent = text; });
-      item.addEventListener('focusout', () => { if (menuHint) menuHint.textContent = ''; });
-    });
-
-
 
     aboutTrigger?.addEventListener('click', () => {
       closeDialog(menuDialog);

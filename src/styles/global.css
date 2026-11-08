@@ -1878,16 +1878,3 @@ dialog::backdrop {
 
 
 
-.menu-hint {
-  margin: 0.55rem 0 0;
-  min-height: 1.4em;
-  color: color-mix(in srgb, var(--fg) 72%, transparent);
-  font-size: clamp(0.7rem, 0.78vw, 0.8rem);
-  line-height: 1.45;
-  text-align: center;
-  transition: opacity 0.18s ease;
-}
-
-.menu-hint:empty {
-  opacity: 0;
-}
