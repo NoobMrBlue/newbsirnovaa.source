@@ -23,6 +23,8 @@
 }
 
 :root {
+  --credit-link: #1f6fe5;
+  --credit-link-bg: rgba(31, 111, 229, 0.1);
   --bg: #ffffff;
   --fg: #171715;
   --muted: #6f6f69;
@@ -54,6 +56,8 @@
 }
 
 :root[data-theme='dark'] {
+  --credit-link: #79b8ff;
+  --credit-link-bg: rgba(121, 184, 255, 0.14);
   --bg: #191a19;
   --fg: #eeede7;
   --muted: #a4a49c;
@@ -86,6 +90,8 @@
 /* ---------- Seasonal easter egg: autumn ---------- */
 
 :root[data-theme='dark'][data-easter='autumn'] {
+  --credit-link: #ffb35c;
+  --credit-link-bg: rgba(255, 179, 92, 0.15);
   --bg: #1b1310;
   --fg: #f6e7d4;
   --muted: #c0a288;
@@ -115,6 +121,8 @@
 }
 
 :root[data-theme='light'][data-easter='autumn'] {
+  --credit-link: #c75a12;
+  --credit-link-bg: rgba(199, 90, 18, 0.12);
   --bg: #fbf4e8;
   --fg: #3a2a1c;
   --muted: #8a6f57;
@@ -951,17 +959,40 @@ dialog::backdrop {
   margin: 0.9rem 0 0;
   color: var(--muted);
   font-size: clamp(0.72rem, 0.8vw, 0.82rem);
+  line-height: 1.55;
   text-align: center;
 }
 
-.menu-credit a {
+.menu-credit a,
+.credit-highlight {
+  color: var(--credit-link, var(--focus));
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--credit-link, var(--focus)) 55%, transparent);
+  font-weight: 400;
+  padding: 0.04em 0.28em;
+  margin: 0 -0.08em;
+  border-radius: 999px;
+  background: var(--credit-link-bg, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: color 0.18s ease, background-color 0.18s ease, text-decoration-color 0.18s ease;
 }
 
-.menu-credit a:hover {
+.menu-credit a:hover,
+.credit-highlight:hover {
   color: var(--fg);
+  background: color-mix(in srgb, var(--credit-link, var(--focus)) 18%, transparent);
+  text-decoration-color: var(--credit-link, var(--focus));
+}
+
+.menu-ownership {
+  margin: 0.55rem 0 0;
+  color: color-mix(in srgb, var(--muted) 68%, transparent);
+  font-size: clamp(0.66rem, 0.72vw, 0.74rem);
+  line-height: 1.45;
+  text-align: center;
 }
 
 .about-dialog {
@@ -1667,20 +1698,49 @@ dialog::backdrop {
   }
 }
 
+.menu-link-toggle span::after {
+  content: '';
+  display: inline-block;
+  width: 0.38em;
+  height: 0.38em;
+  margin-left: 0.45em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.55;
+  transform: translateY(-0.12em) rotate(45deg);
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.menu-link-toggle[aria-expanded='true'] span::after {
+  opacity: 0.8;
+  transform: translateY(0.08em) rotate(-135deg);
+}
+
 .menu-group {
   display: flex;
   flex-direction: column;
 }
 
-.menu-choices[hidden] {
-  display: none;
+.menu-choices {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: grid-template-rows 0.28s ease, opacity 0.22s ease, transform 0.22s ease;
 }
 
-.menu-choices {
+.menu-choices.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.menu-choices-inner {
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  margin: -0.15rem 0 0.2rem calc(1.15em + 0.55em);
+  margin: 0 0 0.2rem calc(1.15em + 0.55em);
   padding-right: 12%;
 }
 
@@ -1705,7 +1765,7 @@ dialog::backdrop {
 }
 
 @media (max-width: 640px) {
-  .menu-choices {
+  .menu-choices-inner {
     margin-left: calc(1.15em + 0.45em);
     padding-right: 14%;
   }

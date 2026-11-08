@@ -344,16 +344,18 @@ const works = [
         </a>
 
         <div class="menu-group">
-          <button id="mywork-trigger" class="menu-link" type="button" aria-expanded="false" aria-controls="mywork-choices">
+          <button id="mywork-trigger" class="menu-link menu-link-toggle" type="button" aria-expanded="false" aria-controls="mywork-choices">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M14 4.2v9.6a4.3 4.3 0 1 1-3.7-4.3"></path>
               <path d="M14 4.2c.6 2.5 2.1 4.1 4.6 4.4"></path>
             </svg>
             <span>My work</span>
           </button>
-          <div id="mywork-choices" class="menu-choices" hidden>
-            <a class="menu-choice" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener noreferrer">Animating / NewbSirNova<span class="sr-only"> (opens in a new tab)</span></a>
-            <a class="menu-choice" href="https://www.tiktok.com/@noobmrblue" target="_blank" rel="noopener noreferrer">NoobMrBlue<span class="sr-only"> (opens in a new tab)</span></a>
+          <div id="mywork-choices" class="menu-choices" aria-hidden="true">
+            <div class="menu-choices-inner">
+              <a class="menu-choice" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener noreferrer">Animating / NewbSirNova<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="menu-choice" href="https://www.tiktok.com/@noobmrblue" target="_blank" rel="noopener noreferrer">NoobMrBlue<span class="sr-only"> (opens in a new tab)</span></a>
+            </div>
           </div>
         </div>
 
@@ -389,8 +391,9 @@ const works = [
           </button>
         </div>
         <p class="menu-credit">
-          Thanks to <a href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Mason Mau<span class="sr-only"> (opens in a new tab)</span></a>
+          Inspiration and help from <a class="credit-highlight" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Mason Mau<span class="sr-only"> (opens in a new tab)</span></a> for helping out with the menu.
         </p>
+        <p class="menu-ownership">Created by NewbSirNovaa. This website and its content cannot be stolen.</p>
       </footer>
     </div>
   </dialog>
@@ -669,7 +672,8 @@ const works = [
     myWorkTrigger?.addEventListener('click', () => {
       const open = myWorkTrigger.getAttribute('aria-expanded') === 'true';
       myWorkTrigger.setAttribute('aria-expanded', String(!open));
-      if (myWorkChoices) myWorkChoices.hidden = open;
+      myWorkChoices?.classList.toggle('is-open', !open);
+      myWorkChoices?.setAttribute('aria-hidden', String(open));
     });
 
     aboutTrigger?.addEventListener('click', () => {
