@@ -286,24 +286,19 @@ svg {
 .winter-scene {
   z-index: 1;
   background: transparent;
-  transform: translate3d(0, var(--tree-shift, 0px), 0);
-  transition: transform 0.08s linear;
-  will-change: transform;
 }
 
 .winter-scene::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent 30%, var(--bg) 88%);
+  background: linear-gradient(to bottom, transparent 36%, var(--bg) 92%);
 }
 
 .winter-art {
   width: 100%;
   height: 100%;
   opacity: var(--scene-opacity, 0.48);
-  transform-origin: 50% 100%;
-  transform: scaleY(calc(1 + (max(var(--tree-shift, 0px), calc(var(--tree-shift, 0px) * -1)) / 1400)));
 }
 
 .tree {
@@ -1432,8 +1427,6 @@ dialog::backdrop {
   overflow: hidden;
   pointer-events: none;
   opacity: 1;
-  transform: translate3d(0, var(--code-shift, 0px), 0);
-  will-change: transform;
 }
 
 .code-frag {
@@ -1555,4 +1548,63 @@ dialog::backdrop {
 :root[data-easter='autumn'] .sprout::before,
 :root[data-easter='autumn'] .sprout::after {
   background: color-mix(in srgb, var(--name-from) 28%, var(--name-to) 18%);
+}
+
+.scroll-arrows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.scroll-arrows svg + svg {
+  margin-top: -8px;
+  opacity: 0.55;
+}
+
+.showcase-arrows {
+  display: flex;
+  gap: clamp(14px, 3vw, 28px);
+  align-items: center;
+  margin-top: clamp(18px, 3vh, 28px);
+  color: var(--muted);
+}
+
+.showcase-arrows svg {
+  width: clamp(22px, 2.4vw, 30px);
+  height: clamp(22px, 2.4vw, 30px);
+  opacity: 0.72;
+  animation: cue-bob 2.4s ease-in-out infinite;
+}
+
+.showcase-arrows svg:nth-child(2) { animation-delay: 0.15s; opacity: 0.58; }
+.showcase-arrows svg:nth-child(3) { animation-delay: 0.3s; opacity: 0.44; }
+
+.confetti-root {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -14px;
+  border-radius: 2px;
+  opacity: 0.95;
+  will-change: transform, opacity;
+  animation: confetti-fall var(--dur, 3s) cubic-bezier(0.2, 0.6, 0.2, 1) forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+  }
+  8% { opacity: 0.95; }
+  100% {
+    opacity: 0.9;
+    transform: translate3d(var(--drift, 0px), 108vh, 0) rotate(var(--spin, 360deg));
+  }
 }

@@ -178,11 +178,16 @@ const works = [
           </button>
         </h1>
 
-        <a class="scroll-cue" href="#work">
-          <span>Scroll</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M12 4v15M6 13l6 6 6-6"></path>
-          </svg>
+        <a class="scroll-cue" href="#work" aria-label="Scroll to showcases">
+          <span>Showcases</span>
+          <span class="scroll-arrows" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M12 4v15M6 13l6 6 6-6"></path>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M12 4v15M6 13l6 6 6-6"></path>
+            </svg>
+          </span>
         </a>
 
         <footer class="credit">
@@ -194,10 +199,15 @@ const works = [
         <div class="works-inner">
           <header class="works-head">
             <p class="works-eyebrow">Portfolio</p>
-            <h2 class="works-title" id="work-title">My work</h2>
+            <h2 class="works-title" id="work-title">Showcases!</h2>
             <p class="works-lead">
-              Projects, videos and experiments I'm building. New pieces will appear here as they're finished.
+              Take a quick look at the stuff I do! This could include new videos created, animations or basic or complex creations from games or updates!
             </p>
+            <div class="showcase-arrows" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 4v14M6 12l6 6 6-6"></path></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 4v14M6 12l6 6 6-6"></path></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 4v14M6 12l6 6 6-6"></path></svg>
+            </div>
           </header>
 
           <div class="works-grid">
@@ -500,6 +510,38 @@ const works = [
     };
 
     nameEaster?.addEventListener('click', () => setSeason(!seasonOn()));
+
+    // Double-click the name for a small confetti burst.
+    const confettiRoot = document.createElement('div');
+    confettiRoot.className = 'confetti-root';
+    confettiRoot.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(confettiRoot);
+
+    const burstConfetti = () => {
+      if (reducedMotion.matches) return;
+      const colors = ['#f59e0b', '#ef4444', '#f97316', '#84cc16', '#38bdf8', '#f472b6', '#fde68a'];
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        const size = 6 + Math.random() * 8;
+        piece.style.left = `${8 + Math.random() * 84}%`;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size * (0.55 + Math.random() * 0.9)}px`;
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 220}px`);
+        piece.style.setProperty('--spin', `${Math.random() * 900 - 450}deg`);
+        piece.style.setProperty('--dur', `${2.4 + Math.random() * 1.8}s`);
+        piece.style.animationDelay = `${Math.random() * 0.25}s`;
+        confettiRoot.appendChild(piece);
+        window.setTimeout(() => piece.remove(), 4600);
+      }
+    };
+
+    nameEaster?.addEventListener('dblclick', (event) => {
+      event.preventDefault();
+      burstConfetti();
+    });
     syncSeasonControl();
 
     const unlockScroll = () => {
@@ -561,22 +603,11 @@ const works = [
       link.addEventListener('click', () => closeDialog(menuDialog));
     });
 
-    // Move the tree line and code layer gently with scroll so roots feel connected to the works section.
+    // Keep background layers static on scroll.
     const winterScene = document.querySelector('.winter-scene');
     const codeLayer = document.querySelector('.code-rain');
-    const syncTreeScroll = () => {
-      if (reducedMotion.matches) return;
-      const y = window.scrollY;
-      if (winterScene instanceof HTMLElement) {
-        const shift = Math.min(y * 0.18, 220);
-        winterScene.style.setProperty('--tree-shift', `${-shift}px`);
-      }
-      if (codeLayer instanceof HTMLElement) {
-        codeLayer.style.setProperty('--code-shift', `${Math.min(y * 0.04, 70)}px`);
-      }
-    };
-    syncTreeScroll();
-    window.addEventListener('scroll', syncTreeScroll, { passive: true });
+    winterScene?.style.removeProperty('--tree-shift');
+    codeLayer?.style.removeProperty('--code-shift');
 
     // Subtle, constantly changing code fragments in the background.
     const codeRain = document.querySelectorAll('.code-frag');
