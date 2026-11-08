@@ -1875,113 +1875,18 @@ dialog::backdrop {
   }
 }
 
-.suggest-section {
-  margin-top: clamp(22px, 4vh, 34px);
+
+
+.menu-hint {
+  margin: 0.55rem 0 0;
+  min-height: 1.4em;
+  color: color-mix(in srgb, var(--fg) 72%, transparent);
+  font-size: clamp(0.7rem, 0.78vw, 0.8rem);
+  line-height: 1.45;
+  text-align: center;
+  transition: opacity 0.18s ease;
 }
 
-.suggest-trigger {
-  padding: 0.7rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  color: var(--fg);
-  cursor: pointer;
-  font-size: 0.95rem;
-  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.suggest-trigger:hover,
-.suggest-trigger[aria-expanded='true'] {
-  transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--credit-link, var(--focus)) 45%, transparent);
-  background: color-mix(in srgb, var(--credit-link, var(--focus)) 8%, var(--bg));
-}
-
-.suggest-box {
-  margin-top: 14px;
-  max-width: min(560px, 100%);
-}
-
-.suggest-box[hidden] { display: none; }
-
-.envelope {
-  position: relative;
-  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
-  border-radius: 18px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--panel, var(--bg)) 88%, var(--bg)), var(--bg));
-  box-shadow: 0 14px 34px color-mix(in srgb, #000 10%, transparent);
-  overflow: hidden;
-  transform-origin: 50% 100%;
-  transition: transform 0.35s ease, opacity 0.35s ease;
-}
-
-.envelope-flap {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 54px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--credit-link, var(--focus)) 16%, transparent), transparent);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  opacity: 0.9;
-  transform-origin: 50% 0;
-  transition: transform 0.35s ease;
-  pointer-events: none;
-}
-
-.envelope-body { position: relative; padding: 22px 18px 16px; }
-
-.suggest-title {
-  margin: 0 0 10px;
-  font-family: 'Handlee', 'Comic Sans MS', cursive;
-  font-size: 1.45rem;
-  font-weight: 400;
-}
-
-#suggest-text {
-  width: 100%;
-  resize: vertical;
-  min-height: 110px;
-  padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  color: var(--fg);
-}
-
-#suggest-text:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--credit-link, var(--focus)) 55%, transparent);
-  outline-offset: 2px;
-}
-
-.suggest-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 12px;
-}
-
-.suggest-status { color: var(--muted); font-size: 0.85rem; min-height: 1.2em; }
-
-.suggest-send {
-  padding: 0.62rem 1rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--credit-link, var(--focus));
-  color: #fff;
-  cursor: pointer;
-  font-weight: 400;
-}
-
-.suggest-box.is-sending .envelope-flap {
-  transform: perspective(500px) rotateX(-160deg);
-}
-
-.suggest-box.is-sending .envelope.is-sent {
-  animation: envelope-fly 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-@keyframes envelope-fly {
-  0% { transform: translateY(0) scale(1); opacity: 1; }
-  45% { transform: translateY(-10px) scale(0.98); opacity: 1; }
-  100% { transform: translateY(-120vh) scale(0.72) rotate(-4deg); opacity: 0; }
+.menu-hint:empty {
+  opacity: 0;
 }
