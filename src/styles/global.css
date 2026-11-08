@@ -1380,3 +1380,75 @@ dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Background code fragments ---------- */
+
+.code-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+}
+
+.code-frag {
+  position: absolute;
+  max-width: 32ch;
+  color: color-mix(in srgb, var(--fg) 38%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(10px, 0.82vw, 13px);
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--fg) 10%, transparent);
+  transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+  will-change: opacity, transform;
+  animation: code-drift var(--dur, 12s) ease-in-out infinite;
+}
+
+:root[data-theme='light'] .code-frag {
+  color: color-mix(in srgb, var(--fg) 28%, transparent);
+  opacity: 0;
+}
+
+:root[data-theme='dark'] .code-frag {
+  color: color-mix(in srgb, var(--fg) 46%, transparent);
+}
+
+:root[data-easter='autumn'] .code-frag {
+  color: color-mix(in srgb, var(--name-to, var(--accent)) 34%, var(--fg) 18%);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--name-from, var(--accent)) 14%, transparent);
+}
+
+@keyframes code-drift {
+  0%,
+  12%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+  }
+  28%,
+  72% {
+    opacity: 0.075;
+    transform: translate3d(var(--shift, 10px), -6px, 0) rotate(var(--rot, 0deg));
+  }
+}
+
+:root[data-theme='dark'] .code-frag {
+  animation-name: code-drift-dark;
+}
+
+@keyframes code-drift-dark {
+  0%,
+  12%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+  }
+  28%,
+  72% {
+    opacity: 0.055;
+    transform: translate3d(var(--shift, 10px), -6px, 0) rotate(var(--rot, 0deg));
+  }
+}

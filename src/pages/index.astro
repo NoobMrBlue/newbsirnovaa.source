@@ -126,6 +126,11 @@ const works = [
       </svg>
     </div>
 
+    <!-- Subtle code fragments in the background; animated by script below. -->
+    <div class="code-rain" aria-hidden="true">
+      {Array.from({ length: 22 }).map(() => <span class="code-frag"></span>)}
+    </div>
+
     <!-- Falling leaves, revealed by the name easter egg. -->
     <div class="autumn-leaves" aria-hidden="true">
       {Array.from({ length: 16 }).map(() => <span class="leaf"></span>)}
@@ -537,6 +542,55 @@ const works = [
     menuDialog?.querySelectorAll('a[href]').forEach((link) => {
       link.addEventListener('click', () => closeDialog(menuDialog));
     });
+
+    // Subtle, constantly changing code fragments in the background.
+    const codeRain = document.querySelectorAll('.code-frag');
+    const codeSnippets = [
+      'const nova = true;',
+      'if (darkMode) glow();',
+      'export default journey;',
+      'npm run build',
+      'git commit -m "create"',
+      '<NewbSirNovaa />',
+      'for (const season of years)',
+      'await fetch("/works")',
+      'function create() {}',
+      'theme === "autumn"',
+      'return <Portfolio />;',
+      'let ideas = [];',
+      'opacity: 0.05;',
+      'display: grid;',
+      'console.log("hello")',
+      'map((work) => work)',
+      'z-index: 1;',
+      'aria-hidden="true"',
+    ];
+
+    const pickSnippet = () => codeSnippets[Math.floor(Math.random() * codeSnippets.length)];
+
+    const placeCode = (frag, initial = false) => {
+      if (!(frag instanceof HTMLElement)) return;
+      frag.textContent = pickSnippet();
+      frag.style.left = `${Math.random() * 92 + 2}%`;
+      frag.style.top = `${Math.random() * 92 + 2}%`;
+      frag.style.setProperty('--rot', `${(Math.random() - 0.5) * 18}deg`);
+      frag.style.setProperty('--shift', `${(Math.random() - 0.5) * 24}px`);
+      const dur = 8 + Math.random() * 10;
+      frag.style.setProperty('--dur', `${dur}s`);
+      frag.style.animationDelay = initial ? `${-Math.random() * dur}s` : '0s';
+    };
+
+    if (codeRain.length && !reducedMotion.matches) {
+      codeRain.forEach((frag) => placeCode(frag, true));
+      window.setInterval(() => {
+        const frag = codeRain[Math.floor(Math.random() * codeRain.length)];
+        placeCode(frag);
+      }, 1400);
+    } else if (codeRain.length) {
+      codeRain.forEach((frag, index) => {
+        frag.textContent = codeSnippets[index % codeSnippets.length];
+      });
+    }
 
     aboutTrigger?.addEventListener('click', () => {
       closeDialog(menuDialog);
