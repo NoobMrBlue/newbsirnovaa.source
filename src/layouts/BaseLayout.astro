@@ -15,12 +15,12 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : As
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" id="theme-color" />
+    <meta name="theme-color" content="#191a19" id="theme-color" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -39,13 +39,14 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : As
     <title>{title}</title>
 
     <script is:inline>
-      // White is the default. Only a saved choice switches the site to dark mode.
+      // Dark mode first on initial visit. Light mode is only used after an explicit saved choice.
       (() => {
+        const root = document.documentElement;
         try {
-          const stored = localStorage.getItem('theme');
-          document.documentElement.dataset.theme = stored === 'dark' ? 'dark' : 'light';
+          const stored = localStorage.getItem('newbsirnovaa-theme');
+          root.dataset.theme = stored === 'light' ? 'light' : 'dark';
         } catch {
-          document.documentElement.dataset.theme = 'light';
+          root.dataset.theme = 'dark';
         }
       })();
     </script>

@@ -126,39 +126,52 @@ const works = [
       </svg>
     </div>
 
+    <!-- Falling leaves, revealed by the name easter egg. -->
+    <div class="autumn-leaves" aria-hidden="true">
+      {Array.from({ length: 16 }).map(() => <span class="leaf"></span>)}
+    </div>
+
     <main class="page">
       <section class="landing" id="top" aria-labelledby="site-name">
-        <h1 id="site-name" class="sr-only">NewbSirNovaa</h1>
-
-        <!--
-        This is the custom name artwork. To use the image you attach, replace this
-        <svg> block with:
-        <img class="name-image" src="/name-image.png" alt="NewbSirNovaa" ... />
-      -->
-      <svg
-        class="name-image"
-        viewBox="0 0 1400 360"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <defs>
-          <linearGradient id="name-gradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" class="name-stop"></stop>
-            <stop offset="0.56" class="name-stop"></stop>
-            <stop offset="1" class="name-stop-fade"></stop>
-          </linearGradient>
-        </defs>
-        <text
-          x="700"
-          y="196"
-          text-anchor="middle"
-          dominant-baseline="middle"
-          textLength="1240"
-          lengthAdjust="spacingAndGlyphs"
-          fill="url(#name-gradient)"
-          class="name-text">NewbSirNovaa</text>
-      </svg>
+        <h1 id="site-name" class="name-heading">
+          <!--
+          Clicking the name toggles the seasonal easter egg theme. To use the
+          image you attach, replace the <svg> block with:
+          <img class="name-image" src="/name-image.png" alt="" ... />
+        -->
+          <button
+            id="name-easter"
+            class="name-button"
+            type="button"
+            aria-pressed="false"
+            aria-label="NewbSirNovaa — toggle the autumn theme"
+          >
+            <svg
+              class="name-image"
+              viewBox="0 0 1400 360"
+              preserveAspectRatio="xMidYMid meet"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <defs>
+              <linearGradient id="name-gradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="name-stop"></stop>
+                <stop offset="0.58" class="name-stop-mid"></stop>
+                <stop offset="1" class="name-stop-fade"></stop>
+              </linearGradient>
+              </defs>
+              <text
+                x="700"
+                y="196"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                textLength="1240"
+                lengthAdjust="spacingAndGlyphs"
+                fill="url(#name-gradient)"
+                class="name-text">NewbSirNovaa</text>
+            </svg>
+          </button>
+        </h1>
 
         <a class="scroll-cue" href="#work">
           <span>Scroll</span>
@@ -229,8 +242,8 @@ const works = [
         id="theme-toggle"
         class="theme-toggle"
         type="button"
-        aria-label="Switch to dark mode"
-        aria-pressed="false"
+        aria-label="Switch to light mode"
+        aria-pressed="true"
       >
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="4"></circle>
@@ -330,7 +343,7 @@ const works = [
             class="switch"
             type="button"
             role="switch"
-            aria-checked="false"
+            aria-checked="true"
             aria-labelledby="dark-mode-label"
           >
             <span class="switch-thumb" aria-hidden="true"></span>
@@ -391,6 +404,9 @@ const works = [
     const menuClose = document.querySelector('[data-close-menu]');
     const aboutClose = document.querySelector('[data-close-about]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const THEME_KEY = 'newbsirnovaa-theme';
+    const SEASON_KEY = 'newbsirnovaa-season';
+    const SEASON = 'autumn';
 
     const currentTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
 
@@ -407,7 +423,7 @@ const works = [
       root.dataset.theme = next;
       if (persist) {
         try {
-          localStorage.setItem('theme', next);
+          localStorage.setItem(THEME_KEY, next);
         } catch {
           // Storage can be unavailable in private modes; the toggle still works.
         }
@@ -420,6 +436,48 @@ const works = [
     const toggleTheme = () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
     themeToggle?.addEventListener('click', toggleTheme);
     themeSwitch?.addEventListener('click', toggleTheme);
+
+    // --- Seasonal easter egg ------------------------------------------------
+    // Clicking the name toggles the current seasonal palette and falling leaves.
+    // Change SEASON + seasonal CSS tokens when you rotate themes each season.
+    const nameEaster = document.getElementById('name-easter');
+    const seasonLabel = SEASON.charAt(0).toUpperCase() + SEASON.slice(1);
+
+    try {
+      if (localStorage.getItem(SEASON_KEY) === SEASON) root.dataset.easter = SEASON;
+    } catch {
+      // The seasonal effect still works without storage.
+    }
+
+    const seasonOn = () => root.dataset.easter === SEASON;
+
+    const syncSeasonControl = () => {
+      const on = seasonOn();
+      nameEaster?.setAttribute('aria-pressed', String(on));
+      nameEaster?.setAttribute(
+        'aria-label',
+        on
+          ? `NewbSirNovaa — turn off the ${seasonLabel} theme`
+          : `NewbSirNovaa — activate the ${seasonLabel} theme`,
+      );
+    };
+
+    const setSeason = (on) => {
+      if (on) root.dataset.easter = SEASON;
+      else delete root.dataset.easter;
+
+      try {
+        if (on) localStorage.setItem(SEASON_KEY, SEASON);
+        else localStorage.removeItem(SEASON_KEY);
+      } catch {
+        // The seasonal effect still works without storage.
+      }
+
+      syncSeasonControl();
+    };
+
+    nameEaster?.addEventListener('click', () => setSeason(!seasonOn()));
+    syncSeasonControl();
 
     const unlockScroll = () => {
       if (!document.querySelector('dialog[open]')) root.classList.remove('has-dialog');

@@ -34,6 +34,9 @@
   --border: #dcdcd5;
   --menu-label: #8b8b84;
   --focus: #1c6fd6;
+  --accent: #6f6f69;
+  --name-from: #3b3b37;
+  --name-to: #3b3b37;
   --shadow: 0 24px 70px rgba(20, 20, 18, 0.16);
   --rail-w: clamp(48px, 8vw, 118px);
   --wave-a: #a9c8e8;
@@ -62,6 +65,9 @@
   --border: #3c3d38;
   --menu-label: #7c7d74;
   --focus: #8ab4ff;
+  --accent: #a4a49c;
+  --name-from: #c7c7bf;
+  --name-to: #c7c7bf;
   --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
   --wave-a: #33485c;
   --wave-b: #26333f;
@@ -75,6 +81,66 @@
   --scroll-thumb: #41443f;
   --scroll-thumb-hover: #5a5e57;
   color-scheme: dark;
+}
+
+/* ---------- Seasonal easter egg: autumn ---------- */
+
+:root[data-theme='dark'][data-easter='autumn'] {
+  --bg: #1b1310;
+  --fg: #f6e7d4;
+  --muted: #c0a288;
+  --name-from: #ffd27a;
+  --name-to: #e37a3c;
+  --rail-top: #3b2a1d;
+  --rail-bottom: #251a12;
+  --panel: #2f2218;
+  --panel-deep: #23180f;
+  --border: #4d3625;
+  --menu-label: #b5906c;
+  --focus: #f2b56a;
+  --accent: #edb06a;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.52);
+  --wave-a: #8a4a26;
+  --wave-b: #5e341c;
+  --sky-top: #241811;
+  --sky-bottom: #2f1e13;
+  --tree: #cba986;
+  --menu-wave-gray: #5c4430;
+  --menu-wave-blue: #a8653a;
+  --scene-opacity: 0.4;
+  --scroll-track: #1b1410;
+  --scroll-thumb: #5a4331;
+  --scroll-thumb-hover: #7c5d44;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'][data-easter='autumn'] {
+  --bg: #fbf4e8;
+  --fg: #3a2a1c;
+  --muted: #8a6f57;
+  --name-from: #c9762b;
+  --name-to: #a8441f;
+  --rail-top: #eeddc4;
+  --rail-bottom: #f7ecda;
+  --panel: #f4e6cf;
+  --panel-deep: #ecdcc2;
+  --border: #e3d0b4;
+  --menu-label: #a98a68;
+  --focus: #b4531f;
+  --accent: #b4531f;
+  --shadow: 0 24px 70px rgba(80, 45, 20, 0.2);
+  --wave-a: #e8b06b;
+  --wave-b: #f0c88e;
+  --sky-top: #fdf7ea;
+  --sky-bottom: #f4e4ca;
+  --tree: #8a6a4c;
+  --menu-wave-gray: #d9c3a3;
+  --menu-wave-blue: #e8b06b;
+  --scene-opacity: 0.44;
+  --scroll-track: #f8efe1;
+  --scroll-thumb: #d8c3a4;
+  --scroll-thumb-hover: #bfa383;
+  color-scheme: light;
 }
 
 *,
@@ -277,11 +343,15 @@ svg {
 }
 
 .name-stop {
-  stop-color: var(--name-ink);
+  stop-color: var(--name-from, var(--name-ink));
+}
+
+.name-stop-mid {
+  stop-color: var(--name-to, var(--name-ink));
 }
 
 .name-stop-fade {
-  stop-color: var(--name-ink);
+  stop-color: var(--name-to, var(--name-ink));
   stop-opacity: 0;
 }
 
@@ -972,6 +1042,115 @@ dialog::backdrop {
 }
 
 /* ---------- Motion ---------- */
+
+.name-heading {
+  margin: 0;
+}
+
+.name-button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.name-button:focus-visible {
+  outline-offset: 10px;
+  border-radius: 12px;
+}
+
+.name-button:hover .name-image {
+  filter: drop-shadow(0 0 24px color-mix(in srgb, var(--name-to) 22%, transparent));
+}
+
+:root[data-easter] .name-button .name-image {
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--name-to) 34%, transparent));
+}
+
+.autumn-leaves {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+:root[data-easter='autumn'] .autumn-leaves {
+  opacity: 1;
+}
+
+.leaf {
+  position: absolute;
+  top: -12vh;
+  left: calc(var(--i) * 6.25%);
+  width: clamp(10px, 1.1vw, 16px);
+  height: clamp(8px, 0.85vw, 12px);
+  border-radius: 2px 80% 18% 80%;
+  background: var(--leaf, #d97706);
+  box-shadow: inset -2px -1px 0 color-mix(in srgb, #000 16%, transparent);
+  opacity: 0;
+  transform: translate3d(0, -12vh, 0) rotate(0deg);
+  will-change: transform;
+}
+
+:root[data-easter='autumn'] .leaf {
+  opacity: 0.82;
+  animation: leaf-fall var(--dur, 12s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.leaf::after {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 48%;
+  width: 1px;
+  height: 70%;
+  background: color-mix(in srgb, #000 18%, transparent);
+  transform: rotate(16deg);
+}
+
+.leaf:nth-child(1) { --i: 0; --dur: 13s; --delay: -1s; --drift: 30px; --leaf: #c2410c; }
+.leaf:nth-child(2) { --i: 1; --dur: 15s; --delay: -9s; --drift: -24px; --leaf: #d97706; }
+.leaf:nth-child(3) { --i: 2; --dur: 11s; --delay: -4s; --drift: 40px; --leaf: #b45309; }
+.leaf:nth-child(4) { --i: 3; --dur: 16s; --delay: -12s; --drift: -34px; --leaf: #ea580c; }
+.leaf:nth-child(5) { --i: 4; --dur: 12s; --delay: -6s; --drift: 22px; --leaf: #ca8a04; }
+.leaf:nth-child(6) { --i: 5; --dur: 14s; --delay: -2s; --drift: -38px; --leaf: #9a3412; }
+.leaf:nth-child(7) { --i: 6; --dur: 17s; --delay: -10s; --drift: 28px; --leaf: #d97706; }
+.leaf:nth-child(8) { --i: 7; --dur: 11.5s; --delay: -7s; --drift: -20px; --leaf: #c2410c; }
+.leaf:nth-child(9) { --i: 8; --dur: 15.5s; --delay: -3s; --drift: 36px; --leaf: #92400e; }
+.leaf:nth-child(10) { --i: 9; --dur: 12.5s; --delay: -11s; --drift: -30px; --leaf: #ea580c; }
+.leaf:nth-child(11) { --i: 10; --dur: 16.5s; --delay: -5s; --drift: 26px; --leaf: #b45309; }
+.leaf:nth-child(12) { --i: 11; --dur: 13.5s; --delay: -8s; --drift: -42px; --leaf: #d97706; }
+.leaf:nth-child(13) { --i: 12; --dur: 11s; --delay: -13s; --drift: 34px; --leaf: #c2410c; }
+.leaf:nth-child(14) { --i: 13; --dur: 15s; --delay: -1.5s; --drift: -26px; --leaf: #ca8a04; }
+.leaf:nth-child(15) { --i: 14; --dur: 14s; --delay: -9.5s; --drift: 38px; --leaf: #9a3412; }
+.leaf:nth-child(16) { --i: 15; --dur: 12s; --delay: -6.5s; --drift: -22px; --leaf: #ea580c; }
+
+@keyframes leaf-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(var(--drift, 20px), 18vh, 0) rotate(90deg);
+  }
+  50% {
+    transform: translate3d(calc(var(--drift, 20px) * -0.55), 48vh, 0) rotate(180deg);
+  }
+  75% {
+    transform: translate3d(calc(var(--drift, 20px) * 0.7), 78vh, 0) rotate(270deg);
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0) rotate(360deg);
+  }
+}
 
 @keyframes wave-drift {
   from {
