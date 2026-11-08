@@ -339,7 +339,7 @@ svg {
 }
 
 .name-image {
-  width: min(100%, 1320px);
+  width: min(100%, 1250px);
   height: auto;
   overflow: visible;
   animation: name-arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both, name-float 8s ease-in-out 1s infinite;
@@ -347,7 +347,7 @@ svg {
 
 .name-text {
   font-family: 'Handlee', 'Comic Sans MS', cursive;
-  font-size: 250px;
+  font-size: 242px;
   letter-spacing: -0.02em;
 }
 
@@ -1654,6 +1654,8 @@ dialog::backdrop {
   margin-top: clamp(18px, 3vh, 28px);
   padding: 8px 18px;
   color: var(--muted);
+  cursor: default;
+  pointer-events: auto;
 }
 
 .showcase-arrows > svg {
