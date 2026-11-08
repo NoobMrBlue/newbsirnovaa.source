@@ -260,6 +260,24 @@ const works = [
 
       <span class="sheet-label" aria-hidden="true">MENU</span>
 
+      <div class="menu-wave" aria-hidden="true">
+        <svg viewBox="0 0 560 900" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <linearGradient id="menu-wave-a" x1="0" y1="0" x2="0.85" y2="1">
+              <stop offset="0" class="menu-wave-gray"></stop>
+              <stop offset="1" class="menu-wave-blue"></stop>
+            </linearGradient>
+            <linearGradient id="menu-wave-b" x1="0" y1="0" x2="0.85" y2="1">
+              <stop offset="0" class="menu-wave-gray-soft"></stop>
+              <stop offset="1" class="menu-wave-blue-soft"></stop>
+            </linearGradient>
+          </defs>
+          <path fill="url(#menu-wave-a)" d="M0 140C110 210 190 380 310 470S500 650 560 690V900H0Z"></path>
+          <path fill="url(#menu-wave-b)" d="M0 360C120 420 200 560 340 640S520 760 560 790V900H0Z"></path>
+          <path fill="none" stroke="url(#menu-wave-b)" stroke-width="2" d="M0 120C110 190 190 350 320 440S510 620 560 660"></path>
+        </svg>
+      </div>
+
       <nav class="menu-links" aria-label="Main navigation">
         <a class="menu-link" href="https://links.cachefish.com/" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">

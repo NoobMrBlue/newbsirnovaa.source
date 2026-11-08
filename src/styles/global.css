@@ -41,6 +41,8 @@
   --sky-top: #f7f8f9;
   --sky-bottom: #e8ebee;
   --tree: #656b72;
+  --menu-wave-gray: #c2c9d1;
+  --menu-wave-blue: #a9c8e8;
   --scene-opacity: 0.48;
   --scroll-track: #f4f4f2;
   --scroll-thumb: #c5c5bf;
@@ -66,6 +68,8 @@
   --sky-top: #141618;
   --sky-bottom: #1c1f22;
   --tree: #a7afb7;
+  --menu-wave-gray: #383e45;
+  --menu-wave-blue: #2f4a63;
   --scene-opacity: 0.34;
   --scroll-track: #171918;
   --scroll-thumb: #41443f;
@@ -640,7 +644,45 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+/* Decorative gradient waves behind the menu content. */
+.menu-wave {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.menu-wave svg {
+  width: 100%;
+  height: 100%;
+  animation: menu-wave-drift 22s ease-in-out infinite alternate;
+}
+
+.menu-wave-gray {
+  stop-color: var(--menu-wave-gray);
+  stop-opacity: 0.55;
+}
+
+.menu-wave-blue {
+  stop-color: var(--menu-wave-blue);
+  stop-opacity: 0.5;
+}
+
+.menu-wave-gray-soft {
+  stop-color: var(--menu-wave-gray);
+  stop-opacity: 0.32;
+}
+
+.menu-wave-blue-soft {
+  stop-color: var(--menu-wave-blue);
+  stop-opacity: 0.3;
+}
+
 .menu-close {
+  position: relative;
+  z-index: 2;
   align-self: flex-start;
   width: clamp(34px, 4vw, 46px);
   margin: 0 0 clamp(18px, 4vh, 40px);
@@ -664,6 +706,7 @@ dialog::backdrop {
 
 .sheet-label {
   position: absolute;
+  z-index: 1;
   top: 50%;
   right: clamp(10px, 2vw, 24px);
   color: var(--menu-label);
@@ -678,6 +721,7 @@ dialog::backdrop {
 
 .menu-links {
   position: relative;
+  z-index: 2;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -718,6 +762,8 @@ dialog::backdrop {
 }
 
 .menu-footer {
+  position: relative;
+  z-index: 2;
   margin-top: auto;
   padding-top: 1rem;
 }
@@ -733,22 +779,29 @@ dialog::backdrop {
 .switch {
   position: relative;
   flex: 0 0 auto;
-  width: 2.7rem;
-  height: 1.55rem;
+  width: 2.8rem;
+  height: 1.6rem;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1.5px solid color-mix(in srgb, var(--fg) 34%, transparent);
   border-radius: 999px;
-  background: var(--panel-deep);
+  background: color-mix(in srgb, var(--fg) 6%, var(--panel));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 7%, transparent);
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.switch:hover {
+  border-color: color-mix(in srgb, var(--fg) 52%, transparent);
 }
 
 .switch-thumb {
   position: absolute;
   top: 50%;
   left: 3px;
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 1.15rem;
+  height: 1.15rem;
   border-radius: 50%;
   background: var(--fg);
   transform: translateY(-50%);
@@ -756,11 +809,11 @@ dialog::backdrop {
 }
 
 .switch[aria-checked='true'] {
-  background: color-mix(in srgb, var(--fg) 18%, var(--panel-deep));
+  background: color-mix(in srgb, var(--fg) 18%, var(--panel));
 }
 
 .switch[aria-checked='true'] .switch-thumb {
-  transform: translate(1.08rem, -50%);
+  transform: translate(1.1rem, -50%);
 }
 
 .menu-credit {
@@ -926,6 +979,15 @@ dialog::backdrop {
   }
   to {
     transform: translateX(0.6%);
+  }
+}
+
+@keyframes menu-wave-drift {
+  from {
+    transform: translateX(-1.6%);
+  }
+  to {
+    transform: translateX(1%);
   }
 }
 

@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="32" fill="#ef6b63"/>
-  <rect x="20.5" y="21" width="23" height="23" rx="3.5" fill="none" stroke="#f2f1ed" stroke-width="2.4"/>
-  <path d="M20.5 27.5h23M27 21v6.5M37 21v6.5" fill="none" stroke="#f2f1ed" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M24.5 37c2.2 3.8 12.8 3.8 15 0" fill="none" stroke="#f2f1ed" stroke-width="2.2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="logo-gradient" x1="7" y1="7" x2="57" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a021f5" />
+      <stop offset="1" stop-color="#2f5bff" />
+    </linearGradient>
+  </defs>
+  <rect x="7" y="7" width="50" height="50" rx="14" stroke="url(#logo-gradient)" stroke-width="4.6" />
+  <path d="M9.5 22h45" stroke="url(#logo-gradient)" stroke-width="4.6" stroke-linecap="round" />
+  <path d="M18 37l5.5-6.5 5.5 6.5M35 37l5.5-6.5 5.5 6.5" stroke="url(#logo-gradient)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 43c2.6 5.4 13.4 5.4 16 0" stroke="url(#logo-gradient)" stroke-width="4.4" stroke-linecap="round" />
 </svg>

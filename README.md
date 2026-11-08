@@ -14,6 +14,8 @@ A lightweight, static personal portfolio built with [Astro](https://astro.build/
   2. **Mason Mau’s Portfolio** → https://masonmau.com/
   3. **My work** → https://www.tiktok.com/@newbsirnova
   4. **About me!** → opens the introduction modal
+- **Gradient wave backdrop** inside the menu, in soft grey and light blue
+- **Smiling-window favicon** with a purple-to-blue gradient
 - **Introduction modal** styled with the same winter scene as the main page, with the intro text set over it
 - **Scrollable layout** with a “My work” section below the hero, using placeholder cards ready for real projects
 - **Recreated winter background**: pale sky, bare snow-dusted trees, and faint diagonal blue waves, kept behind the text at low opacity
