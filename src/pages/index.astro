@@ -220,6 +220,12 @@ const works = [
                   <svg class="work-mark" viewBox="0 0 120 40" fill="none" focusable="false">
                     <path d="M2 30c16-20 30-20 46 0s30 20 46 0 24-14 24-14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
                   </svg>
+                  <div class="work-soil">
+                    <span class="pebble"></span>
+                    <span class="pebble"></span>
+                    <span class="pebble"></span>
+                    <span class="sprout"></span>
+                  </div>
                 </div>
                 <div class="work-body">
                   <h3>{work.title}</h3>
@@ -563,10 +569,10 @@ const works = [
       const y = window.scrollY;
       if (winterScene instanceof HTMLElement) {
         const shift = Math.min(y * 0.18, 220);
-        winterScene.style.setProperty('--tree-shift', `${shift}px`);
+        winterScene.style.setProperty('--tree-shift', `${-shift}px`);
       }
       if (codeLayer instanceof HTMLElement) {
-        codeLayer.style.setProperty('--code-shift', `${Math.min(y * 0.06, 90)}px`);
+        codeLayer.style.setProperty('--code-shift', `${Math.min(y * 0.04, 70)}px`);
       }
     };
     syncTreeScroll();
