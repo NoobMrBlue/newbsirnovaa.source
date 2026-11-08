@@ -1,0 +1,330 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout>
+  <div class="site">
+    <div class="wave-scene" aria-hidden="true">
+      <svg class="wave-art" viewBox="0 0 1440 620" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="wave-a-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="wave-stop-a-top"></stop>
+            <stop offset="1" class="wave-stop-a-bottom"></stop>
+          </linearGradient>
+          <linearGradient id="wave-b-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="wave-stop-b-top"></stop>
+            <stop offset="1" class="wave-stop-b-bottom"></stop>
+          </linearGradient>
+        </defs>
+        <path
+          fill="url(#wave-a-fill)"
+          d="M0 330c140-80 260 70 420 30s220-150 380-110 260 160 400 110c100-35 170-60 240-30v290H0Z"
+        ></path>
+        <path
+          fill="url(#wave-b-fill)"
+          d="M0 440c150-60 300 60 470 20s270-130 430-80 280 120 420 90c50-11 90-20 120-10v160H0Z"
+        ></path>
+      </svg>
+    </div>
+
+    <main class="landing">
+      <h1 class="sr-only">NewbSirNovaa</h1>
+
+      <!--
+        This is the custom name artwork. To use the image you attach, replace this
+        <svg> block with:
+        <img class="name-image" src="/name-image.png" alt="NewbSirNovaa" ... />
+      -->
+      <svg
+        class="name-image"
+        viewBox="0 0 1400 360"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient id="name-gradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="name-stop"></stop>
+            <stop offset="0.56" class="name-stop"></stop>
+            <stop offset="1" class="name-stop-fade"></stop>
+          </linearGradient>
+        </defs>
+        <text
+          x="700"
+          y="196"
+          text-anchor="middle"
+          dominant-baseline="middle"
+          textLength="1240"
+          lengthAdjust="spacingAndGlyphs"
+          fill="url(#name-gradient)"
+          class="name-text">NewbSirNovaa</text>
+      </svg>
+    </main>
+
+    <button
+      id="menu-trigger"
+      class="menu-rail"
+      type="button"
+      aria-label="Open menu"
+      aria-haspopup="dialog"
+      aria-controls="menu-dialog"
+      aria-expanded="false"
+    >
+      <svg class="menu-glyph" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true" focusable="false">
+        <circle cx="7" cy="10" r="4"></circle>
+        <circle cx="7" cy="32" r="4"></circle>
+        <circle cx="7" cy="54" r="4"></circle>
+        <rect x="20" y="6" width="53" height="8" rx="4"></rect>
+        <rect x="20" y="28" width="53" height="8" rx="4"></rect>
+        <rect x="20" y="50" width="53" height="8" rx="4"></rect>
+      </svg>
+      <span class="rail-label" aria-hidden="true">MENU</span>
+    </button>
+
+    <div class="theme-dock">
+      <button
+        id="theme-toggle"
+        class="theme-toggle"
+        type="button"
+        aria-label="Switch to dark mode"
+        aria-pressed="false"
+      >
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M20.2 14.3A8.5 8.5 0 0 1 9.7 3.8a7.2 7.2 0 1 0 10.5 10.5Z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <footer class="credit">
+      <p>Inspired by <a href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Mason Mau<span class="sr-only"> (opens in a new tab)</span></a></p>
+    </footer>
+  </div>
+
+  <dialog id="menu-dialog" class="menu-dialog" aria-labelledby="menu-title">
+    <div class="menu-panel">
+      <h2 id="menu-title" class="sr-only">Menu</h2>
+
+      <button class="menu-close" type="button" data-close-menu aria-label="Close menu">
+        <svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true" focusable="false">
+          <circle cx="7" cy="10" r="4"></circle>
+          <circle cx="7" cy="32" r="4"></circle>
+          <circle cx="7" cy="54" r="4"></circle>
+          <rect x="20" y="6" width="53" height="8" rx="4"></rect>
+          <rect x="20" y="28" width="53" height="8" rx="4"></rect>
+          <rect x="20" y="50" width="53" height="8" rx="4"></rect>
+        </svg>
+      </button>
+
+      <span class="sheet-label" aria-hidden="true">MENU</span>
+
+      <nav class="menu-links" aria-label="Main navigation">
+        <a class="menu-link" href="https://links.cachefish.com/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="18" cy="5" r="2.6"></circle>
+            <circle cx="6" cy="12" r="2.6"></circle>
+            <circle cx="18" cy="19" r="2.6"></circle>
+            <path d="M8.4 13.3 15.6 17.7M15.6 6.3 8.4 10.7"></path>
+          </svg>
+          <span>Link to activity<span class="sr-only"> (opens in a new tab)</span></span>
+        </a>
+
+        <a class="menu-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="4.2"></circle>
+            <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
+          </svg>
+          <span>Mason Mau’s Portfolio<span class="sr-only"> (opens in a new tab)</span></span>
+        </a>
+
+        <button
+          id="about-trigger"
+          class="menu-link"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="about-dialog"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M8.2 14.2c1.7 2.2 5.9 2.2 7.6 0"></path>
+            <circle cx="9.1" cy="9.5" r="0.7" fill="currentColor" stroke="none"></circle>
+            <circle cx="14.9" cy="9.5" r="0.7" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span>My portfolio</span>
+        </button>
+
+        <a class="menu-link" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M14 4.2v9.6a4.3 4.3 0 1 1-3.7-4.3"></path>
+            <path d="M14 4.2c.6 2.5 2.1 4.1 4.6 4.4"></path>
+          </svg>
+          <span>My work<span class="sr-only"> (opens in a new tab)</span></span>
+        </a>
+      </nav>
+
+      <footer class="menu-footer">
+        <div class="theme-row">
+          <span id="dark-mode-label">Dark mode</span>
+          <button
+            id="theme-switch"
+            class="switch"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-labelledby="dark-mode-label"
+          >
+            <span class="switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="menu-credit">
+          Inspired by <a href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Mason Mau<span class="sr-only"> (opens in a new tab)</span></a>
+        </p>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title" aria-describedby="about-description">
+    <div class="about-card">
+      <h2 id="about-title" class="sr-only">My portfolio</h2>
+      <p id="about-description" class="sr-only">
+        Hello, I am NewbSirNova or as NoobSirNova. I have been into content creation for a year and have been currently failing but I am fixing it don't you worry, anyways. I'm working on my website newbsirnovaa.com so I can show off my works and projects here. there are links to my friend's website and activities there as well so please check them out thank you!
+      </p>
+
+      <button class="about-close" type="button" data-close-about aria-label="Close introduction">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+
+      <img
+        class="about-art"
+        src="/images/about-me.webp"
+        srcset="/images/about-me-800.webp 800w, /images/about-me.webp 1400w"
+        sizes="(max-width: 700px) calc(100vw - 2rem), 640px"
+        width="1400"
+        height="1400"
+        alt=""
+        loading="eager"
+        fetchpriority="low"
+        decoding="async"
+      />
+
+      <a class="about-link" href="/images/about-me.webp" target="_blank" rel="noopener noreferrer">
+        <span>View full-size introduction</span>
+        <span aria-hidden="true">↗</span>
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </dialog>
+
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeSwitch = document.getElementById('theme-switch');
+    const themeColor = document.getElementById('theme-color');
+    const menuDialog = document.getElementById('menu-dialog');
+    const aboutDialog = document.getElementById('about-dialog');
+    const menuTrigger = document.getElementById('menu-trigger');
+    const aboutTrigger = document.getElementById('about-trigger');
+    const menuClose = document.querySelector('[data-close-menu]');
+    const aboutClose = document.querySelector('[data-close-about]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const currentTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+    const syncThemeControls = (theme) => {
+      const dark = theme === 'dark';
+      themeToggle?.setAttribute('aria-pressed', String(dark));
+      themeToggle?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeSwitch?.setAttribute('aria-checked', String(dark));
+      themeColor?.setAttribute('content', dark ? '#191a19' : '#ffffff');
+    };
+
+    const setTheme = (theme, persist = true) => {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      root.dataset.theme = next;
+      if (persist) {
+        try {
+          localStorage.setItem('theme', next);
+        } catch {
+          // Storage can be unavailable in private modes; the toggle still works.
+        }
+      }
+      syncThemeControls(next);
+    };
+
+    syncThemeControls(currentTheme());
+
+    const toggleTheme = () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    themeToggle?.addEventListener('click', toggleTheme);
+    themeSwitch?.addEventListener('click', toggleTheme);
+
+    const unlockScroll = () => {
+      if (!document.querySelector('dialog[open]')) root.classList.remove('has-dialog');
+    };
+
+    const openDialog = (dialog) => {
+      if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
+      dialog.showModal();
+      root.classList.add('has-dialog');
+    };
+
+    const closeDialog = (dialog) => {
+      if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return;
+      if (dialog.classList.contains('is-closing')) return;
+
+      if (reducedMotion.matches) {
+        dialog.close();
+        unlockScroll();
+        return;
+      }
+
+      dialog.classList.add('is-closing');
+      const delay = dialog === menuDialog ? 230 : 190;
+      window.setTimeout(() => {
+        dialog.classList.remove('is-closing');
+        if (dialog.open) dialog.close();
+        unlockScroll();
+      }, delay);
+    };
+
+    menuTrigger?.addEventListener('click', () => {
+      openDialog(menuDialog);
+      menuTrigger.setAttribute('aria-expanded', 'true');
+    });
+
+    menuClose?.addEventListener('click', () => closeDialog(menuDialog));
+    aboutClose?.addEventListener('click', () => closeDialog(aboutDialog));
+
+    menuDialog?.addEventListener('close', () => {
+      menuTrigger?.setAttribute('aria-expanded', 'false');
+      unlockScroll();
+    });
+    aboutDialog?.addEventListener('close', unlockScroll);
+
+    for (const dialog of [menuDialog, aboutDialog]) {
+      dialog?.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeDialog(dialog);
+      });
+
+      dialog?.addEventListener('click', (event) => {
+        if (event.target === dialog) closeDialog(dialog);
+      });
+    }
+
+    // Close the sheet after following one of its outbound links.
+    menuDialog?.querySelectorAll('a[href]').forEach((link) => {
+      link.addEventListener('click', () => closeDialog(menuDialog));
+    });
+
+    aboutTrigger?.addEventListener('click', () => {
+      closeDialog(menuDialog);
+      const delay = reducedMotion.matches ? 0 : 250;
+      window.setTimeout(() => openDialog(aboutDialog), delay);
+    });
+  </script>
+</BaseLayout>
