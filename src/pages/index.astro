@@ -201,9 +201,10 @@ const works = [
             <p class="works-lead">
               Take a quick look at the stuff I do! This could include new videos created, animations or basic or complex creations from games or updates!
             </p>
-            <div class="showcase-arrows light-arrow" aria-hidden="true" id="showcase-confetti-trigger" title="Double-click for confetti">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 4v14M6 12l6 6 6-6"></path></svg>
-              <span class="bulb b1"></span><span class="bulb b2"></span><span class="bulb b3"></span><span class="bulb b4"></span><span class="bulb b5"></span>
+            <div class="showcase-arrows light-arrow" id="showcase-confetti-trigger" title="Click for confetti">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M12 4v14M6 12l6 6 6-6"></path></svg>
+              <span class="bulb b1" aria-hidden="true"></span><span class="bulb b2" aria-hidden="true"></span><span class="bulb b3" aria-hidden="true"></span><span class="bulb b4" aria-hidden="true"></span><span class="bulb b5" aria-hidden="true"></span>
+              <span class="sr-only">Trigger confetti</span>
             </div>
           </header>
 
@@ -246,6 +247,26 @@ const works = [
             <p class="works-note">More work coming soon.</p>
             <p class="site-ownership">Created by NewbSirNovaa. This website and its content cannot be stolen.</p>
           </div>
+
+          <section class="suggest-section" aria-labelledby="suggest-title">
+            <button id="suggest-trigger" class="suggest-trigger" type="button" aria-expanded="false" aria-controls="suggest-box">
+              Suggest an update?
+            </button>
+            <div id="suggest-box" class="suggest-box" hidden>
+              <form id="suggest-form" class="envelope" novalidate>
+                <div class="envelope-flap" aria-hidden="true"></div>
+                <div class="envelope-body">
+                  <label class="sr-only" for="suggest-text">Your suggestion</label>
+                  <h3 id="suggest-title" class="suggest-title">Send a suggestion</h3>
+                  <textarea id="suggest-text" name="suggestion" rows="4" required placeholder="Type whatever suggestion you want..."></textarea>
+                  <div class="suggest-actions">
+                    <span id="suggest-status" class="suggest-status" aria-live="polite"></span>
+                    <button id="suggest-send" class="suggest-send" type="submit">Send</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </section>
         </div>
       </section>
     </main>
@@ -403,19 +424,22 @@ const works = [
       <div class="about-scene" aria-hidden="true">
         <svg class="about-scene-art" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" focusable="false">
           <g class="tree-layer tree-layer-back">
-            <use href="#tree-c" transform="translate(10 620) scale(0.38)"></use>
-            <use href="#tree-a" transform="translate(210 620) scale(0.42)"></use>
-            <use href="#tree-b" transform="translate(410 620) scale(0.36)"></use>
-            <use href="#tree-c" transform="translate(610 620) scale(0.42)"></use>
-            <use href="#tree-a" transform="translate(790 620) scale(0.34)"></use>
+            <use href="#tree-c" transform="translate(10 640) scale(0.42)"></use>
+            <use href="#tree-a" transform="translate(210 640) scale(0.46)"></use>
+            <use href="#tree-b" transform="translate(410 640) scale(0.4)"></use>
+            <use href="#tree-c" transform="translate(610 640) scale(0.46)"></use>
+            <use href="#tree-a" transform="translate(790 640) scale(0.38)"></use>
           </g>
           <g class="tree-layer tree-layer-front">
-            <use href="#tree-b" transform="translate(110 630) scale(0.5)"></use>
-            <use href="#tree-c" transform="translate(330 630) scale(0.45)"></use>
-            <use href="#tree-a" transform="translate(560 630) scale(0.52)"></use>
-            <use href="#tree-b" transform="translate(770 630) scale(0.46)"></use>
+            <use href="#tree-b" transform="translate(110 650) scale(0.54)"></use>
+            <use href="#tree-c" transform="translate(330 650) scale(0.48)"></use>
+            <use href="#tree-a" transform="translate(560 650) scale(0.56)"></use>
+            <use href="#tree-b" transform="translate(770 650) scale(0.5)"></use>
           </g>
         </svg>
+        <div class="about-rain">
+          {Array.from({ length: 10 }).map(() => <span class="about-leaf"></span>)}
+        </div>
       </div>
 
       <button class="about-close" type="button" data-close-about aria-label="Close about me">
@@ -528,7 +552,7 @@ const works = [
 
     nameEaster?.addEventListener('click', () => setSeason(!seasonOn()));
 
-    // Double-click the name for a small confetti burst.
+    // Confetti: one click on the showcase arrow (lots of confetti).
     const confettiRoot = document.createElement('div');
     confettiRoot.className = 'confetti-root';
     confettiRoot.setAttribute('aria-hidden', 'true');
@@ -536,32 +560,29 @@ const works = [
 
     const burstConfetti = () => {
       if (reducedMotion.matches) return;
-      const colors = ['#f59e0b', '#ef4444', '#f97316', '#84cc16', '#38bdf8', '#f472b6', '#fde68a'];
-      const count = 42;
+      const colors = ['#f59e0b', '#ef4444', '#f97316', '#84cc16', '#38bdf8', '#f472b6', '#fde68a', '#a78bfa', '#34d399', '#fb7185'];
+      const count = 150;
       for (let i = 0; i < count; i++) {
         const piece = document.createElement('span');
         piece.className = 'confetti-piece';
-        const size = 6 + Math.random() * 8;
-        piece.style.left = `${8 + Math.random() * 84}%`;
+        const size = 5 + Math.random() * 11;
+        piece.style.left = `${20 + Math.random() * 60}%`;
+        piece.style.top = `${14 + Math.random() * 22}vh`;
         piece.style.width = `${size}px`;
-        piece.style.height = `${size * (0.55 + Math.random() * 0.9)}px`;
+        piece.style.height = `${size * (0.45 + Math.random() * 1.1)}px`;
         piece.style.background = colors[Math.floor(Math.random() * colors.length)];
-        piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 220}px`);
-        piece.style.setProperty('--spin', `${Math.random() * 900 - 450}deg`);
-        piece.style.setProperty('--dur', `${2.4 + Math.random() * 1.8}s`);
-        piece.style.animationDelay = `${Math.random() * 0.25}s`;
+        piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 340}px`);
+        piece.style.setProperty('--spin', `${Math.random() * 1200 - 600}deg`);
+        piece.style.setProperty('--dur', `${2.1 + Math.random() * 2.6}s`);
+        piece.style.borderRadius = Math.random() > 0.55 ? '999px' : '2px';
+        piece.style.animationDelay = `${Math.random() * 0.5}s`;
         confettiRoot.appendChild(piece);
-        window.setTimeout(() => piece.remove(), 4600);
+        window.setTimeout(() => piece.remove(), 5400);
       }
     };
 
-    nameEaster?.addEventListener('dblclick', (event) => {
-      event.preventDefault();
-    });
-    document.getElementById('showcase-confetti-trigger')?.addEventListener('dblclick', (event) => {
-      event.preventDefault();
-      burstConfetti();
-    });
+    nameEaster?.addEventListener('dblclick', (event) => event.preventDefault());
+    document.getElementById('showcase-confetti-trigger')?.addEventListener('click', () => burstConfetti());
     syncSeasonControl();
 
     const unlockScroll = () => {
@@ -691,6 +712,50 @@ const works = [
       myWorkTrigger.setAttribute('aria-expanded', String(!open));
       myWorkChoices?.classList.toggle('is-open', !open);
       myWorkChoices?.setAttribute('aria-hidden', String(open));
+    });
+
+    // Suggestion envelope -> mailto (static site; opens user's email client to send).
+    const suggestTrigger = document.getElementById('suggest-trigger');
+    const suggestBox = document.getElementById('suggest-box');
+    const suggestForm = document.getElementById('suggest-form');
+    const suggestText = document.getElementById('suggest-text');
+    const suggestStatus = document.getElementById('suggest-status');
+
+    suggestTrigger?.addEventListener('click', () => {
+      if (!suggestBox) return;
+      const open = !suggestBox.hidden;
+      suggestBox.hidden = open;
+      suggestTrigger.setAttribute('aria-expanded', String(!open));
+      if (!open) {
+        suggestBox.classList.remove('is-sending');
+        suggestForm?.classList.remove('is-sent');
+        if (suggestStatus) suggestStatus.textContent = '';
+        window.setTimeout(() => suggestText?.focus(), 60);
+      }
+    });
+
+    suggestForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = suggestText instanceof HTMLTextAreaElement ? suggestText.value.trim() : '';
+      if (!text) {
+        if (suggestStatus) suggestStatus.textContent = 'Please type a suggestion first.';
+        suggestText?.focus();
+        return;
+      }
+      if (suggestStatus) suggestStatus.textContent = '';
+      suggestBox?.classList.add('is-sending');
+      window.setTimeout(() => suggestForm.classList.add('is-sent'), 180);
+      window.setTimeout(() => {
+        const subject = encodeURIComponent('Website suggestion');
+        const body = encodeURIComponent(text);
+        window.location.href = `mailto:pietrzak_oscar@st-maryshigh.wigan.sch.uk?subject=${subject}&body=${body}`;
+      }, 900);
+      window.setTimeout(() => {
+        suggestBox?.classList.remove('is-sending');
+        suggestForm?.classList.remove('is-sent');
+        if (suggestBox) suggestBox.hidden = true;
+        suggestTrigger?.setAttribute('aria-expanded', 'false');
+      }, 2400);
     });
 
     aboutTrigger?.addEventListener('click', () => {
