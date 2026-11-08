@@ -1034,38 +1034,20 @@ dialog::backdrop {
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--bg);
-  color: var(--fg);
-  border-radius: clamp(16px, 2.4vw, 26px);
-  box-shadow: var(--shadow);
-}
-
-.about-scene {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
   background:
-    linear-gradient(
-      115deg,
-      transparent 16%,
-      color-mix(in srgb, var(--wave-a) 24%, transparent) 34%,
-      color-mix(in srgb, var(--wave-b) 18%, transparent) 56%,
-      transparent 74%
-    ),
-    linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, transparent), var(--bg)),
+    var(--bg);
+  color: var(--fg);
+  border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+  border-radius: clamp(18px, 2.4vw, 28px);
+  box-shadow: var(--shadow);
 }
 
 .about-scene::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent 56%, var(--bg) 100%);
-}
-
-.about-scene-art {
-  width: 100%;
-  height: 100%;
-  opacity: 0.62;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 8%, transparent) 0%, transparent 34%, var(--bg) 100%);
 }
 
 .about-content {
@@ -1074,33 +1056,71 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: min(34rem, calc(100dvh - 6rem));
+  min-height: min(36rem, calc(100dvh - 6rem));
   padding: clamp(22px, 4vw, 44px);
-  padding-top: clamp(150px, 26vh, 250px);
+  padding-top: clamp(132px, 24vh, 220px);
 }
 
 .about-eyebrow {
   margin: 0 0 0.55rem;
-  color: var(--muted);
-  font-size: 0.7rem;
-  letter-spacing: 0.28em;
+  color: var(--credit-link, var(--focus));
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
 }
 
 .about-title {
   margin: 0;
   font-family: 'Handlee', 'Comic Sans MS', cursive;
-  font-size: clamp(42px, 6.4vw, 66px);
+  font-size: clamp(44px, 6.6vw, 70px);
   font-weight: 400;
-  line-height: 1;
+  line-height: 0.98;
+  background: linear-gradient(180deg, var(--name-from, var(--fg)), var(--name-to, var(--fg)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.about-greeting {
+  display: grid;
+  grid-template-columns: minmax(120px, 168px) 1fr;
+  gap: clamp(14px, 2vw, 22px);
+  align-items: start;
+  margin-top: clamp(16px, 2.8vh, 24px);
+}
+
+.about-greeting.no-photo {
+  grid-template-columns: 1fr;
+}
+
+.about-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  box-shadow: 0 16px 34px color-mix(in srgb, #000 14%, transparent);
+}
+
+.about-copy {
+  min-width: 0;
+}
+
+.about-hello {
+  margin: 0 0 0.7rem;
+  font-family: 'Handlee', 'Comic Sans MS', cursive;
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  line-height: 1.15;
+  color: var(--fg);
 }
 
 .about-text {
-  max-width: 48ch;
-  margin: 1rem 0 0;
-  color: color-mix(in srgb, var(--fg) 78%, transparent);
-  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
-  line-height: 1.7;
+  max-width: 52ch;
+  margin: 0;
+  color: color-mix(in srgb, var(--fg) 80%, transparent);
+  font-size: clamp(0.96rem, 1.1vw, 1.06rem);
+  line-height: 1.72;
 }
 
 .about-close {
@@ -1433,6 +1453,14 @@ dialog::backdrop {
     min-height: min(32rem, calc(100dvh - 3rem));
     padding: 20px;
     padding-top: 120px;
+  }
+
+  .about-greeting {
+    grid-template-columns: 1fr;
+  }
+
+  .about-photo {
+    max-width: 148px;
   }
 
   .about-title {

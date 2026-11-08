@@ -425,11 +425,17 @@ const works = [
       </button>
 
       <div class="about-content">
-        <p class="about-eyebrow">A little about me</p>
-        <h2 id="about-title" class="about-title">About me!</h2>
-        <p id="about-description" class="about-text">
-          Hello. I am NewbSirNova or as others know me, NoobSirNova. I have been into Content Creation for a year now and it has been going well for me. And at 08/11/2026, I decided to create myself a website that shows off my work and my journey here with you all. My friend's website and his activities are linked inside of the menu above my works. Please go visit them as he has spent weeks working and making them work to peak.
-        </p>
+        <p class="about-eyebrow">A proper greeting</p>
+        <h2 id="about-title" class="about-title">About me</h2>
+        <div class="about-greeting">
+          <img class="about-photo" src="/about-me.jpg" alt="NewbSirNovaa" loading="lazy" decoding="async" onerror="this.hidden=true;this.parentElement?.classList.add('no-photo')" />
+          <div class="about-copy">
+            <p class="about-hello">Hey there, welcome in.</p>
+            <p id="about-description" class="about-text">
+              Hello. I am NewbSirNova or as others know me, NoobSirNova. I have been into Content Creation for a year now and it has been going well for me. And at 08/11/2026, I decided to create myself a website that shows off my work and my journey here with you all. My friend's website and his activities are linked inside of the menu above my works. Please go visit them as he has spent weeks working and making them work to peak.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </dialog>
@@ -481,14 +487,17 @@ const works = [
 
     // --- Seasonal easter egg ------------------------------------------------
     // Clicking the name toggles the current seasonal palette and falling leaves.
+    // Season is on by default; turning it off is saved as "off".
     // Change SEASON + seasonal CSS tokens when you rotate themes each season.
     const nameEaster = document.getElementById('name-easter');
     const seasonLabel = SEASON.charAt(0).toUpperCase() + SEASON.slice(1);
 
     try {
-      if (localStorage.getItem(SEASON_KEY) === SEASON) root.dataset.easter = SEASON;
+      const storedSeason = localStorage.getItem(SEASON_KEY);
+      if (storedSeason === 'off') delete root.dataset.easter;
+      else root.dataset.easter = SEASON;
     } catch {
-      // The seasonal effect still works without storage.
+      root.dataset.easter = SEASON;
     }
 
     const seasonOn = () => root.dataset.easter === SEASON;
@@ -500,7 +509,7 @@ const works = [
         'aria-label',
         on
           ? `NewbSirNovaa — turn off the ${seasonLabel} theme`
-          : `NewbSirNovaa — activate the ${seasonLabel} theme`,
+          : `NewbSirNovaa — turn the ${seasonLabel} theme back on`,
       );
     };
 
@@ -509,8 +518,7 @@ const works = [
       else delete root.dataset.easter;
 
       try {
-        if (on) localStorage.setItem(SEASON_KEY, SEASON);
-        else localStorage.removeItem(SEASON_KEY);
+        localStorage.setItem(SEASON_KEY, on ? SEASON : 'off');
       } catch {
         // The seasonal effect still works without storage.
       }

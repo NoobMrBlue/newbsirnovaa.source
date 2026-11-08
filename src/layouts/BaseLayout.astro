@@ -39,14 +39,18 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : As
     <title>{title}</title>
 
     <script is:inline>
-      // Dark mode first on initial visit. Light mode is only used after an explicit saved choice.
+      // Dark mode first on initial visit. Seasonal theme appears by default; clicking the name can turn it off.
       (() => {
         const root = document.documentElement;
         try {
           const stored = localStorage.getItem('newbsirnovaa-theme');
           root.dataset.theme = stored === 'light' ? 'light' : 'dark';
+          if (localStorage.getItem('newbsirnovaa-season') !== 'off') {
+            root.dataset.easter = 'autumn';
+          }
         } catch {
           root.dataset.theme = 'dark';
+          root.dataset.easter = 'autumn';
         }
       })();
     </script>
