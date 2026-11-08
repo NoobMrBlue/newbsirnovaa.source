@@ -153,6 +153,7 @@ html {
   min-height: 100%;
   background: var(--bg);
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) var(--scroll-track);
 }
@@ -330,7 +331,7 @@ svg {
 }
 
 .name-image {
-  width: min(100%, 1120px);
+  width: min(100%, 1320px);
   height: auto;
   overflow: visible;
   animation: name-arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -338,7 +339,7 @@ svg {
 
 .name-text {
   font-family: 'Handlee', 'Comic Sans MS', cursive;
-  font-size: 230px;
+  font-size: 250px;
   letter-spacing: -0.02em;
 }
 
