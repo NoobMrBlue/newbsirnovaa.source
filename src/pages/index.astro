@@ -254,11 +254,16 @@ const works = [
             </button>
             <div id="suggest-box" class="suggest-box" hidden>
               <form id="suggest-form" class="envelope" novalidate>
+                <!-- Get a key at https://web3forms.com and paste it below -->
+                <input type="hidden" name="access_key" value="PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE" />
+                <input type="hidden" name="subject" value="Website suggestion from NewbSirNovaa.com" />
+                <input type="hidden" name="from_name" value="NewbSirNovaa Website" />
+                <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" />
                 <div class="envelope-flap" aria-hidden="true"></div>
                 <div class="envelope-body">
                   <label class="sr-only" for="suggest-text">Your suggestion</label>
                   <h3 id="suggest-title" class="suggest-title">Send a suggestion</h3>
-                  <textarea id="suggest-text" name="suggestion" rows="4" required placeholder="Type whatever suggestion you want..."></textarea>
+                  <textarea id="suggest-text" name="message" rows="4" required placeholder="Type whatever suggestion you want..."></textarea>
                   <div class="suggest-actions">
                     <span id="suggest-status" class="suggest-status" aria-live="polite"></span>
                     <button id="suggest-send" class="suggest-send" type="submit">Send</button>
@@ -714,12 +719,13 @@ const works = [
       myWorkChoices?.setAttribute('aria-hidden', String(open));
     });
 
-    // Suggestion envelope -> mailto (static site; opens user's email client to send).
+    // Suggestion envelope -> Web3Forms (sends to your configured Web3Forms email).
     const suggestTrigger = document.getElementById('suggest-trigger');
     const suggestBox = document.getElementById('suggest-box');
     const suggestForm = document.getElementById('suggest-form');
     const suggestText = document.getElementById('suggest-text');
     const suggestStatus = document.getElementById('suggest-status');
+    const suggestSend = document.getElementById('suggest-send');
 
     suggestTrigger?.addEventListener('click', () => {
       if (!suggestBox) return;
@@ -730,32 +736,51 @@ const works = [
         suggestBox.classList.remove('is-sending');
         suggestForm?.classList.remove('is-sent');
         if (suggestStatus) suggestStatus.textContent = '';
+        if (suggestSend instanceof HTMLButtonElement) suggestSend.disabled = false;
         window.setTimeout(() => suggestText?.focus(), 60);
       }
     });
 
-    suggestForm?.addEventListener('submit', (event) => {
+    suggestForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (!(suggestForm instanceof HTMLFormElement)) return;
       const text = suggestText instanceof HTMLTextAreaElement ? suggestText.value.trim() : '';
       if (!text) {
         if (suggestStatus) suggestStatus.textContent = 'Please type a suggestion first.';
         suggestText?.focus();
         return;
       }
-      if (suggestStatus) suggestStatus.textContent = '';
-      suggestBox?.classList.add('is-sending');
-      window.setTimeout(() => suggestForm.classList.add('is-sent'), 180);
-      window.setTimeout(() => {
-        const subject = encodeURIComponent('Website suggestion');
-        const body = encodeURIComponent(text);
-        window.location.href = `mailto:pietrzak_oscar@st-maryshigh.wigan.sch.uk?subject=${subject}&body=${body}`;
-      }, 900);
-      window.setTimeout(() => {
-        suggestBox?.classList.remove('is-sending');
-        suggestForm?.classList.remove('is-sent');
-        if (suggestBox) suggestBox.hidden = true;
-        suggestTrigger?.setAttribute('aria-expanded', 'false');
-      }, 2400);
+
+      if (suggestStatus) suggestStatus.textContent = 'Sending...';
+      if (suggestSend instanceof HTMLButtonElement) suggestSend.disabled = true;
+
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          body: new FormData(suggestForm),
+          headers: { Accept: 'application/json' },
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Send failed');
+        }
+
+        if (suggestStatus) suggestStatus.textContent = 'Sent! Thank you.';
+        suggestBox?.classList.add('is-sending');
+        window.setTimeout(() => suggestForm.classList.add('is-sent'), 180);
+        window.setTimeout(() => {
+          suggestForm.reset();
+          suggestBox?.classList.remove('is-sending');
+          suggestForm.classList.remove('is-sent');
+          if (suggestBox) suggestBox.hidden = true;
+          suggestTrigger?.setAttribute('aria-expanded', 'false');
+          if (suggestStatus) suggestStatus.textContent = '';
+          if (suggestSend instanceof HTMLButtonElement) suggestSend.disabled = false;
+        }, 2400);
+      } catch (error) {
+        if (suggestStatus) suggestStatus.textContent = 'Could not send. Add your Web3Forms key in the form, then try again.';
+        if (suggestSend instanceof HTMLButtonElement) suggestSend.disabled = false;
+      }
     });
 
     aboutTrigger?.addEventListener('click', () => {
