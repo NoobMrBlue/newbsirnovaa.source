@@ -52,6 +52,11 @@
   --scroll-track: #f4f4f2;
   --scroll-thumb: #c5c5bf;
   --scroll-thumb-hover: #9d9d96;
+  --leaf-1: #7e8c60;
+  --leaf-2: #66754e;
+  --leaf-3: #526141;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%234d5a66'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%234d5a66'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%231c6fd6'%20stroke-width='1'%20opacity='0.35'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%231c6fd6'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%231c6fd6'/%3E%3C/svg%3E") 14 14, auto;
   color-scheme: light;
 }
 
@@ -84,70 +89,85 @@
   --scroll-track: #171918;
   --scroll-thumb: #41443f;
   --scroll-thumb-hover: #5a5e57;
+  --leaf-1: #5a6b4c;
+  --leaf-2: #4a5a3e;
+  --leaf-3: #3c4a32;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23ccd5dc'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23ccd5dc'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%238ab4ff'%20stroke-width='1'%20opacity='0.4'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%238ab4ff'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%238ab4ff'/%3E%3C/svg%3E") 14 14, auto;
   color-scheme: dark;
 }
 
-/* ---------- Seasonal easter egg: autumn ---------- */
+/* ---------- Seasonal easter egg: SOFT AUTUMN ---------- */
 
 :root[data-theme='dark'][data-easter='autumn'] {
-  --credit-link: #ffb35c;
-  --credit-link-bg: rgba(255, 179, 92, 0.15);
-  --bg: #1b1310;
-  --fg: #f6e7d4;
-  --muted: #c0a288;
-  --name-from: #ffd27a;
-  --name-to: #e37a3c;
-  --rail-top: #3b2a1d;
-  --rail-bottom: #251a12;
-  --panel: #2f2218;
-  --panel-deep: #23180f;
-  --border: #4d3625;
-  --menu-label: #b5906c;
-  --focus: #f2b56a;
-  --accent: #edb06a;
-  --shadow: 0 24px 70px rgba(0, 0, 0, 0.52);
-  --wave-a: #8a4a26;
-  --wave-b: #5e341c;
-  --sky-top: #241811;
-  --sky-bottom: #2f1e13;
-  --tree: #cba986;
-  --menu-wave-gray: #5c4430;
-  --menu-wave-blue: #a8653a;
-  --scene-opacity: 0.4;
-  --scroll-track: #1b1410;
-  --scroll-thumb: #5a4331;
-  --scroll-thumb-hover: #7c5d44;
+  --credit-link: #e8b878;
+  --credit-link-bg: rgba(232, 184, 120, 0.14);
+  --bg: #211a12;
+  --fg: #f3e6d3;
+  --muted: #b5a087;
+  --name-from: #ecc084;
+  --name-to: #d9965a;
+  --rail-top: #372c1f;
+  --rail-bottom: #271e15;
+  --panel: #302619;
+  --panel-deep: #271e13;
+  --border: #483a28;
+  --menu-label: #ae9271;
+  --focus: #e5b077;
+  --accent: #e2ab6e;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+  --wave-a: #63482a;
+  --wave-b: #4a351e;
+  --sky-top: #292017;
+  --sky-bottom: #342818;
+  --tree: #a98e6d;
+  --leaf-1: #c69148;
+  --leaf-2: #aa7434;
+  --leaf-3: #8f5f2c;
+  --menu-wave-gray: #54432c;
+  --menu-wave-blue: #b3823f;
+  --scene-opacity: 0.42;
+  --scroll-track: #1e1810;
+  --scroll-thumb: #5c4a33;
+  --scroll-thumb-hover: #7d6646;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23e9d0ab'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23e9d0ab'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23e2ab6e'%20stroke-width='1'%20opacity='0.4'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%23e2ab6e'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%23e2ab6e'/%3E%3C/svg%3E") 14 14, auto;
   color-scheme: dark;
 }
 
 :root[data-theme='light'][data-easter='autumn'] {
-  --credit-link: #c75a12;
-  --credit-link-bg: rgba(199, 90, 18, 0.12);
-  --bg: #fbf4e8;
-  --fg: #3a2a1c;
-  --muted: #8a6f57;
-  --name-from: #c9762b;
-  --name-to: #a8441f;
-  --rail-top: #eeddc4;
-  --rail-bottom: #f7ecda;
-  --panel: #f4e6cf;
-  --panel-deep: #ecdcc2;
-  --border: #e3d0b4;
-  --menu-label: #a98a68;
-  --focus: #b4531f;
-  --accent: #b4531f;
-  --shadow: 0 24px 70px rgba(80, 45, 20, 0.2);
-  --wave-a: #e8b06b;
-  --wave-b: #f0c88e;
-  --sky-top: #fdf7ea;
-  --sky-bottom: #f4e4ca;
-  --tree: #8a6a4c;
-  --menu-wave-gray: #d9c3a3;
-  --menu-wave-blue: #e8b06b;
-  --scene-opacity: 0.44;
-  --scroll-track: #f8efe1;
-  --scroll-thumb: #d8c3a4;
-  --scroll-thumb-hover: #bfa383;
+  --credit-link: #b3702e;
+  --credit-link-bg: rgba(179, 112, 46, 0.1);
+  --bg: #f8f1e5;
+  --fg: #4a382b;
+  --muted: #977f66;
+  --name-from: #d99a4e;
+  --name-to: #c47a3a;
+  --rail-top: #ecdfc8;
+  --rail-bottom: #f7efdf;
+  --panel: #f4ead8;
+  --panel-deep: #eddfc6;
+  --border: #e2d3b6;
+  --menu-label: #a98c63;
+  --focus: #b3713c;
+  --accent: #c07a3e;
+  --shadow: 0 22px 60px rgba(122, 82, 45, 0.16);
+  --wave-a: #ecc49a;
+  --wave-b: #f2d7b0;
+  --sky-top: #fbf6ec;
+  --sky-bottom: #f4e6cd;
+  --tree: #8a7057;
+  --leaf-1: #d9a44e;
+  --leaf-2: #c8803c;
+  --leaf-3: #b3673f;
+  --menu-wave-gray: #e8d6b2;
+  --menu-wave-blue: #e9b97e;
+  --scene-opacity: 0.5;
+  --scroll-track: #f5ecdc;
+  --scroll-thumb: #d9c4a0;
+  --scroll-thumb-hover: #bfa081;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%238a5f3a'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%238a5f3a'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23bd7440'%20stroke-width='1'%20opacity='0.4'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%23bd7440'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%23bd7440'/%3E%3C/svg%3E") 14 14, auto;
   color-scheme: light;
 }
 
@@ -195,6 +215,25 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.25s ease, color 0.25s ease;
+  /* Custom theme-aware cursor with a system-cursor fallback baked in. */
+  cursor: var(--cursor, auto);
+}
+
+a,
+button,
+[role='switch'],
+input,
+textarea,
+select,
+label,
+.name-button,
+.menu-choice,
+.scroll-cue,
+.tool-card,
+.credit a,
+.menu-credit a,
+.showcase-arrows {
+  cursor: var(--cursor-pointer, pointer);
 }
 
 html.has-dialog,
@@ -1577,62 +1616,62 @@ dialog::backdrop {
 
 .code-frag {
   position: absolute;
+  top: 0;
   max-width: 32ch;
-  color: color-mix(in srgb, var(--fg) 38%, transparent);
+  --code-peak: 0.06;
+  color: color-mix(in srgb, var(--fg) 40%, transparent);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: clamp(10px, 0.82vw, 13px);
   line-height: 1.25;
   white-space: nowrap;
   opacity: 0;
   text-shadow: 0 0 14px color-mix(in srgb, var(--fg) 10%, transparent);
-  transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
-  will-change: opacity, transform;
-  animation: code-drift var(--dur, 12s) ease-in-out infinite;
+  transform: translate3d(0, -6vh, 0) rotate(var(--rot, 0deg));
+  will-change: transform, opacity;
+  animation: code-fall var(--dur, 22s) linear infinite;
 }
 
 :root[data-theme='light'] .code-frag {
-  color: color-mix(in srgb, var(--fg) 28%, transparent);
+  --code-peak: 0.038;
+  color: color-mix(in srgb, var(--fg) 30%, transparent);
   opacity: 0;
 }
 
 :root[data-theme='dark'] .code-frag {
-  color: color-mix(in srgb, var(--fg) 46%, transparent);
+  color: color-mix(in srgb, var(--fg) 50%, transparent);
+  --code-peak: 0.062;
 }
 
 :root[data-easter='autumn'] .code-frag {
   color: color-mix(in srgb, var(--name-to, var(--accent)) 34%, var(--fg) 18%);
   text-shadow: 0 0 16px color-mix(in srgb, var(--name-from, var(--accent)) 14%, transparent);
+  --code-peak: 0.07;
 }
 
-@keyframes code-drift {
-  0%,
-  12%,
+/* Smaller screens sit closer to the fragments, so pull them further back. */
+@media (max-width: 640px) {
+  .code-frag {
+    --code-peak: 0.045;
+    font-size: 10px;
+  }
+}
+
+/* Fragments drift down the full viewport at their own pace; JS only re-seeds
+   each fragment when its loop completes so nothing teleports mid-fall. */
+@keyframes code-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6vh, 0) rotate(var(--rot, 0deg));
+  }
+  8% {
+    opacity: var(--code-peak, 0.08);
+  }
+  80% {
+    opacity: var(--code-peak, 0.08);
+  }
   100% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
-  }
-  28%,
-  72% {
-    opacity: 0.075;
-    transform: translate3d(var(--shift, 10px), -6px, 0) rotate(var(--rot, 0deg));
-  }
-}
-
-:root[data-theme='dark'] .code-frag {
-  animation-name: code-drift-dark;
-}
-
-@keyframes code-drift-dark {
-  0%,
-  12%,
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
-  }
-  28%,
-  72% {
-    opacity: 0.055;
-    transform: translate3d(var(--shift, 10px), -6px, 0) rotate(var(--rot, 0deg));
+    transform: translate3d(var(--shift, 10px), 106vh, 0) rotate(calc(var(--rot, 0deg) * 2));
   }
 }
 
@@ -1875,6 +1914,235 @@ dialog::backdrop {
     font-size: clamp(0.92rem, 4.8vw, 1.15rem);
   }
 }
+
+/* ---------- Trees: natural foliage on every theme ---------- */
+
+/* Foliage hangs on the outer branches, slightly translucent so the branch
+   skeleton still reads through — trees belong to the environment, not on top. */
+.tree-foliage {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: foliage-sway 12s ease-in-out infinite alternate;
+}
+
+.tree-b .tree-foliage {
+  animation-duration: 15s;
+  animation-delay: -4s;
+}
+
+.tree-c .tree-foliage {
+  animation-duration: 9.5s;
+  animation-delay: -7.5s;
+}
+
+.foliage ellipse {
+  stroke: none;
+}
+
+.foliage.f-0 {
+  fill: var(--leaf-1);
+  opacity: 0.85;
+}
+
+.foliage.f-1 {
+  fill: var(--leaf-2);
+  opacity: 0.65;
+}
+
+.foliage.f-2 {
+  fill: var(--leaf-3);
+  opacity: 0.45;
+}
+
+@keyframes foliage-sway {
+  from {
+    transform: rotate(-0.65deg);
+  }
+  to {
+    transform: rotate(0.65deg);
+  }
+}
+
+/* ---------- Creative tools ---------- */
+
+.tools {
+  position: relative;
+  z-index: 2;
+  padding:
+    clamp(24px, 4vh, 48px)
+    clamp(18px, 4vw, 64px)
+    clamp(96px, 13vh, 160px)
+    calc(var(--rail-w) + clamp(18px, 3vw, 48px));
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
+  gap: clamp(14px, 1.8vw, 22px);
+}
+
+.tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.4vw, 16px);
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  border-radius: clamp(16px, 1.8vw, 24px);
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  color: inherit;
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.tool-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent, var(--fg)) 38%, transparent);
+  box-shadow: 0 18px 40px rgba(20, 20, 18, 0.08);
+}
+
+.tool-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 4.6vw, 64px);
+  aspect-ratio: 1;
+  border-radius: clamp(14px, 1.4vw, 18px);
+  background: var(--tool-bg, color-mix(in srgb, var(--fg) 6%, var(--panel)));
+  color: var(--tool-ink, var(--fg));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 8%, transparent),
+    0 10px 22px color-mix(in srgb, #000 10%, transparent);
+}
+
+.tool-icon svg {
+  width: clamp(24px, 2.2vw, 30px);
+  height: clamp(24px, 2.2vw, 30px);
+}
+
+.tool-card[data-tool='capcut'] {
+  --tool-bg: #101014;
+  --tool-ink: #ffffff;
+}
+
+.tool-card[data-tool='picsart'] {
+  --tool-bg: color-mix(in srgb, #c209c1 14%, var(--panel));
+  --tool-ink: #c209c1;
+}
+
+.tool-card[data-tool='canva'] {
+  --tool-bg: color-mix(in srgb, #7d2ae8 12%, var(--panel));
+  --tool-ink: #7d2ae8;
+}
+
+:root[data-theme='dark'] .tool-card[data-tool='picsart'] {
+  --tool-ink: #e07ae0;
+}
+
+:root[data-theme='dark'] .tool-card[data-tool='canva'] {
+  --tool-ink: #a97ef2;
+}
+
+:root[data-easter='autumn'] .tool-card[data-tool='picsart'] {
+  --tool-ink: #c26bd0;
+}
+
+:root[data-easter='autumn'] .tool-card[data-tool='canva'] {
+  --tool-ink: #9c6fe0;
+}
+
+.tool-body h3 {
+  margin: 0;
+  font-family: 'Handlee', 'Comic Sans MS', cursive;
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.tool-body p {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.tool-visit {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tool-visit svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.22s ease;
+}
+
+.tool-card:hover .tool-visit {
+  color: var(--accent, var(--fg));
+}
+
+.tool-card:hover .tool-visit svg {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- Soft autumn atmosphere ---------- */
+
+/* A wash of golden afternoon light over the whole scene. */
+:root[data-easter='autumn'] .wave-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(
+      85% 55% at 72% 10%,
+      color-mix(in srgb, var(--name-from) 13%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      70% 45% at 18% 30%,
+      color-mix(in srgb, var(--name-to) 7%, transparent),
+      transparent 58%
+    );
+  pointer-events: none;
+}
+
+/* Card corners and shadows warm up under the soft autumn palette. */
+:root[data-easter='autumn'] .work-card,
+:root[data-easter='autumn'] .tool-card {
+  border-color: color-mix(in srgb, var(--accent, var(--fg)) 22%, transparent);
+  box-shadow:
+    0 20px 46px color-mix(in srgb, rgba(120, 78, 38, 0.16) 60%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
+}
+
+:root[data-easter='autumn'] .work-card:hover,
+:root[data-easter='autumn'] .tool-card:hover {
+  border-color: color-mix(in srgb, var(--accent, var(--fg)) 42%, transparent);
+  box-shadow:
+    0 22px 52px color-mix(in srgb, rgba(120, 78, 38, 0.2) 60%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 24%, transparent);
+}
+
+:root[data-theme='dark'][data-easter='autumn'] .work-card,
+:root[data-theme='dark'][data-easter='autumn'] .tool-card {
+  box-shadow:
+    0 20px 46px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 color-mix(in srgb, #fff 5%, transparent);
+}
+
 
 
 
