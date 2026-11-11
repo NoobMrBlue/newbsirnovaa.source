@@ -55,6 +55,11 @@
   --leaf-1: #7e8c60;
   --leaf-2: #66754e;
   --leaf-3: #526141;
+  --bulb-1: #1c6fd6;
+  --bulb-2: #9aa5b1;
+  --bulb-3: #79b8ff;
+  --bulb-4: #6f7f8f;
+  --bulb-5: #4d5a66;
   --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%234d5a66'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%234d5a66'/%3E%3C/svg%3E") 14 14, auto;
   --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%231c6fd6'%20stroke-width='1'%20opacity='0.35'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%231c6fd6'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%231c6fd6'/%3E%3C/svg%3E") 14 14, auto;
   color-scheme: light;
@@ -92,6 +97,11 @@
   --leaf-1: #5a6b4c;
   --leaf-2: #4a5a3e;
   --leaf-3: #3c4a32;
+  --bulb-1: #8ab4ff;
+  --bulb-2: #a4a49c;
+  --bulb-3: #79b8ff;
+  --bulb-4: #c7c7bf;
+  --bulb-5: #6f8faf;
   --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23ccd5dc'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23ccd5dc'/%3E%3C/svg%3E") 14 14, auto;
   --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%238ab4ff'%20stroke-width='1'%20opacity='0.4'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%238ab4ff'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%238ab4ff'/%3E%3C/svg%3E") 14 14, auto;
   color-scheme: dark;
@@ -100,74 +110,172 @@
 /* ---------- Seasonal easter egg: SOFT AUTUMN ---------- */
 
 :root[data-theme='dark'][data-easter='autumn'] {
-  --credit-link: #e8b878;
-  --credit-link-bg: rgba(232, 184, 120, 0.14);
-  --bg: #211a12;
-  --fg: #f3e6d3;
-  --muted: #b5a087;
-  --name-from: #ecc084;
-  --name-to: #d9965a;
-  --rail-top: #372c1f;
-  --rail-bottom: #271e15;
-  --panel: #302619;
-  --panel-deep: #271e13;
-  --border: #483a28;
-  --menu-label: #ae9271;
-  --focus: #e5b077;
-  --accent: #e2ab6e;
-  --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
-  --wave-a: #63482a;
-  --wave-b: #4a351e;
-  --sky-top: #292017;
-  --sky-bottom: #342818;
-  --tree: #a98e6d;
-  --leaf-1: #c69148;
-  --leaf-2: #aa7434;
-  --leaf-3: #8f5f2c;
-  --menu-wave-gray: #54432c;
-  --menu-wave-blue: #b3823f;
-  --scene-opacity: 0.42;
-  --scroll-track: #1e1810;
-  --scroll-thumb: #5c4a33;
-  --scroll-thumb-hover: #7d6646;
-  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23e9d0ab'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23e9d0ab'/%3E%3C/svg%3E") 14 14, auto;
-  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23e2ab6e'%20stroke-width='1'%20opacity='0.4'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%23e2ab6e'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%23e2ab6e'/%3E%3C/svg%3E") 14 14, auto;
+  --credit-link: #ecc288;
+  --credit-link-bg: rgba(236, 194, 136, 0.14);
+  --bg: #2b2216;
+  --fg: #f7ebd9;
+  --muted: #cbb392;
+  --name-from: #f0c98a;
+  --name-to: #e0a05f;
+  --rail-top: #4a3a26;
+  --rail-bottom: #362a1a;
+  --panel: #3a2e1d;
+  --panel-deep: #302517;
+  --border: #58462e;
+  --menu-label: #c2a077;
+  --focus: #eab97c;
+  --accent: #e5b177;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+  --wave-a: #7c5c35;
+  --wave-b: #5f4527;
+  --sky-top: #382c1c;
+  --sky-bottom: #443624;
+  --tree: #b5976f;
+  --leaf-1: #d9a04e;
+  --leaf-2: #bb7c38;
+  --leaf-3: #9a6130;
+  --bulb-1: #e5a154;
+  --bulb-2: #f0c284;
+  --bulb-3: #d97a3d;
+  --bulb-4: #f2c063;
+  --bulb-5: #c08a41;
+  --menu-wave-gray: #654e31;
+  --menu-wave-blue: #c08a41;
+  --scene-opacity: 0.5;
+  --scroll-track: #271f13;
+  --scroll-thumb: #635038;
+  --scroll-thumb-hover: #856a48;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23f0d9b8'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23f0d9b8'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23e5b177'%20stroke-width='1'%20opacity='0.4'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%23e5b177'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%23e5b177'/%3E%3C/svg%3E") 14 14, auto;
   color-scheme: dark;
 }
 
 :root[data-theme='light'][data-easter='autumn'] {
   --credit-link: #b3702e;
   --credit-link-bg: rgba(179, 112, 46, 0.1);
-  --bg: #f8f1e5;
+  --bg: #faf4ea;
   --fg: #4a382b;
-  --muted: #977f66;
-  --name-from: #d99a4e;
-  --name-to: #c47a3a;
-  --rail-top: #ecdfc8;
-  --rail-bottom: #f7efdf;
-  --panel: #f4ead8;
-  --panel-deep: #eddfc6;
-  --border: #e2d3b6;
-  --menu-label: #a98c63;
+  --muted: #7f6746;
+  --name-from: #dd9c50;
+  --name-to: #c4793a;
+  --rail-top: #efE2ca;
+  --rail-bottom: #f8f0e1;
+  --panel: #f6edda;
+  --panel-deep: #efe3cb;
+  --border: #e5d6b8;
+  --menu-label: #a5865c;
   --focus: #b3713c;
   --accent: #c07a3e;
-  --shadow: 0 22px 60px rgba(122, 82, 45, 0.16);
-  --wave-a: #ecc49a;
-  --wave-b: #f2d7b0;
-  --sky-top: #fbf6ec;
-  --sky-bottom: #f4e6cd;
-  --tree: #8a7057;
-  --leaf-1: #d9a44e;
-  --leaf-2: #c8803c;
-  --leaf-3: #b3673f;
-  --menu-wave-gray: #e8d6b2;
-  --menu-wave-blue: #e9b97e;
-  --scene-opacity: 0.5;
-  --scroll-track: #f5ecdc;
-  --scroll-thumb: #d9c4a0;
-  --scroll-thumb-hover: #bfa081;
+  --shadow: 0 22px 60px rgba(122, 82, 45, 0.14);
+  --wave-a: #edc79c;
+  --wave-b: #f4dab4;
+  --sky-top: #fdf8ee;
+  --sky-bottom: #f6e8cf;
+  --tree: #7d5f45;
+  --leaf-1: #cf9440;
+  --leaf-2: #b06b32;
+  --leaf-3: #92542f;
+  --bulb-1: #c07a3e;
+  --bulb-2: #dd9c50;
+  --bulb-3: #b3702e;
+  --bulb-4: #e8b966;
+  --bulb-5: #9a6130;
+  --menu-wave-gray: #ead8b4;
+  --menu-wave-blue: #ecc182;
+  --scene-opacity: 0.62;
+  --scroll-track: #f6efe0;
+  --scroll-thumb: #dbc6a3;
+  --scroll-thumb-hover: #c1a47f;
   --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%238a5f3a'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%238a5f3a'/%3E%3C/svg%3E") 14 14, auto;
   --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23bd7440'%20stroke-width='1'%20opacity='0.4'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%23bd7440'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%23bd7440'/%3E%3C/svg%3E") 14 14, auto;
+  color-scheme: light;
+}
+
+/* MIDNIGHT — the hidden theme found by typing N0V@. Deep navy with muted cyan
+   glow; deliberately cooler and quieter than both the default and autumn
+   palettes. Declared after the other root blocks so it always wins. */
+:root[data-easter='midnight'] {
+  --credit-link: #9ed4ff;
+  --credit-link-bg: rgba(125, 211, 252, 0.12);
+  --bg: #0a1526;
+  --fg: #d8e4f2;
+  --muted: #8fa5c0;
+  --name-from: #b8d4f5;
+  --name-to: #7fa8d9;
+  --rail-top: #16263f;
+  --rail-bottom: #0e1b2e;
+  --panel: #12213a;
+  --panel-deep: #0d192c;
+  --border: #24405f;
+  --menu-label: #7f98b8;
+  --focus: #7dd3fc;
+  --accent: #8cc5f0;
+  --shadow: 0 24px 70px rgba(2, 8, 20, 0.55);
+  --wave-a: #182c47;
+  --wave-b: #122033;
+  --sky-top: #071120;
+  --sky-bottom: #0c1b30;
+  --tree: #3c5a75;
+  --leaf-1: #2f5e7a;
+  --leaf-2: #24495f;
+  --leaf-3: #1a3748;
+  --bulb-1: #7dd3fc;
+  --bulb-2: #e2e8f0;
+  --bulb-3: #94a3b8;
+  --bulb-4: #38bdf8;
+  --bulb-5: #cbd5e1;
+  --menu-wave-gray: #1c3250;
+  --menu-wave-blue: #2a4c74;
+  --scene-opacity: 0;
+  --scroll-track: #081120;
+  --scroll-thumb: #2b486b;
+  --scroll-thumb-hover: #48739e;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23b8e2fb'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23b8e2fb'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%237dd3fc'%20stroke-width='1'%20opacity='0.4'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%237dd3fc'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%237dd3fc'/%3E%3C/svg%3E") 14 14, auto;
+  color-scheme: dark;
+}
+
+/* MIDNIGHT in light mode — the same hidden world with the lights on: pale
+   silver-gray surfaces, deep navy ink, and the falling symbols keep their
+   blue/cyan colours against the bright sky. */
+:root[data-theme='light'][data-easter='midnight'] {
+  --credit-link: #2563a8;
+  --credit-link-bg: rgba(37, 99, 168, 0.1);
+  --bg: #eef2f7;
+  --fg: #1e2a3a;
+  --muted: #5b6b80;
+  --name-from: #3a5878;
+  --name-to: #27415f;
+  --rail-top: #d5dde8;
+  --rail-bottom: #e6ecf4;
+  --panel: #ffffff;
+  --panel-deep: #f2f5fa;
+  --border: #ccd6e4;
+  --menu-label: #6a7c94;
+  --focus: #0284c7;
+  --accent: #3b82c4;
+  --shadow: 0 24px 70px rgba(30, 55, 90, 0.16);
+  --wave-a: #c3d4e6;
+  --wave-b: #d7e2ee;
+  --sky-top: #f4f7fb;
+  --sky-bottom: #e7edf4;
+  --tree: #8fa5bd;
+  --leaf-1: #7ea3bd;
+  --leaf-2: #6d8dad;
+  --leaf-3: #5c7a99;
+  --bulb-1: #0ea5e9;
+  --bulb-2: #475569;
+  --bulb-3: #38bdf8;
+  --bulb-4: #64748b;
+  --bulb-5: #2563a8;
+  --menu-wave-gray: #d4dfe9;
+  --menu-wave-blue: #bcd4e8;
+  --scene-opacity: 0;
+  --scroll-track: #eef2f7;
+  --scroll-thumb: #c2cfdd;
+  --scroll-thumb-hover: #9fb4c9;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23476584'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23476584'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%230284c7'%20stroke-width='1'%20opacity='0.4'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='10.2'%20fill='none'%20stroke='%230284c7'%20stroke-width='2.2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.2'%20fill='%230284c7'/%3E%3C/svg%3E") 14 14, auto;
   color-scheme: light;
 }
 
@@ -342,6 +450,12 @@ svg {
   background: linear-gradient(to bottom, transparent 36%, var(--bg) 92%);
 }
 
+/* The autumn light scene is creamy; let it keep its trees near the ground
+   instead of fogging them away entirely. */
+:root[data-theme='light'][data-easter='autumn'] .winter-scene::after {
+  background: linear-gradient(to bottom, transparent 46%, color-mix(in srgb, var(--bg) 78%, transparent) 94%, var(--bg) 100%);
+}
+
 .winter-art {
   width: 100%;
   height: 100%;
@@ -458,6 +572,86 @@ svg {
   transform: translate(-50%, -50%) rotate(-90deg);
 }
 
+/* --- Hamburger <-> X morph ------------------------------------------------
+   The list-style bars and bullet dots share a geometry, so the icon can fold
+   into a clean X: outer bars rotate into the diagonal, the middle bar and dots
+   fade away. Driven purely by aria-expanded / an open state, reverse = snap
+   back through the same transitions. */
+.glyph-dot,
+.glyph-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.26s cubic-bezier(0.3, 0.9, 0.35, 1.1),
+    opacity 0.2s ease;
+}
+
+.menu-rail[aria-expanded='true'] .glyph-dot,
+.menu-close .glyph-dot {
+  transform: scale(0.5);
+  opacity: 0;
+}
+
+.menu-rail[aria-expanded='true'] .b1,
+.menu-close .b1 {
+  transform: translateY(22px) rotate(45deg);
+}
+
+.menu-rail[aria-expanded='true'] .b2,
+.menu-close .b2 {
+  transform: scaleX(0.2);
+  opacity: 0;
+}
+
+.menu-rail[aria-expanded='true'] .b3,
+.menu-close .b3 {
+  transform: translateY(-22px) rotate(-45deg);
+}
+
+/* The in-dialog glyph opens as a hamburger and settles into an X so the
+   transformation itself is visible. */
+.menu-dialog[open] .menu-close .glyph-dot {
+  animation: glyph-dot-settle 0.26s ease 0.22s both;
+}
+
+.menu-dialog[open] .menu-close .b1 {
+  animation: glyph-b1-settle 0.3s cubic-bezier(0.3, 0.9, 0.35, 1.1) 0.18s both;
+}
+
+.menu-dialog[open] .menu-close .b2 {
+  animation: glyph-b2-settle 0.26s ease 0.24s both;
+}
+
+.menu-dialog[open] .menu-close .b3 {
+  animation: glyph-b3-settle 0.3s cubic-bezier(0.3, 0.9, 0.35, 1.1) 0.18s both;
+}
+
+@keyframes glyph-b1-settle {
+  to {
+    transform: translateY(22px) rotate(45deg);
+  }
+}
+
+@keyframes glyph-b2-settle {
+  to {
+    transform: scaleX(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes glyph-b3-settle {
+  to {
+    transform: translateY(-22px) rotate(-45deg);
+  }
+}
+
+@keyframes glyph-dot-settle {
+  to {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+
 /* Theme toggle, fixed in the top-right corner. */
 .theme-dock {
   position: fixed;
@@ -467,6 +661,7 @@ svg {
 }
 
 .theme-toggle {
+  position: relative;
   display: grid;
   place-items: center;
   width: clamp(36px, 2.6vw, 40px);
@@ -494,20 +689,27 @@ svg {
 }
 
 .theme-toggle svg {
+  position: absolute;
   width: 1.05rem;
   height: 1.05rem;
+  transition: opacity 0.28s ease, transform 0.4s cubic-bezier(0.3, 0.9, 0.35, 1.1);
 }
 
+/* Both indicators share one spot; they cross-fade and swing like turning away
+   from the light instead of hard-swapping between two states. */
 .theme-toggle .icon-moon {
-  display: none;
+  opacity: 0;
+  transform: rotate(-80deg) scale(0.55);
 }
 
 :root[data-theme='dark'] .theme-toggle .icon-sun {
-  display: none;
+  opacity: 0;
+  transform: rotate(80deg) scale(0.55);
 }
 
 :root[data-theme='dark'] .theme-toggle .icon-moon {
-  display: block;
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
 }
 
 .credit {
@@ -643,70 +845,193 @@ svg {
 
 .work-media {
   position: relative;
-  display: grid;
-  place-items: center;
   aspect-ratio: 16 / 10;
-  overflow: visible;
-  background:
-    radial-gradient(
-      120% 120% at 15% 10%,
-      color-mix(in srgb, var(--wave-a) 40%, transparent),
-      transparent 58%
-    ),
-    color-mix(in srgb, var(--wave-b) 26%, transparent);
+  overflow: hidden;
+  background: color-mix(in srgb, #06111c 92%, var(--wave-b));
   border-bottom: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
 }
 
-.work-media::before {
-  content: '';
-  position: absolute;
-  top: -48px;
-  left: 10%;
-  right: 10%;
-  height: 56px;
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--tree) 7%, transparent));
-  opacity: 0.55;
-  pointer-events: none;
-  filter: blur(10px);
-}
-
-.work-roots {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% - 2px);
-  width: min(120%, 420px);
-  height: clamp(110px, 18vw, 170px);
-  transform: translateX(-50%);
-  color: var(--tree);
-  opacity: 0.42;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.work-roots-stroke {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.work-index {
+/* --- Custom showcase player ------------------------------------------------ */
+.player {
   position: relative;
-  z-index: 1;
-  color: color-mix(in srgb, var(--fg) 18%, transparent);
-  font-family: 'Handlee', 'Comic Sans MS', cursive;
-  font-size: clamp(56px, 7vw, 88px);
-  line-height: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
 }
 
-.work-mark {
+.player-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #06111c;
+  cursor: var(--cursor-pointer, pointer);
+}
+
+/* Big centre play button — only while paused. */
+.player-bigplay {
   position: absolute;
-  right: 9%;
-  bottom: 12%;
-  width: 42%;
-  max-width: 120px;
-  color: color-mix(in srgb, var(--fg) 34%, transparent);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 4.4vw, 60px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, #bfe3ff 34%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, #0a1a2c 62%, transparent);
+  color: #cfe9ff;
+  cursor: var(--cursor-pointer, pointer);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.player-bigplay svg {
+  width: 45%;
+  height: 45%;
+}
+
+.player:not(.is-playing) .player-bigplay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.player-bigplay:hover,
+.player-bigplay:focus-visible {
+  background: color-mix(in srgb, #12283f 82%, transparent);
+  transform: translate(-50%, -50%) scale(1.06);
+  outline: none;
+}
+
+.player-bigplay:focus-visible {
+  outline: 2px solid var(--focus, #7dd3fc);
+  outline-offset: 3px;
+}
+
+/* Control strip: appears on hover/focus and while paused. */
+.player-bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.55rem 0.75rem 0.6rem;
+  background: linear-gradient(to top, rgba(4, 9, 18, 0.82), transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.player:hover .player-bar,
+.player:focus-within .player-bar,
+.player:not(.is-playing) .player-bar,
+.player.is-fullscreen .player-bar {
+  opacity: 1;
+}
+
+.player-btn {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(222, 237, 250, 0.88);
+  cursor: var(--cursor-pointer, pointer);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.player-btn:hover,
+.player-btn:focus-visible {
+  color: #fff;
+  background: color-mix(in srgb, #fff 12%, transparent);
+  outline: none;
+}
+
+.player-btn:focus-visible {
+  outline: 2px solid var(--focus, #7dd3fc);
+  outline-offset: 1px;
+}
+
+.player-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.player-btn .icon-pause,
+.player-btn .icon-muted {
+  display: none;
+}
+
+.player.is-playing .icon-pause {
+  display: block;
+}
+
+.player.is-playing .icon-play {
+  display: none;
+}
+
+.player.is-muted .icon-muted {
+  display: block;
+}
+
+.player.is-muted .icon-sound {
+  display: none;
+}
+
+.player-time {
+  color: rgba(214, 231, 246, 0.9);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.player-progress {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent, #8cc5f0);
+  cursor: var(--cursor-pointer, pointer);
+}
+
+/* Full screen: letterbox the clip and keep controls reachable. */
+.player:fullscreen {
+  background: #04070d;
+  display: grid;
+  place-items: center;
+}
+
+.player:fullscreen .player-video {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  cursor: default;
+}
+
+.player:fullscreen .player-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .player-bar {
+    padding: 0.45rem 0.55rem 0.5rem;
+  }
 }
 
 .work-body {
@@ -739,15 +1064,15 @@ svg {
 
 .works-note {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.86rem;
+  color: color-mix(in srgb, var(--fg) 66%, transparent);
+  font-size: 0.88rem;
   letter-spacing: 0.02em;
 }
 
 .site-ownership {
   margin: 0;
-  color: color-mix(in srgb, var(--muted) 72%, transparent);
-  font-size: 0.74rem;
+  color: color-mix(in srgb, var(--fg) 56%, transparent);
+  font-size: 0.78rem;
   letter-spacing: 0.01em;
   text-align: right;
 }
@@ -909,6 +1234,7 @@ dialog::backdrop {
 }
 
 .menu-link {
+  position: relative;
   display: grid;
   grid-template-columns: 1.1em 1fr;
   gap: 0.52em;
@@ -925,18 +1251,50 @@ dialog::backdrop {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  border-radius: 999px 0 0 999px;
+  transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
 }
 
-.menu-link:hover {
-  opacity: 0.6;
-  transform: translateX(4px);
+/* Soft pill of warm light that follows the pointer between destinations. */
+.menu-link:hover,
+.menu-link:focus-visible {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--menu-wave-blue, var(--focus)) 14%, transparent), transparent 70%);
+  opacity: 0.92;
+  transform: translateX(6px);
+}
+
+.menu-link:hover svg {
+  transform: translateX(2px);
 }
 
 .menu-link svg {
   width: 100%;
   height: auto;
   stroke-width: 1.4;
+  transition: transform 0.22s ease;
+}
+
+/* --- Menu entrance: links arrive one after another ----------------------- */
+.menu-dialog[open] .menu-link,
+.menu-dialog[open] .sheet-label {
+  animation: menu-item-in 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(0.1s + var(--i, 0) * 48ms);
+}
+
+.menu-dialog[open] .menu-footer {
+  animation: menu-item-in 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: 0.32s;
+}
+
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .menu-footer {
@@ -983,7 +1341,24 @@ dialog::backdrop {
   border-radius: 50%;
   background: var(--fg);
   transform: translateY(-50%);
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  display: grid;
+  place-items: center;
+  transition: transform 0.24s cubic-bezier(0.3, 0.9, 0.35, 1.1), background-color 0.2s ease;
+}
+
+/* Sun/moon live inside the thumb: the active one is softly visible, the other
+   slides out with the same swing as the corner toggle. */
+.switch-thumb svg {
+  position: absolute;
+  width: 0.72rem;
+  height: 0.72rem;
+  color: color-mix(in srgb, var(--bg) 82%, transparent);
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.3, 0.9, 0.35, 1.1);
+}
+
+.switch-thumb .sw-moon {
+  opacity: 0;
+  transform: rotate(-80deg) scale(0.55);
 }
 
 .switch[aria-checked='true'] {
@@ -994,11 +1369,21 @@ dialog::backdrop {
   transform: translate(1.1rem, -50%);
 }
 
+.switch[aria-checked='true'] .sw-sun {
+  opacity: 0;
+  transform: rotate(80deg) scale(0.55);
+}
+
+.switch[aria-checked='true'] .sw-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
 .menu-credit {
   margin: 0.9rem 0 0;
-  color: var(--muted);
-  font-size: clamp(0.72rem, 0.8vw, 0.82rem);
-  line-height: 1.55;
+  color: color-mix(in srgb, var(--fg) 62%, transparent);
+  font-size: clamp(0.8rem, 0.9vw, 0.92rem);
+  line-height: 1.6;
   text-align: center;
 }
 
@@ -1028,9 +1413,9 @@ dialog::backdrop {
 
 .menu-ownership {
   margin: 0.55rem 0 0;
-  color: color-mix(in srgb, var(--muted) 68%, transparent);
-  font-size: clamp(0.66rem, 0.72vw, 0.74rem);
-  line-height: 1.45;
+  color: color-mix(in srgb, var(--fg) 48%, transparent);
+  font-size: clamp(0.74rem, 0.8vw, 0.84rem);
+  line-height: 1.5;
   text-align: center;
 }
 
@@ -1287,6 +1672,11 @@ dialog::backdrop {
   filter: drop-shadow(0 0 28px color-mix(in srgb, var(--name-to) 34%, transparent));
 }
 
+/* Over empty midnight skies the wide halo reads as a block; halve it. */
+:root[data-easter='midnight'] .name-button .name-image {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--name-to) 24%, transparent));
+}
+
 .autumn-leaves {
   position: fixed;
   inset: 0;
@@ -1304,7 +1694,7 @@ dialog::backdrop {
 .leaf {
   position: absolute;
   top: -12vh;
-  left: calc(var(--i) * 6.25%);
+  left: calc(var(--i) * 8.33%);
   width: clamp(10px, 1.1vw, 16px);
   height: clamp(8px, 0.85vw, 12px);
   border-radius: 2px 80% 18% 80%;
@@ -1316,7 +1706,7 @@ dialog::backdrop {
 }
 
 :root[data-easter='autumn'] .leaf {
-  opacity: 0.82;
+  opacity: 0.68;
   animation: leaf-fall var(--dur, 12s) linear infinite;
   animation-delay: var(--delay, 0s);
 }
@@ -1344,10 +1734,6 @@ dialog::backdrop {
 .leaf:nth-child(10) { --i: 9; --dur: 12.5s; --delay: -11s; --drift: -30px; --leaf: #ea580c; }
 .leaf:nth-child(11) { --i: 10; --dur: 16.5s; --delay: -5s; --drift: 26px; --leaf: #b45309; }
 .leaf:nth-child(12) { --i: 11; --dur: 13.5s; --delay: -8s; --drift: -42px; --leaf: #d97706; }
-.leaf:nth-child(13) { --i: 12; --dur: 11s; --delay: -13s; --drift: 34px; --leaf: #c2410c; }
-.leaf:nth-child(14) { --i: 13; --dur: 15s; --delay: -1.5s; --drift: -26px; --leaf: #ca8a04; }
-.leaf:nth-child(15) { --i: 14; --dur: 14s; --delay: -9.5s; --drift: 38px; --leaf: #9a3412; }
-.leaf:nth-child(16) { --i: 15; --dur: 12s; --delay: -6.5s; --drift: -22px; --leaf: #ea580c; }
 
 @keyframes leaf-fall {
   0% {
@@ -1477,6 +1863,14 @@ dialog::backdrop {
       14px
       96px
       calc(var(--rail-w) + 14px);
+  }
+
+  /* The name SVG sized itself through percentage chains that don't resolve on
+     narrow phones, letting the glyphs clip past the right edge. Give it an
+     explicit viewport-based width so it always fits between the rail and the
+     screen edge. */
+  .name-image {
+    width: min(calc(100vw - 88px), 560px);
   }
 
   .rail-label {
@@ -1625,7 +2019,6 @@ dialog::backdrop {
   line-height: 1.25;
   white-space: nowrap;
   opacity: 0;
-  text-shadow: 0 0 14px color-mix(in srgb, var(--fg) 10%, transparent);
   transform: translate3d(0, -6vh, 0) rotate(var(--rot, 0deg));
   will-change: transform, opacity;
   animation: code-fall var(--dur, 22s) linear infinite;
@@ -1643,9 +2036,8 @@ dialog::backdrop {
 }
 
 :root[data-easter='autumn'] .code-frag {
-  color: color-mix(in srgb, var(--name-to, var(--accent)) 34%, var(--fg) 18%);
-  text-shadow: 0 0 16px color-mix(in srgb, var(--name-from, var(--accent)) 14%, transparent);
-  --code-peak: 0.07;
+  color: color-mix(in srgb, var(--name-to, var(--accent)) 30%, var(--fg) 16%);
+  --code-peak: 0.06;
 }
 
 /* Smaller screens sit closer to the fragments, so pull them further back. */
@@ -1787,17 +2179,17 @@ dialog::backdrop {
   animation-delay: var(--d, 0s);
 }
 
-.scroll-arrows .b1 { left: -10px; top: 2px; --bulb: #ef4444; --d: 0s; }
-.scroll-arrows .b2 { right: -10px; top: 5px; --bulb: #22c55e; --d: 0.25s; }
-.scroll-arrows .b3 { left: -7px; top: 12px; --bulb: #38bdf8; --d: 0.55s; }
-.scroll-arrows .b4 { right: -8px; top: 14px; --bulb: #f59e0b; --d: 0.8s; }
-.scroll-arrows .b5 { left: 50%; top: 20px; margin-left: -3px; --bulb: #f472b6; --d: 1.1s; }
+.scroll-arrows .b1 { left: -10px; top: 2px; --bulb: var(--bulb-1, #ef4444); --d: 0s; }
+.scroll-arrows .b2 { right: -10px; top: 5px; --bulb: var(--bulb-2, #22c55e); --d: 0.25s; }
+.scroll-arrows .b3 { left: -7px; top: 12px; --bulb: var(--bulb-3, #38bdf8); --d: 0.55s; }
+.scroll-arrows .b4 { right: -8px; top: 14px; --bulb: var(--bulb-4, #f59e0b); --d: 0.8s; }
+.scroll-arrows .b5 { left: 50%; top: 20px; margin-left: -3px; --bulb: var(--bulb-5, #f472b6); --d: 1.1s; }
 
-.showcase-arrows .b1 { left: 0; top: 6px; --bulb: #ef4444; --d: 0s; }
-.showcase-arrows .b2 { right: 0; top: 8px; --bulb: #22c55e; --d: 0.3s; }
-.showcase-arrows .b3 { left: 6px; bottom: 4px; --bulb: #38bdf8; --d: 0.6s; }
-.showcase-arrows .b4 { right: 6px; bottom: 2px; --bulb: #f59e0b; --d: 0.9s; }
-.showcase-arrows .b5 { left: 50%; top: -2px; margin-left: -3px; --bulb: #f472b6; --d: 1.2s; }
+.showcase-arrows .b1 { left: 0; top: 6px; --bulb: var(--bulb-1, #ef4444); --d: 0s; }
+.showcase-arrows .b2 { right: 0; top: 8px; --bulb: var(--bulb-2, #22c55e); --d: 0.3s; }
+.showcase-arrows .b3 { left: 6px; bottom: 4px; --bulb: var(--bulb-3, #38bdf8); --d: 0.6s; }
+.showcase-arrows .b4 { right: 6px; bottom: 2px; --bulb: var(--bulb-4, #f59e0b); --d: 0.9s; }
+.showcase-arrows .b5 { left: 50%; top: -2px; margin-left: -3px; --bulb: var(--bulb-5, #f472b6); --d: 1.2s; }
 
 @keyframes bulb-twinkle {
   0%, 100% { opacity: 0.28; transform: scale(0.9); filter: brightness(0.9); }
@@ -1867,7 +2259,7 @@ dialog::backdrop {
   grid-template-rows: 0fr;
   opacity: 0;
   transform: translateY(-4px);
-  transition: grid-template-rows 0.28s ease, opacity 0.22s ease, transform 0.22s ease;
+  transition: grid-template-rows 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.24s ease, transform 0.24s ease;
 }
 
 .menu-choices.is-open {
@@ -1883,26 +2275,35 @@ dialog::backdrop {
   gap: 0.15rem;
   margin: 0 0 0.2rem calc(1.15em + 0.55em);
   padding-right: 12%;
+  border-left: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  padding-left: 0.9rem;
+  margin-left: calc(1.15em + 0.2em);
 }
 
 .menu-choice {
   display: block;
   padding: 0.35em 0;
-  color: color-mix(in srgb, var(--fg) 78%, transparent);
+  color: color-mix(in srgb, var(--fg) 88%, transparent);
   font-family: 'Jost', system-ui, sans-serif;
   font-size: clamp(0.95rem, 1.5vw, 1.3rem);
   font-weight: 300;
   line-height: 1.3;
   text-decoration: none;
-  opacity: 0.82;
+  opacity: 0.88;
   transition: opacity 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+
+/* Submenu destinations cascade into place just after the sheet items. */
+.menu-choices.is-open .menu-choice {
+  animation: menu-item-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(0.12s + var(--ci, 0) * 45ms);
 }
 
 .menu-choice:hover,
 .menu-choice:focus-visible {
   opacity: 1;
   color: var(--fg);
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 
 @media (max-width: 640px) {
@@ -1941,17 +2342,24 @@ dialog::backdrop {
 
 .foliage.f-0 {
   fill: var(--leaf-1);
-  opacity: 0.85;
+  opacity: 0.82;
 }
 
 .foliage.f-1 {
   fill: var(--leaf-2);
-  opacity: 0.65;
+  opacity: 0.6;
 }
 
 .foliage.f-2 {
   fill: var(--leaf-3);
-  opacity: 0.45;
+  opacity: 0.42;
+}
+
+/* Wide, soft canopy masses painted underneath the clusters; they unify the
+   crown into one believable shape instead of a scatter of blobs. */
+.foliage.f-canopy {
+  fill: var(--leaf-2);
+  opacity: 0.22;
 }
 
 @keyframes foliage-sway {
@@ -1969,7 +2377,7 @@ dialog::backdrop {
   position: relative;
   z-index: 2;
   padding:
-    clamp(24px, 4vh, 48px)
+    clamp(56px, 8vh, 96px)
     clamp(18px, 4vw, 64px)
     clamp(96px, 13vh, 160px)
     calc(var(--rail-w) + clamp(18px, 3vw, 48px));
@@ -1983,15 +2391,21 @@ dialog::backdrop {
 
 .tool-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(12px, 1.4vw, 16px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'icon body'
+    'visit visit';
+  align-items: center;
+  column-gap: clamp(12px, 1.4vw, 16px);
+  row-gap: 0;
   padding: clamp(16px, 2vw, 22px);
-  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
-  border-radius: clamp(16px, 1.8vw, 24px);
-  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  border-radius: clamp(14px, 1.6vw, 20px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   color: inherit;
   text-decoration: none;
+  box-shadow: 0 12px 28px color-mix(in srgb, #000 6%, transparent);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   transition:
@@ -2000,23 +2414,30 @@ dialog::backdrop {
     box-shadow 0.25s ease;
 }
 
+.tool-card:focus-visible {
+  outline: 2px solid var(--focus, #1c6fd6);
+  outline-offset: 3px;
+}
+
 .tool-card:hover {
   transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--accent, var(--fg)) 38%, transparent);
-  box-shadow: 0 18px 40px rgba(20, 20, 18, 0.08);
+  border-color: color-mix(in srgb, var(--accent, var(--fg)) 42%, transparent);
+  box-shadow: 0 18px 40px rgba(20, 20, 18, 0.1);
 }
 
 .tool-icon {
+  grid-area: icon;
+  align-self: start;
   display: grid;
   place-items: center;
-  width: clamp(52px, 4.6vw, 64px);
+  width: clamp(48px, 4.2vw, 58px);
   aspect-ratio: 1;
-  border-radius: clamp(14px, 1.4vw, 18px);
+  border-radius: clamp(12px, 1.3vw, 16px);
   background: var(--tool-bg, color-mix(in srgb, var(--fg) 6%, var(--panel)));
   color: var(--tool-ink, var(--fg));
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, #000 8%, transparent),
-    0 10px 22px color-mix(in srgb, #000 10%, transparent);
+    0 8px 18px color-mix(in srgb, #000 8%, transparent);
 }
 
 .tool-icon svg {
@@ -2055,8 +2476,13 @@ dialog::backdrop {
   --tool-ink: #9c6fe0;
 }
 
+.tool-body {
+  grid-area: body;
+  min-width: 0;
+}
+
 .tool-body h3 {
-  margin: 0;
+  margin: 0.08em 0 0;
   font-family: 'Handlee', 'Comic Sans MS', cursive;
   font-size: clamp(1.35rem, 2vw, 1.7rem);
   font-weight: 400;
@@ -2064,20 +2490,22 @@ dialog::backdrop {
 }
 
 .tool-body p {
-  margin: 0.4rem 0 0;
-  color: var(--muted);
+  margin: 0.45rem 0 0;
+  color: color-mix(in srgb, var(--fg) 72%, transparent);
   font-size: 0.95rem;
   line-height: 1.55;
 }
 
 .tool-visit {
+  grid-area: visit;
   display: inline-flex;
   gap: 0.4rem;
   align-items: center;
-  margin-top: auto;
-  padding-top: 0.9rem;
-  border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
-  color: var(--muted);
+  justify-self: stretch;
+  margin-top: clamp(12px, 1.4vw, 16px);
+  padding-top: 0.8rem;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  color: color-mix(in srgb, var(--fg) 62%, transparent);
   font-size: 0.78rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -2108,12 +2536,12 @@ dialog::backdrop {
   background:
     radial-gradient(
       85% 55% at 72% 10%,
-      color-mix(in srgb, var(--name-from) 13%, transparent),
+      color-mix(in srgb, var(--name-from) 16%, transparent),
       transparent 62%
     ),
     radial-gradient(
       70% 45% at 18% 30%,
-      color-mix(in srgb, var(--name-to) 7%, transparent),
+      color-mix(in srgb, var(--name-to) 9%, transparent),
       transparent 58%
     );
   pointer-events: none;
@@ -2141,6 +2569,266 @@ dialog::backdrop {
   box-shadow:
     0 20px 46px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 color-mix(in srgb, #fff 5%, transparent);
+}
+
+/* ==========================================================================
+   MIDNIGHT — hidden theme unlocked by typing N0V@
+   ========================================================================== */
+
+/* The old environments bow out completely: trees, fog, autumn leaves and the
+   code rain all disappear while the symbol waterfall takes the stage. */
+:root[data-easter='midnight'] .winter-scene,
+:root[data-easter='midnight'] .autumn-leaves,
+:root[data-easter='midnight'] .code-rain,
+:root[data-easter='midnight'] .about-leaf {
+  display: none;
+}
+
+:root[data-easter='midnight'] .wave-art {
+  opacity: 0.28;
+}
+
+:root[data-easter='midnight'] .credit {
+  padding-bottom: 15px;
+}
+
+/* Cinematic palette shift: the body drifts toward navy instead of snapping. */
+:root[data-easter='midnight'] body {
+  transition:
+    background-color 1.1s ease,
+    color 0.8s ease;
+}
+
+:root[data-easter='midnight'] .wave-scene {
+  transition: background 1.1s ease;
+}
+
+/* --- The midnight scene: canvas waterfall + the hidden N0V@ sign ---------- */
+.midnight-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:root[data-easter='midnight'] .midnight-scene {
+  display: block;
+}
+
+.midnight-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+:root[data-easter='midnight'] .midnight-rain {
+  opacity: 0.92;
+}
+
+/* Fixed bottom-centre Easter egg: four ordinary symbols that found each other. */
+.midnight-sign {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  translate: -50% 0;
+  padding: 3px 10px;
+  border: 0;
+  background: transparent;
+  color: rgba(148, 197, 240, 0.22);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  line-height: 1;
+  cursor: default;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0);
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.midnight-sign:hover,
+.midnight-sign:focus-visible {
+  color: rgba(178, 222, 255, 0.92);
+  text-shadow:
+    0 0 10px rgba(56, 189, 248, 0.65),
+    0 0 22px rgba(56, 189, 248, 0.3);
+  animation: midnight-shake 0.24s linear infinite;
+  outline: none;
+}
+
+.midnight-sign:focus-visible {
+  color: #cfe9ff;
+}
+
+/* On the light midnight sky the sign needs a touch more ink to stay
+   discoverable without shouting. */
+:root[data-theme='light'][data-easter='midnight'] .midnight-sign {
+  color: rgba(90, 130, 175, 0.38);
+}
+
+:root[data-theme='light'][data-easter='midnight'] .midnight-sign:hover,
+:root[data-theme='light'][data-easter='midnight'] .midnight-sign:focus-visible {
+  color: rgba(30, 70, 115, 0.95);
+  text-shadow:
+    0 0 10px rgba(2, 132, 199, 0.5),
+    0 0 22px rgba(2, 132, 199, 0.22);
+}
+
+@keyframes midnight-shake {
+  0%, 100% { transform: translateX(-3px); }
+  25% { transform: translateX(3px); }
+  50% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+/* --- Awakening: the toast + blue veil ------------------------------------- */
+.awaken-zone {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+  pointer-events: none;
+}
+
+.awaken-toast {
+  margin: 0 24px 34px;
+  padding: 15px 28px;
+  border: 1px solid rgba(125, 211, 252, 0.38);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(19, 37, 63, 0.96), rgba(11, 24, 48, 0.96));
+  color: #d3e8ff;
+  font-family: 'Jost', system-ui, sans-serif;
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  text-align: center;
+  box-shadow:
+    0 12px 44px rgba(2, 10, 26, 0.62),
+    0 0 28px rgba(56, 189, 248, 0.26);
+  animation: awaken-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.awaken-toast.is-leaving {
+  animation: awaken-sink 0.55s ease both;
+}
+
+@keyframes awaken-rise {
+  from {
+    opacity: 0;
+    transform: translateY(140%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes awaken-sink {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(140%);
+  }
+}
+
+.midnight-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      92% 72% at 50% 46%,
+      rgba(56, 189, 248, 0.32),
+      rgba(8, 16, 32, 0.78) 76%
+    );
+  animation: midnight-veil-pulse 2.2s ease both;
+}
+
+@keyframes midnight-veil-pulse {
+  0% {
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* --- Midnight theme selector in the menu ----------------------------------
+   Default / Autumn / Midnight as a quiet segmented control; the Midnight
+   option stays hidden until the visitor finds N0V@. */
+.theme-row-modes {
+  margin-top: 0.8rem;
+  color: var(--muted);
+  font-size: clamp(0.82rem, 1vw, 0.95rem);
+}
+
+.theme-modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+
+.mode-btn {
+  padding: 0.32em 1em;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, var(--fg) 70%, transparent);
+  font-family: 'Jost', system-ui, sans-serif;
+  font-size: clamp(0.78rem, 0.9vw, 0.88rem);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mode-btn:hover,
+.mode-btn:focus-visible {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+
+.mode-btn[aria-pressed='true'] {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--accent, var(--fg)) 22%, var(--panel));
+}
+
+/* Keep the hidden secret hidden. */
+.theme-modes:not(.midnight-unlocked) .mode-midnight {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .theme-row-modes {
+    gap: 0.6rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mode-btn {
+    padding: 0.38em 0.9em;
+  }
 }
 
 

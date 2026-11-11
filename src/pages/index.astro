@@ -16,60 +16,6 @@ const random = (seed: number) => {
   };
 };
 
-const buildTree = (seed: number, size: number) => {
-  const rand = random(seed);
-  const groups = new Map<number, string>();
-  const foliage: FoliageCluster[] = [];
-
-  const grow = (x: number, y: number, length: number, angle: number, depth: number, width: number) => {
-    if (depth <= 0) return;
-
-    const ex = x + Math.cos(angle) * length;
-    const ey = y + Math.sin(angle) * length;
-    const w = Math.max(0.5, Math.round(width * 2) / 2);
-    const d = groups.get(w) ?? '';
-    groups.set(
-      w,
-      `${d}M${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}L${Math.round(ex * 10) / 10} ${Math.round(ey * 10) / 10}`,
-    );
-
-    // Clusters of leaves live on the outer third of each tree so canopies
-    // look grown rather than stuck on the tips.
-    if (depth <= 2 && rand() > 0.55) {
-      foliage.push({
-        cx: ex,
-        cy: ey,
-        rx: size * (0.02 + rand() * 0.016),
-        ry: size * (0.014 + rand() * 0.012),
-        rot: (rand() - 0.5) * 80,
-        shade: Math.floor(rand() * 3),
-      });
-    }
-
-    const forks = depth > 5 ? 2 : rand() > 0.22 ? 2 : 3;
-    for (let i = 0; i < forks; i++) {
-      grow(
-        ex,
-        ey,
-        length * (0.66 + rand() * 0.14),
-        angle + (rand() - 0.5) * (depth > 4 ? 0.8 : 1.2),
-        depth - 1,
-        width * 0.66,
-      );
-    }
-  };
-
-  grow(0, 0, size * 0.19, -Math.PI / 2 + (rand() - 0.5) * 0.16, 7, size * 0.016);
-  return {
-    branches: [...groups.entries()].map(([w, d]) => ({ w, d })),
-    foliage,
-  };
-};
-
-const treeA = buildTree(7, 1000);
-const treeB = buildTree(23, 1000);
-const treeC = buildTree(41, 1000);
-
 type FoliageCluster = {
   cx: number;
   cy: number;
@@ -79,11 +25,96 @@ type FoliageCluster = {
   shade: number;
 };
 
-// Placeholder slots — replace these with real projects when you send them.
+type TreeShape = {
+  seed: number;
+  size?: number;
+  /** Widening of branch angles — higher = broad, low = tall & narrow. */
+  spread?: number;
+  /** Trunk lean in radians for off-centre silhouettes. */
+  lean?: number;
+  /** How much branches bow instead of running straight. */
+  curl?: number;
+};
+
+// Trees now grow curved branches (quadratic segments) with per-tree silhouettes
+// and layered foliage: a few soft canopy masses underneath small leaf clusters,
+// so the crown reads as one shape with detail inside it.
+const buildTree = ({ seed, size = 1000, spread = 0.55, lean = 0, curl = 0.12 }: TreeShape) => {
+  const rand = random(seed);
+  const groups = new Map<number, string>();
+  const foliage: FoliageCluster[] = [];
+
+  const grow = (x: number, y: number, length: number, angle: number, depth: number, width: number) => {
+    if (depth <= 0) return;
+
+    const ex = x + Math.cos(angle) * length;
+    const ey = y + Math.sin(angle) * length;
+
+    // Bow the branch sideways around its midpoint for organic, imperfect lines.
+    const bend = (rand() - 0.5) * curl * length;
+    const mx = (x + ex) / 2 - Math.sin(angle) * bend;
+    const my = (y + ey) / 2 + Math.cos(angle) * bend;
+
+    const w = Math.max(0.5, Math.round(width * 2) / 2);
+    groups.set(
+      w,
+      `${groups.get(w) ?? ''}M${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}Q${Math.round(mx * 10) / 10} ${Math.round(my * 10) / 10} ${Math.round(ex * 10) / 10} ${Math.round(ey * 10) / 10}`,
+    );
+
+    if (depth <= 3 && rand() > 0.34) {
+      // Canopy masses: large, soft and few — they unify the crown silhouette.
+      if (depth === 3 && rand() > 0.62) {
+        foliage.push({
+          cx: ex,
+          cy: ey,
+          rx: size * (0.038 + rand() * 0.024),
+          ry: size * (0.028 + rand() * 0.018),
+          rot: (rand() - 0.5) * 70,
+          shade: 9,
+        });
+      }
+      // Leaf clusters: small ellipses in three shades for internal detail.
+      foliage.push({
+        cx: ex,
+        cy: ey,
+        rx: size * (0.014 + rand() * 0.018),
+        ry: size * (0.01 + rand() * 0.013),
+        rot: (rand() - 0.5) * 85,
+        shade: Math.floor(rand() * 3),
+      });
+    }
+
+    const forks = depth > 4 ? 2 : rand() > 0.75 - spread * 0.35 ? 3 : 2;
+    for (let i = 0; i < forks; i++) {
+      grow(
+        ex,
+        ey,
+        length * (0.64 + rand() * 0.16),
+        angle + (rand() - 0.5) * (depth > 3 ? 0.7 + spread * 0.5 : 1.1 + spread * 0.4),
+        depth - 1,
+        width * 0.66,
+      );
+    }
+  };
+
+  grow(0, 0, size * 0.2, -Math.PI / 2 + lean + (rand() - 0.5) * 0.1, 7, size * 0.016);
+  return {
+    branches: [...groups.entries()].map(([w, d]) => ({ w, d })),
+    foliage,
+  };
+};
+
+// Deliberately different habits: an upright tree, a broad spreading crown and
+// a leaning one — so the treeline doesn't read as three copies of a template.
+const treeA = buildTree({ seed: 7, spread: 0.42, curl: 0.1 });
+const treeB = buildTree({ seed: 23, spread: 0.85, curl: 0.16 });
+const treeC = buildTree({ seed: 41, spread: 0.6, lean: 0.16, curl: 0.13 });
+
+// Showcase clips — each card carries its own custom player.
 const works = [
-  { title: 'Coming soon', description: 'A new project will be showcased here.' },
-  { title: 'Coming soon', description: 'A new project will be showcased here.' },
-  { title: 'Coming soon', description: 'A new project will be showcased here.' },
+  { title: 'Showcase 01', description: 'A capture straight from my projects.', video: '/videos/showcase-01.mp4' },
+  { title: 'Showcase 02', description: 'More of what I have been building and editing.', video: '/videos/showcase-02.mp4' },
+  { title: 'Showcase 03', description: 'Another look at the stuff I make.', video: '/videos/showcase-03.mp4' },
 ];
 
 // Creative tools used for making content. Add a new entry here and the
@@ -106,6 +137,18 @@ const tools = [
     name: 'Canva',
     description: 'Graphic design, presentations and visual content.',
     url: 'https://www.canva.com/',
+  },
+  {
+    id: 'roblox',
+    name: 'Roblox Studio',
+    description: 'The engine I use to create and build my projects.',
+    url: 'https://create.roblox.com/',
+  },
+  {
+    id: 'eclipse',
+    name: 'Eclipse Animator',
+    description: 'My animating plugin for Roblox Studio.',
+    url: 'https://create.roblox.com/store/asset/86116556258301/Eclipse-Animator',
   },
 ];
 ---
@@ -153,6 +196,7 @@ const tools = [
               </g>
               <g class="tree-foliage">
                 {[
+                  ['f-canopy', 9],
                   ['f-0', 0],
                   ['f-1', 1],
                   ['f-2', 2],
@@ -202,12 +246,20 @@ const tools = [
 
     <!-- Subtle code fragments in the background; animated by script below. -->
     <div class="code-rain" aria-hidden="true">
-      {Array.from({ length: 27 }).map(() => <span class="code-frag"></span>)}
+      {Array.from({ length: 22 }).map(() => <span class="code-frag"></span>)}
+    </div>
+
+    <!-- Midnight: the hidden theme's whole environment. The canvas draws the
+     slow waterfall of keyboard symbols; the N0V@ sign is a fixed part of the
+     scene (it never falls) and shakes when poked. -->
+    <div class="midnight-scene" aria-hidden="true">
+      <canvas id="midnight-rain" class="midnight-rain"></canvas>
+      <button id="midnight-sign" class="midnight-sign" type="button" aria-label="N0V@">N0V@</button>
     </div>
 
     <!-- Falling leaves, revealed by the name easter egg. -->
     <div class="autumn-leaves" aria-hidden="true">
-      {Array.from({ length: 16 }).map(() => <span class="leaf"></span>)}
+      {Array.from({ length: 12 }).map(() => <span class="leaf"></span>)}
     </div>
 
     <main class="page">
@@ -283,30 +335,59 @@ const tools = [
           </header>
 
           <div class="works-grid">
-            {works.map((work, index) => (
+            {works.map((work) => (
               <article class="work-card">
-                <div class="work-media" aria-hidden="true">
-                  <svg class="work-roots" viewBox="0 0 400 240" preserveAspectRatio="none" focusable="false">
-                    <g class="work-roots-stroke">
-                      <path d="M200 -120V92C200 128 156 140 118 170C96 186 84 206 80 238"></path>
-                      <path d="M200 -120V84C200 116 230 132 266 160C292 180 314 204 324 238"></path>
-                      <path d="M200 -96V96C200 124 180 146 160 172C146 192 140 214 142 238"></path>
-                      <path d="M200 -96V88C200 118 218 138 240 166C256 188 268 212 266 238"></path>
-                      <path d="M118 170C102 184 78 194 48 238"></path>
-                      <path d="M266 160C286 178 322 194 356 238"></path>
-                      <path d="M160 172C144 188 118 206 108 238"></path>
-                      <path d="M240 166C258 184 286 206 296 238"></path>
-                    </g>
-                  </svg>
-                  <span class="work-index">{String(index + 1).padStart(2, '0')}</span>
-                  <svg class="work-mark" viewBox="0 0 120 40" fill="none" focusable="false">
-                    <path d="M2 30c16-20 30-20 46 0s30 20 46 0 24-14 24-14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-                  </svg>
-                  <div class="work-soil">
-                    <span class="pebble"></span>
-                    <span class="pebble"></span>
-                    <span class="pebble"></span>
-                    <span class="sprout"></span>
+                <div class="work-media">
+                  <div class="player" data-player>
+                    <video
+                      class="player-video"
+                      src={work.video}
+                      preload="metadata"
+                      playsinline
+                      tabindex="-1"
+                      aria-label={`${work.title} video`}
+                    ></video>
+                    <button class="player-bigplay" type="button" data-action="toggle" aria-label={`Play ${work.title}`}>
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                        <path d="M8 5.5v13l11-6.5z"></path>
+                      </svg>
+                    </button>
+                    <div class="player-bar">
+                      <button class="player-btn" type="button" data-action="toggle" aria-label={`Play or pause ${work.title}`}>
+                        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                          <path d="M8 5.5v13l11-6.5z"></path>
+                        </svg>
+                        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                          <path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"></path>
+                        </svg>
+                      </button>
+                      <span class="player-time" data-time>0:00</span>
+                      <input
+                        class="player-progress"
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value="0"
+                        aria-label={`Seek within ${work.title}`}
+                      />
+                      <span class="player-time player-duration" data-duration>0:00</span>
+                      <button class="player-btn" type="button" data-action="mute" aria-label="Mute">
+                        <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                          <path d="M4 9.5h3.4L12 5.4v13.2l-4.6-4.1H4z" fill="currentColor" stroke="none"></path>
+                          <path d="M15.4 9a4.4 4.4 0 0 1 0 6M17.8 6.8a7.6 7.6 0 0 1 0 10.4"></path>
+                        </svg>
+                        <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                          <path d="M4 9.5h3.4L12 5.4v13.2l-4.6-4.1H4z" fill="currentColor" stroke="none"></path>
+                          <path d="M15.4 9.4l5 5.2M20.4 9.4l-5 5.2"></path>
+                        </svg>
+                      </button>
+                      <button class="player-btn" type="button" data-action="fullscreen" aria-label="Full screen">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                          <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path>
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <div class="work-body">
@@ -367,6 +448,18 @@ const tools = [
                       </defs>
                     </svg>
                   )}
+                  {tool.id === 'roblox' && (
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                      <rect x="5.4" y="3.6" width="14.2" height="14.2" rx="1.6" transform="rotate(14 12.5 10.7)" stroke="currentColor" stroke-width="1.8"></rect>
+                      <rect x="10.9" y="9.1" width="3.4" height="3.4" transform="rotate(14 12.6 10.8)" fill="currentColor"></rect>
+                    </svg>
+                  )}
+                  {tool.id === 'eclipse' && (
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                      <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"></circle>
+                      <path d="M14.6 4.9a8 8 0 1 0 0 14.2 9.6 9.6 0 0 1 0-14.2z" fill="currentColor"></path>
+                    </svg>
+                  )}
                 </span>
                 <div class="tool-body">
                   <h3>{tool.name}</h3>
@@ -396,12 +489,12 @@ const tools = [
       aria-expanded="false"
     >
       <svg class="menu-glyph" viewBox="0 0 80 64" fill="currentColor" aria-hidden="true" focusable="false">
-        <circle cx="7" cy="10" r="4"></circle>
-        <circle cx="7" cy="32" r="4"></circle>
-        <circle cx="7" cy="54" r="4"></circle>
-        <rect x="20" y="6" width="53" height="8" rx="4"></rect>
-        <rect x="20" y="28" width="53" height="8" rx="4"></rect>
-        <rect x="20" y="50" width="53" height="8" rx="4"></rect>
+        <circle class="glyph-dot" cx="7" cy="10" r="4"></circle>
+        <circle class="glyph-dot" cx="7" cy="32" r="4"></circle>
+        <circle class="glyph-dot" cx="7" cy="54" r="4"></circle>
+        <rect class="glyph-bar b1" x="20" y="6" width="53" height="8" rx="4"></rect>
+        <rect class="glyph-bar b2" x="20" y="28" width="53" height="8" rx="4"></rect>
+        <rect class="glyph-bar b3" x="20" y="50" width="53" height="8" rx="4"></rect>
       </svg>
       <span class="rail-label" aria-hidden="true">MENU</span>
     </button>
@@ -431,12 +524,12 @@ const tools = [
 
       <button class="menu-close" type="button" data-close-menu aria-label="Close menu">
         <svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true" focusable="false">
-          <circle cx="7" cy="10" r="4"></circle>
-          <circle cx="7" cy="32" r="4"></circle>
-          <circle cx="7" cy="54" r="4"></circle>
-          <rect x="20" y="6" width="53" height="8" rx="4"></rect>
-          <rect x="20" y="28" width="53" height="8" rx="4"></rect>
-          <rect x="20" y="50" width="53" height="8" rx="4"></rect>
+          <circle class="glyph-dot" cx="7" cy="10" r="4"></circle>
+          <circle class="glyph-dot" cx="7" cy="32" r="4"></circle>
+          <circle class="glyph-dot" cx="7" cy="54" r="4"></circle>
+          <rect class="glyph-bar b1" x="20" y="6" width="53" height="8" rx="4"></rect>
+          <rect class="glyph-bar b2" x="20" y="28" width="53" height="8" rx="4"></rect>
+          <rect class="glyph-bar b3" x="20" y="50" width="53" height="8" rx="4"></rect>
         </svg>
       </button>
 
@@ -461,7 +554,7 @@ const tools = [
       </div>
 
       <nav class="menu-links" aria-label="Main navigation">
-        <a class="menu-link" href="https://links.cachefish.com/" target="_blank" rel="noopener noreferrer">
+        <a class="menu-link" href="https://links.cachefish.com/" target="_blank" rel="noopener noreferrer" style="--i: 0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="18" cy="5" r="2.6"></circle>
             <circle cx="6" cy="12" r="2.6"></circle>
@@ -471,7 +564,7 @@ const tools = [
           <span>Linkcuration<span class="sr-only"> (opens in a new tab)</span></span>
         </a>
 
-        <a class="menu-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">
+        <a class="menu-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer" style="--i: 1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="8" r="4.2"></circle>
             <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
@@ -479,7 +572,7 @@ const tools = [
           <span>Mason Mau’s Portfolio<span class="sr-only"> (opens in a new tab)</span></span>
         </a>
 
-        <a class="menu-link" href="https://github.com/NoobMrBlue" target="_blank" rel="noopener noreferrer">
+        <a class="menu-link" href="https://github.com/NoobMrBlue" target="_blank" rel="noopener noreferrer" style="--i: 2">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
             <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.61-3.37-1.18-3.37-1.18-.46-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.35 1.08 2.92.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.8c.85 0 1.71.12 2.51.34 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path>
           </svg>
@@ -487,7 +580,7 @@ const tools = [
         </a>
 
         <div class="menu-group">
-          <button id="mywork-trigger" class="menu-link menu-link-toggle" type="button" aria-expanded="false" aria-controls="mywork-choices">
+          <button id="mywork-trigger" class="menu-link menu-link-toggle" type="button" aria-expanded="false" aria-controls="mywork-choices" style="--i: 3">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M14 4.2v9.6a4.3 4.3 0 1 1-3.7-4.3"></path>
               <path d="M14 4.2c.6 2.5 2.1 4.1 4.6 4.4"></path>
@@ -496,8 +589,10 @@ const tools = [
           </button>
           <div id="mywork-choices" class="menu-choices" aria-hidden="true">
             <div class="menu-choices-inner">
-              <a class="menu-choice" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener noreferrer">Animating / NewbSirNova<span class="sr-only"> (opens in a new tab)</span></a>
-              <a class="menu-choice" href="https://www.tiktok.com/@noobmrblue" target="_blank" rel="noopener noreferrer">NoobMrBlue<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="menu-choice" href="#work" style="--ci: 0">Showcase</a>
+              <a class="menu-choice" href="#tools" style="--ci: 1">Creative tools</a>
+              <a class="menu-choice" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener noreferrer" style="--ci: 2">Animating / NewbSirNova<span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="menu-choice" href="https://www.tiktok.com/@noobmrblue" target="_blank" rel="noopener noreferrer" style="--ci: 3">NoobMrBlue<span class="sr-only"> (opens in a new tab)</span></a>
             </div>
           </div>
         </div>
@@ -508,6 +603,7 @@ const tools = [
           type="button"
           aria-haspopup="dialog"
           aria-controls="about-dialog"
+          style="--i: 4"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="9"></circle>
@@ -530,8 +626,24 @@ const tools = [
             aria-checked="true"
             aria-labelledby="dark-mode-label"
           >
-            <span class="switch-thumb" aria-hidden="true"></span>
+            <span class="switch-thumb" aria-hidden="true">
+              <svg class="sw-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false">
+                <circle cx="12" cy="12" r="4.4"></circle>
+                <path d="M12 3.2v1.6M12 19.2v1.6M3.2 12h1.6M19.2 12h1.6M5.8 5.8l1.1 1.1M17.1 17.1l1.1 1.1M5.8 18.2l1.1-1.1M17.1 6.9l1.1-1.1"></path>
+              </svg>
+              <svg class="sw-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" focusable="false">
+                <path d="M19.6 14A7.8 7.8 0 0 1 10 4.4 7.2 7.2 0 1 0 19.6 14Z"></path>
+              </svg>
+            </span>
           </button>
+        </div>
+        <div class="theme-row theme-row-modes">
+          <span id="theme-modes-label">Theme</span>
+          <div class="theme-modes" role="group" aria-labelledby="theme-modes-label" data-theme-modes>
+            <button class="mode-btn" type="button" data-mode="default" aria-pressed="false">Default</button>
+            <button class="mode-btn" type="button" data-mode="autumn" aria-pressed="false">Autumn</button>
+            <button class="mode-btn mode-midnight" type="button" data-mode="midnight" aria-pressed="false">Midnight</button>
+          </div>
         </div>
         <p class="menu-credit">
           Inspiration and help from <a class="credit-highlight" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Mason Mau<span class="sr-only"> (opens in a new tab)</span></a> for helping out with the menu.
@@ -631,48 +743,98 @@ const tools = [
     themeToggle?.addEventListener('click', toggleTheme);
     themeSwitch?.addEventListener('click', toggleTheme);
 
-    // --- Seasonal easter egg ------------------------------------------------
-    // Clicking the name toggles the current seasonal palette and falling leaves.
-    // Season is on by default; turning it off is saved as "off".
+    // --- Seasonal / hidden easter themes -------------------------------------
+    // Clicking the name toggles the seasonal palette and falling leaves; the
+    // theme selector in the menu switches Default / Autumn / Midnight.
     // Change SEASON + seasonal CSS tokens when you rotate themes each season.
     const nameEaster = document.getElementById('name-easter');
     const seasonLabel = SEASON.charAt(0).toUpperCase() + SEASON.slice(1);
+    const AWAKEN_KEY = 'newbsirnovaa-midnight';
+    const modeButtons = document.querySelectorAll('.mode-btn');
+
+    let midnightUnlocked = false;
+    try {
+      midnightUnlocked = localStorage.getItem(AWAKEN_KEY) === 'unlock';
+    } catch {
+      midnightUnlocked = false;
+    }
 
     try {
       const storedSeason = localStorage.getItem(SEASON_KEY);
-      if (storedSeason === 'off') delete root.dataset.easter;
+      if (storedSeason === 'midnight' && midnightUnlocked) root.dataset.easter = 'midnight';
+      else if (storedSeason === 'off') delete root.dataset.easter;
       else root.dataset.easter = SEASON;
     } catch {
       root.dataset.easter = SEASON;
     }
 
-    const seasonOn = () => root.dataset.easter === SEASON;
-
-    const syncSeasonControl = () => {
-      const on = seasonOn();
-      nameEaster?.setAttribute('aria-pressed', String(on));
-      nameEaster?.setAttribute(
-        'aria-label',
-        on
-          ? `NewbSirNovaa — turn off the ${seasonLabel} theme`
-          : `NewbSirNovaa — turn the ${seasonLabel} theme back on`,
-      );
+    const currentMode = () => {
+      if (root.dataset.easter === 'midnight' && midnightUnlocked) return 'midnight';
+      if (root.dataset.easter === SEASON) return 'autumn';
+      return 'default';
     };
 
-    const setSeason = (on) => {
-      if (on) root.dataset.easter = SEASON;
+    const markUnlocked = () => {
+      document.querySelector('[data-theme-modes]')?.classList.add('midnight-unlocked');
+    };
+    if (midnightUnlocked) markUnlocked();
+
+    const syncThemeMeta = () => {
+      const EASTER = root.dataset.easter;
+      if (EASTER === 'midnight') {
+        themeColor?.setAttribute('content', currentTheme() === 'light' ? '#eef2f7' : '#0c1830');
+      } else {
+        syncThemeControls(currentTheme());
+      }
+    };
+
+    const setEaster = (mode) => {
+      if (mode === 'midnight') root.dataset.easter = 'midnight';
+      else if (mode === 'autumn') root.dataset.easter = SEASON;
       else delete root.dataset.easter;
 
       try {
-        localStorage.setItem(SEASON_KEY, on ? SEASON : 'off');
+        localStorage.setItem(SEASON_KEY, mode);
       } catch {
-        // The seasonal effect still works without storage.
+        // The easter effect still works without storage.
       }
 
+      syncThemeMeta();
       syncSeasonControl();
     };
 
-    nameEaster?.addEventListener('click', () => setSeason(!seasonOn()));
+    const syncSeasonControl = () => {
+      const mode = currentMode();
+      nameEaster?.setAttribute('aria-pressed', String(mode === 'autumn'));
+      nameEaster?.setAttribute(
+        'aria-label',
+        mode === 'autumn'
+          ? `NewbSirNovaa — turn off the ${seasonLabel} theme`
+          : mode === 'midnight'
+            ? `NewbSirNovaa — leave the Midnight theme for the ${seasonLabel} theme`
+            : `NewbSirNovaa — turn the ${seasonLabel} theme back on`,
+      );
+      modeButtons.forEach((btn) => {
+        btn?.setAttribute('aria-pressed', String(btn?.dataset.mode === mode));
+      });
+      syncThemeMeta();
+    };
+
+    modeButtons.forEach((btn) => {
+      btn?.addEventListener('click', () => {
+        const mode = btn?.dataset.mode;
+        if (mode === 'midnight' && !midnightUnlocked) return;
+        setEaster(mode);
+      });
+    });
+
+    // Clicking the name: outside Midnight it cycles Autumn on/off. Inside
+    // Midnight one click steps back out into the normal seasonal theme.
+    nameEaster?.addEventListener('click', () => {
+      const mode = currentMode();
+      if (mode === 'midnight') setEaster('autumn');
+      else setEaster(mode === 'autumn' ? 'default' : 'autumn');
+    });
 
     // Confetti: one click on the showcase arrow (spread out, with cooldown to avoid issues).
     const confettiRoot = document.createElement('div');
@@ -812,9 +974,13 @@ const tools = [
       if (!(frag instanceof HTMLElement)) return;
       frag.textContent = pickSnippet();
       frag.style.left = `${Math.random() * 88 + 2}%`;
-      frag.style.setProperty('--rot', `${(Math.random() - 0.5) * 18}deg`);
-      frag.style.setProperty('--shift', `${(Math.random() - 0.5) * 26}px`);
-      const dur = 16 + Math.random() * 20;
+      // Every fall is a fresh roll: drift, spin, size, brightness and pace all
+      // vary so the rain reads as scattered snippets, not a repeating column.
+      frag.style.setProperty('--rot', `${(Math.random() - 0.5) * 44}deg`);
+      frag.style.setProperty('--shift', `${(Math.random() - 0.5) * 130}px`);
+      frag.style.setProperty('--code-peak', `${0.03 + Math.random() * 0.055}`);
+      frag.style.fontSize = `${10 + Math.random() * 6}px`;
+      const dur = 14 + Math.random() * 26;
       frag.style.setProperty('--dur', `${dur}s`);
       if (initial) frag.style.animationDelay = `${-Math.random() * dur}s`;
     };
@@ -839,10 +1005,325 @@ const tools = [
     myWorkChoices?.setAttribute('aria-hidden', String(open));
     });
 
+    // --- Showcase players -----------------------------------------------------
+    // One custom controller per card: click the stage to toggle, drag the range
+    // to seek, and the corner buttons handle mute + full screen. Only one clip
+    // plays at a time so cards never talk over each other.
+    const formatTime = (seconds) => {
+      if (!Number.isFinite(seconds)) return '0:00';
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    };
+
+    document.querySelectorAll('[data-player]').forEach((player) => {
+      const video = player.querySelector('.player-video');
+      const progress = player.querySelector('.player-progress');
+      const timeLabel = player.querySelector('[data-time]');
+      const durationLabel = player.querySelector('[data-duration]');
+      if (!(video instanceof HTMLVideoElement) || !(progress instanceof HTMLInputElement)) return;
+
+      const others = () => {
+        const list = [];
+        document.querySelectorAll('[data-player] .player-video').forEach((v) => {
+          if (v !== video && !v.paused) list.push(v);
+        });
+        return list;
+      };
+
+      const togglePlay = () => {
+        if (video.paused || video.ended) {
+          others().forEach((v) => v.pause());
+          video.play().catch(() => {
+            // Autoplay policies can refuse; the user can press again.
+          });
+        } else {
+          video.pause();
+        }
+      };
+
+      const syncPlaying = () => {
+        player.classList.toggle('is-playing', !video.paused && !video.ended);
+        const playing = !video.paused && !video.ended;
+        const toggleBtn = player.querySelector('[data-action="toggle"]');
+        if (toggleBtn instanceof HTMLElement) {
+          toggleBtn.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+        }
+      };
+
+      player.querySelectorAll('[data-action="toggle"]').forEach((btn) =>
+        btn?.addEventListener('click', togglePlay),
+      );
+
+      video.addEventListener('click', togglePlay);
+      video.addEventListener('play', () => {
+        syncPlaying();
+        document.querySelectorAll('[data-player]').forEach((other) => {
+          if (other !== player) other.classList.remove('is-playing');
+        });
+      });
+      video.addEventListener('pause', syncPlaying);
+      video.addEventListener('ended', syncPlaying);
+
+      video.addEventListener('loadedmetadata', () => {
+        if (durationLabel) durationLabel.textContent = formatTime(video.duration);
+      });
+
+      video.addEventListener('timeupdate', () => {
+        if (document.activeElement === progress) return;
+        progress.value = video.duration ? String((video.currentTime / video.duration) * 100) : '0';
+        if (timeLabel) timeLabel.textContent = formatTime(video.currentTime);
+      });
+
+      progress.addEventListener('input', () => {
+        if (video.duration) {
+          video.currentTime = (Number(progress.value) / 100) * video.duration;
+          if (timeLabel) timeLabel.textContent = formatTime(video.currentTime);
+        }
+      });
+
+      const muteBtn = player.querySelector('[data-action="mute"]');
+      muteBtn?.addEventListener('click', () => {
+        video.muted = !video.muted;
+        player.classList.toggle('is-muted', video.muted);
+        if (muteBtn instanceof HTMLElement) {
+          muteBtn.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');
+        }
+      });
+
+      const fsBtn = player.querySelector('[data-action="fullscreen"]');
+      fsBtn?.addEventListener('click', () => {
+        if (document.fullscreenElement === player) document.exitFullscreen();
+        else player.requestFullscreen?.().catch(() => {
+          // Full screen can be denied; the inline view still works.
+        });
+      });
+      document.addEventListener('fullscreenchange', () => {
+        player.classList.toggle('is-fullscreen', document.fullscreenElement === player);
+        if (fsBtn instanceof HTMLElement) {
+          fsBtn.setAttribute('aria-label', document.fullscreenElement === player ? 'Exit full screen' : 'Full screen');
+        }
+      });
+    });
+
     aboutTrigger?.addEventListener('click', () => {
       closeDialog(menuDialog);
       const delay = reducedMotion.matches ? 0 : 250;
       window.setTimeout(() => openDialog(aboutDialog), delay);
     });
+
+    // --- Midnight: the hidden theme ------------------------------------------
+    // Typing N0V@ anywhere (outside real input fields, no modifier shortcuts)
+    // awakens Midnight exactly once. The unlock is stored so it never needs
+    // re-entering, and stays selectable in the menu's theme row.
+    const awakenToast = document.createElement('div');
+    awakenToast.className = 'awaken-zone';
+    awakenToast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(awakenToast);
+
+    const showAwakenToast = () => {
+      const toast = document.createElement('div');
+      toast.className = 'awaken-toast';
+      toast.setAttribute('role', 'status');
+      toast.textContent = 'Something has awakened.';
+      awakenToast.appendChild(toast);
+      window.setTimeout(() => toast.classList.add('is-leaving'), 3000);
+      window.setTimeout(() => toast.remove(), 3600);
+    };
+
+    const showMidnightVeil = () => {
+      const veil = document.createElement('div');
+      veil.className = 'midnight-veil';
+      veil.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(veil);
+      window.setTimeout(() => veil.remove(), 2200);
+    };
+
+    const awakenMidnight = () => {
+      showAwakenToast();
+      const delay = reducedMotion.matches ? 0 : 700;
+      window.setTimeout(() => {
+        showMidnightVeil();
+        setEaster('midnight');
+      }, delay);
+    };
+
+    const CODE = 'N0V@';
+    let codeBuffer = '';
+    document.addEventListener('keydown', (event) => {
+      // Skip the obvious keyboard-shortcut families entirely.
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (typeof event.key !== 'string' || event.key.length !== 1) return;
+
+      const node = event.target;
+      if (node instanceof Element) {
+        if (node.isContentEditable) return;
+        if (node.closest('input, textarea, select')) return;
+      }
+
+      codeBuffer = (codeBuffer + event.key).slice(-CODE.length);
+      if (codeBuffer !== CODE) {
+        // Restart cleanly when the tail provably can't still become the code.
+        if (!CODE.endsWith(codeBuffer)) codeBuffer = event.key === CODE[0] ? CODE[0] : '';
+        return;
+      }
+      if (midnightUnlocked) return;
+
+      midnightUnlocked = true;
+      try {
+        localStorage.setItem(AWAKEN_KEY, 'unlock');
+      } catch {
+        // Still awakens for this visit; it just won't persist.
+      }
+      markUnlocked();
+      codeBuffer = '';
+      awakenMidnight();
+    });
+
+    // --- Midnight background: a slow waterfall of keyboard symbols ----------
+    const rainCanvas = document.getElementById('midnight-rain');
+    const rainCtx = rainCanvas?.getContext('2d') ?? null;
+    const RAIN_SYMBOLS = [...'!@#$%^&*()_+=?/\\{}[]<>'];
+    const RAIN_COLORS = ['125,211,252', '56,189,248', '186,230,253', '148,163,184', '34,211,238'];
+    const rainGlyph = () => RAIN_SYMBOLS[Math.floor(Math.random() * RAIN_SYMBOLS.length)];
+    const rainColor = () => RAIN_COLORS[Math.floor(Math.random() * RAIN_COLORS.length)];
+    let rainColumns = [];
+    let rainAnim = 0;
+    let rainLast = 0;
+    let rainStaticDone = false;
+
+    const rainColumn = (x, scatterY) => ({
+      x,
+      y: scatterY ? Math.random() * window.innerHeight * -1.6 : 0,
+      speed: 32 + Math.random() * 58,
+      size: 11 + Math.random() * 12,
+      glyph: rainGlyph(),
+      alpha: 0.22 + Math.random() * 0.5,
+      swap: 0.3 + Math.random() * 0.9,
+    });
+
+    const rainResize = () => {
+      if (!rainCtx || !rainCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      rainCanvas.width = Math.round(window.innerWidth * dpr);
+      rainCanvas.height = Math.round(window.innerHeight * dpr);
+      rainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const gap = window.innerWidth < 640 ? 27 : 34;
+      rainColumns = Array.from({ length: Math.ceil(window.innerWidth / gap) + 1 }, (_, i) =>
+        rainColumn(Math.random() < 0.85 ? i * gap + (Math.random() - 0.5) * gap * 0.7 : Math.random() * window.innerWidth, true),
+      );
+    };
+
+    const rainStep = (timestamp) => {
+      // Overlap guard: whichever driver (rAF or interval) fired most recently
+      // wins, so a busy frame never draws twice in a row.
+      if (timestamp - rainLast < 30) return;
+      if (!rainLast) rainLast = timestamp;
+      const dt = Math.min((timestamp - rainLast) / 1000, 0.05);
+      rainLast = timestamp;
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Fade previous glyphs toward transparent (not toward a colour) so the
+      // canvas stays a clear overlay and the navy page shows through.
+      rainCtx.globalCompositeOperation = 'destination-out';
+      rainCtx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      rainCtx.fillRect(0, 0, w, h);
+      rainCtx.globalCompositeOperation = 'source-over';
+      rainCtx.textAlign = 'center';
+
+      for (const col of rainColumns) {
+        if ((col.swap -= dt) <= 0) {
+          col.swap = 0.3 + Math.random() * 0.9;
+          col.glyph = rainGlyph();
+        }
+        col.y += col.speed * dt;
+        if (col.y > h + col.size) {
+          const next = rainColumn(col.x, false);
+          col.y = -col.size * (0.4 + Math.random() * 2.4);
+          col.speed = next.speed;
+          col.size = next.size;
+          col.alpha = next.alpha;
+          col.glyph = rainGlyph();
+        }
+        rainCtx.font = `${col.size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        rainCtx.fillStyle = `rgba(${rainColor()}, ${col.alpha})`;
+        rainCtx.fillText(col.glyph, col.x, col.y);
+      }
+    };
+
+    const rainClear = () => {
+      if (!rainCtx || !rainCanvas) return;
+      rainCtx.save();
+      rainCtx.setTransform(1, 0, 0, 1, 0, 0);
+      rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+      rainCtx.restore();
+    };
+
+    // rAF carries the animation while the page is visible; a 50ms interval
+    // keeps the waterfall alive where frames throttle (background tabs,
+    // headless captures). Both funnel through rainStep's overlap guard.
+    const rafLoop = (timestamp) => {
+      if (!rainAnim) return;
+      if (root.dataset.easter !== 'midnight') {
+        rainAnim = 0;
+        return;
+      }
+      rainStep(timestamp);
+      rainAnim = requestAnimationFrame(rafLoop);
+    };
+
+    const rainStatic = () => {
+      if (!rainCtx || !rainCanvas) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      rainCtx.clearRect(0, 0, w, h);
+      rainCtx.textAlign = 'center';
+      for (const col of rainColumns) {
+        rainCtx.font = `${col.size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        rainCtx.fillStyle = `rgba(${rainColor()}, ${col.alpha * 0.55})`;
+        rainCtx.fillText(col.glyph, col.x, Math.random() * h);
+      }
+      rainStaticDone = true;
+    };
+
+    let rainTimer = 0;
+
+    const stopRain = () => {
+      if (rainAnim) {
+        cancelAnimationFrame(rainAnim);
+        rainAnim = 0;
+      }
+      if (rainTimer) {
+        clearInterval(rainTimer);
+        rainTimer = 0;
+      }
+      rainLast = 0;
+      rainClear();
+    };
+
+    const syncRain = () => {
+      if (!rainCanvas || !rainCtx) return;
+      const active = root.dataset.easter === 'midnight' && midnightUnlocked;
+      if (!active) {
+        stopRain();
+        rainStaticDone = false;
+        return;
+      }
+      if (reducedMotion.matches) {
+        stopRain();
+        if (!rainStaticDone) rainStatic();
+        return;
+      }
+      if (!rainAnim) rainAnim = requestAnimationFrame(rafLoop);
+      if (!rainTimer) rainTimer = setInterval(() => rainStep(performance.now()), 50);
+    };
+
+    // Restart the loop whenever data-easter flips to midnight; leaving
+    // midnight stops both drivers and wipes the canvas clean.
+    new MutationObserver(syncRain).observe(root, { attributes: true, attributeFilter: ['data-easter'] });
+    rainResize();
+    window.addEventListener('resize', rainResize);
+    syncRain();
   </script>
 </BaseLayout>
