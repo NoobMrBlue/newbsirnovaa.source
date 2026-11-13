@@ -36,13 +36,44 @@ type TreeShape = {
   curl?: number;
 };
 
-// Trees now grow curved branches (quadratic segments) with per-tree silhouettes
-// and layered foliage: a few soft canopy masses underneath small leaf clusters,
-// so the crown reads as one shape with detail inside it.
+// Trees grow as real wood does: a two-segment trunk first, then curved branch
+// forks that spread with intent, carrying leaf clumps (one soft canopy mass +
+// 2–4 detail ellipses) on the outer growth. A clump budget per tree keeps the
+// DOM light while every silhouette stays one of a kind.
 const buildTree = ({ seed, size = 1000, spread = 0.55, lean = 0, curl = 0.12 }: TreeShape) => {
   const rand = random(seed);
   const groups = new Map<number, string>();
   const foliage: FoliageCluster[] = [];
+  let clumps = 0;
+  const CLUMP_BUDGET = 36 + Math.floor(rand() * 9); // 36–44 clumps per tree
+
+  // A clump = one large canopy mass (unifies the crown from afar) plus small
+  // detail ellipses (texture inside the crown).
+  const leafClump = (x: number, y: number, scale: number) => {
+    if (clumps >= CLUMP_BUDGET) return;
+    clumps++;
+    if (rand() > 0.28) {
+      foliage.push({
+        cx: x + (rand() - 0.5) * size * 0.02 * scale,
+        cy: y + (rand() - 0.5) * size * 0.016 * scale,
+        rx: size * (0.042 + rand() * 0.028) * scale,
+        ry: size * (0.03 + rand() * 0.02) * scale,
+        rot: (rand() - 0.5) * 70,
+        shade: 9,
+      });
+    }
+    const details = 2 + Math.floor(rand() * 3);
+    for (let i = 0; i < details; i++) {
+      foliage.push({
+        cx: x + (rand() - 0.5) * size * 0.055 * scale,
+        cy: y + (rand() - 0.5) * size * 0.04 * scale,
+        rx: size * (0.014 + rand() * 0.018) * scale,
+        ry: size * (0.01 + rand() * 0.012) * scale,
+        rot: (rand() - 0.5) * 85,
+        shade: Math.floor(rand() * 3),
+      });
+    }
+  };
 
   const grow = (x: number, y: number, length: number, angle: number, depth: number, width: number) => {
     if (depth <= 0) return;
@@ -61,43 +92,55 @@ const buildTree = ({ seed, size = 1000, spread = 0.55, lean = 0, curl = 0.12 }: 
       `${groups.get(w) ?? ''}M${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}Q${Math.round(mx * 10) / 10} ${Math.round(my * 10) / 10} ${Math.round(ex * 10) / 10} ${Math.round(ey * 10) / 10}`,
     );
 
-    if (depth <= 3 && rand() > 0.34) {
-      // Canopy masses: large, soft and few — they unify the crown silhouette.
-      if (depth === 3 && rand() > 0.62) {
-        foliage.push({
-          cx: ex,
-          cy: ey,
-          rx: size * (0.038 + rand() * 0.024),
-          ry: size * (0.028 + rand() * 0.018),
-          rot: (rand() - 0.5) * 70,
-          shade: 9,
-        });
-      }
-      // Leaf clusters: small ellipses in three shades for internal detail.
-      foliage.push({
-        cx: ex,
-        cy: ey,
-        rx: size * (0.014 + rand() * 0.018),
-        ry: size * (0.01 + rand() * 0.013),
-        rot: (rand() - 0.5) * 85,
-        shade: Math.floor(rand() * 3),
-      });
-    }
+    // Foliage rides the outer growth only — inner wood stays bare.
+    if (depth <= 3 && clumps < CLUMP_BUDGET && rand() > 0.3) leafClump(ex, ey, 1);
 
+    const spreadAngle = depth > 3 ? 0.7 + spread * 0.5 : 1.1 + spread * 0.4;
     const forks = depth > 4 ? 2 : rand() > 0.75 - spread * 0.35 ? 3 : 2;
     for (let i = 0; i < forks; i++) {
+      // Fork bias: triple forks split left/centre/right, pairs open as a
+      // deliberate V; young branches near the trunk stay close to its line.
+      const bias = forks === 3 ? (i - 1) * 0.9 : i === 0 ? -1 : 1;
+      const jitter = depth > 4 ? 0.3 + rand() * 0.3 : 0.55 + rand() * 0.55;
       grow(
         ex,
         ey,
         length * (0.64 + rand() * 0.16),
-        angle + (rand() - 0.5) * (depth > 3 ? 0.7 + spread * 0.5 : 1.1 + spread * 0.4),
+        angle + bias * spreadAngle * jitter,
         depth - 1,
         width * 0.66,
       );
     }
   };
 
-  grow(0, 0, size * 0.2, -Math.PI / 2 + lean + (rand() - 0.5) * 0.1, 7, size * 0.016);
+  // Trunk: two continuing, gently bowed segments before any branching, so the
+  // bole reads as one rising piece of wood instead of identical forks.
+  let tx = 0;
+  let ty = 0;
+  let tAngle = -Math.PI / 2 + lean + (rand() - 0.5) * 0.06;
+  let tLen = size * 0.14;
+  let tWidth = size * 0.02;
+  for (let t = 0; t < 2; t++) {
+    const ex = tx + Math.cos(tAngle) * tLen;
+    const ey = ty + Math.sin(tAngle) * tLen;
+    const bend = (rand() - 0.5) * curl * tLen * 0.7;
+    const mx = (tx + ex) / 2 - Math.sin(tAngle) * bend;
+    const my = (ty + ey) / 2 + Math.cos(tAngle) * bend;
+    const w = Math.max(0.5, Math.round(tWidth * 2) / 2);
+    groups.set(
+      w,
+      `${groups.get(w) ?? ''}M${Math.round(tx * 10) / 10} ${Math.round(ty * 10) / 10}Q${Math.round(mx * 10) / 10} ${Math.round(my * 10) / 10} ${Math.round(ex * 10) / 10} ${Math.round(ey * 10) / 10}`,
+    );
+    tAngle += lean * 0.4 + (rand() - 0.5) * 0.05;
+    tx = ex;
+    ty = ey;
+    tLen *= 0.94;
+    tWidth *= 0.84;
+  }
+
+  // The crown takes over from the trunk top.
+  grow(tx, ty, size * 0.17, tAngle, 6, size * 0.014);
+
   return {
     branches: [...groups.entries()].map(([w, d]) => ({ w, d })),
     foliage,
@@ -117,40 +160,68 @@ const works = [
   { title: 'Showcase 03', description: 'Another look at the stuff I make.', video: '/videos/showcase-03.mp4' },
 ];
 
-// Creative tools used for making content. Add a new entry here and the
-// section below picks it up automatically — no markup changes needed.
+// Creative tools used for making content. `pinned: true` puts a tool in the
+// top "My top three" grid; every tool also appears in the View Full list.
+// Add a new entry here and the section below picks it up automatically — no
+// markup changes needed.
 const tools = [
+  {
+    id: 'eclipse',
+    name: 'Eclipse Animator',
+    pinned: true,
+    description: 'Animation creation and Roblox animation development — my primary animation tool.',
+    url: 'https://create.roblox.com/store/asset/86116556258301/Eclipse-Animator',
+  },
+  {
+    id: 'obs',
+    name: 'OBS Studio',
+    pinned: true,
+    description: 'Screen recording, streaming and content capture.',
+    url: 'https://obsproject.com/',
+  },
   {
     id: 'capcut',
     name: 'CapCut',
-    description: 'Video editing and content creation.',
+    pinned: true,
+    description: 'Video editing, content creation and polishing videos.',
     url: 'https://www.capcut.com/',
   },
   {
     id: 'picsart',
     name: 'Picsart',
+    pinned: false,
     description: 'Photo editing, graphic design and creative tools.',
     url: 'https://picsart.com/',
   },
   {
     id: 'canva',
     name: 'Canva',
+    pinned: false,
     description: 'Graphic design, presentations and visual content.',
     url: 'https://www.canva.com/',
   },
   {
     id: 'roblox',
     name: 'Roblox Studio',
+    pinned: false,
     description: 'The engine I use to create and build my projects.',
     url: 'https://create.roblox.com/',
   },
-  {
-    id: 'eclipse',
-    name: 'Eclipse Animator',
-    description: 'My animating plugin for Roblox Studio.',
-    url: 'https://create.roblox.com/store/asset/86116556258301/Eclipse-Animator',
-  },
 ];
+
+const pinnedTools = tools.filter((tool) => tool.pinned);
+
+// Tool glyphs, as inner SVG markup. OBS, Picsart, Canva and Roblox Studio use
+// their official (Simple Icons) shapes; CapCut and Eclipse keep the bespoke
+// marks made for them. Add a matching entry when a new tool joins.
+const toolIcons: Record<string, string> = {
+  eclipse: `<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"></circle><path d="M14.6 4.9a8 8 0 1 0 0 14.2 9.6 9.6 0 0 1 0-14.2z" fill="currentColor"></path>`,
+  obs: `<path fill="currentColor" d="M12,24C5.383,24,0,18.617,0,12S5.383,0,12,0s12,5.383,12,12S18.617,24,12,24z M12,1.109 C5.995,1.109,1.11,5.995,1.11,12C1.11,18.005,5.995,22.89,12,22.89S22.89,18.005,22.89,12C22.89,5.995,18.005,1.109,12,1.109z M6.182,5.99c0.352-1.698,1.503-3.229,3.05-3.996c-0.269,0.273-0.595,0.483-0.844,0.78c-1.02,1.1-1.48,2.692-1.199,4.156 c0.355,2.235,2.455,4.06,4.732,4.028c1.765,0.079,3.485-0.937,4.348-2.468c1.848,0.063,3.645,1.017,4.7,2.548 c0.54,0.799,0.962,1.736,0.991,2.711c-0.342-1.295-1.202-2.446-2.375-3.095c-1.135-0.639-2.529-0.802-3.772-0.425 c-1.56,0.448-2.849,1.723-3.293,3.293c-0.377,1.25-0.216,2.628,0.377,3.772c-0.825,1.429-2.315,2.449-3.932,2.756 c-1.244,0.261-2.551,0.059-3.709-0.464c1.036,0.302,2.161,0.355,3.191-0.011c1.381-0.457,2.522-1.567,3.024-2.935 c0.556-1.49,0.345-3.261-0.591-4.54c-0.7-1.007-1.803-1.717-3.002-1.969c-0.38-0.068-0.764-0.098-1.148-0.134 c-0.611-1.231-0.834-2.66-0.528-3.996L6.182,5.99z"></path>`,
+  capcut: `<path d="M16.8 6.9a6.4 6.4 0 1 0 0 10.2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path><path d="M14.4 12h6.1M17.6 9.3l2.9 2.7-2.9 2.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>`,
+  picsart: `<path fill="currentColor" d="M11.999 0h-.012c-2.21 0-4.3.863-5.888 2.432-.15.148-.428.458-.428.458-.096.11-.188.22-.276.334l-.036.047a8.683 8.683 0 0 0-1.836 5.016v15.41a.32.32 0 0 0 .05.17.304.304 0 0 0 .254.133h2.881a.303.303 0 0 0 .305-.304v-7.843c0-.054.037-.08.053-.087a.1.1 0 0 1 .104.008 8.293 8.293 0 0 0 4.815 1.525c1.32 0 2.547-.305 3.68-.86 2.847-1.392 4.812-4.356 4.812-7.793 0-4.78-3.796-8.645-8.478-8.645zm-.013 13.994c-2.841 0-5.152-2.396-5.152-5.34 0-2.946 2.31-5.342 5.152-5.342 2.841 0 5.152 2.396 5.152 5.341 0 2.945-2.31 5.341-5.152 5.341z"></path>`,
+  canva: `<path fill="currentColor" d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zM6.962 7.68c.754 0 1.337.549 1.405 1.2.069.583-.171 1.097-.822 1.406-.343.171-.48.172-.549.069-.034-.069 0-.137.069-.206.617-.514.617-.926.548-1.508-.034-.378-.308-.618-.583-.618-1.2 0-2.914 2.674-2.674 4.629.103.754.549 1.646 1.509 1.646.308 0 .65-.103.96-.24.5-.264.799-.47 1.097-.8-.073-.885.704-2.046 1.851-2.046.515 0 .926.205.96.583.068.514-.377.582-.514.582s-.378-.034-.378-.17c-.034-.138.309-.07.275-.378-.035-.206-.24-.274-.446-.274-.72 0-1.131.994-1.029 1.611.035.275.172.549.447.549.205 0 .514-.31.617-.755.068-.308.343-.514.583-.514.102 0 .17.034.205.171v.138c-.034.137-.137.548-.102.651 0 .069.034.171.17.171.092 0 .436-.18.777-.459.117-.59.253-1.298.253-1.357.034-.24.137-.48.617-.48.103 0 .171.034.205.171v.138l-.136.617c.445-.583 1.097-.994 1.508-.994.172 0 .309.102.309.274 0 .103 0 .274-.069.446-.137.377-.309.96-.412 1.474 0 .137.035.274.207.274.171 0 .685-.206 1.096-.754l.007-.004c-.002-.068-.007-.134-.007-.202 0-.411.035-.754.104-.994.068-.274.411-.514.617-.514.103 0 .205.069.205.171 0 .035 0 .103-.034.137-.137.446-.24.857-.24 1.269 0 .24.034.582.102.788 0 .034.035.069.07.069.068 0 .548-.445.89-1.028-.308-.206-.48-.549-.48-.96 0-.72.446-1.097.858-1.097.343 0 .617.24.617.72 0 .308-.103.65-.274.96h.102a.77.77 0 0 0 .584-.24.293.293 0 0 1 .134-.117c.335-.425.83-.74 1.41-.74.48 0 .924.205.959.582.068.515-.378.618-.515.618l-.002-.002c-.138 0-.377-.035-.377-.172 0-.137.309-.068.274-.376-.034-.206-.24-.275-.446-.275-.686 0-1.13.891-1.028 1.611.034.275.171.583.445.583.206 0 .515-.308.652-.754.068-.274.343-.514.583-.514.103 0 .17.034.205.171 0 .069 0 .206-.137.652-.17.308-.171.48-.137.617.034.274.171.48.309.583.034.034.068.102.068.102 0 .069-.034.138-.137.138-.034 0-.068 0-.103-.035-.514-.205-.72-.548-.789-.891-.205.24-.445.377-.72.377-.445 0-.89-.411-.96-.926a1.609 1.609 0 0 1 .075-.649c-.203.13-.422.203-.623.203h-.17c-.447.652-.927 1.098-1.27 1.303a.896.896 0 0 1-.377.104c-.068 0-.171-.035-.205-.104-.095-.152-.156-.392-.193-.667-.481.527-1.145.805-1.453.805-.343 0-.548-.206-.582-.55v-.376c.102-.754.377-1.2.377-1.337a.074.074 0 0 0-.069-.07c-.24 0-1.028.824-1.166 1.373l-.103.445c-.068.309-.377.515-.582.515-.103 0-.172-.035-.206-.172v-.137l.046-.233c-.435.31-.87.508-1.075.508-.308 0-.48-.172-.514-.412-.206.274-.445.412-.754.412-.352 0-.696-.24-.862-.593-.244.275-.523.553-.852.764-.48.309-1.028.549-1.68.549-.582 0-1.097-.309-1.371-.583-.412-.377-.651-.96-.686-1.509-.205-1.68.823-3.84 2.4-4.8.378-.205.755-.343 1.132-.343zm9.77 3.291c-.104 0-.172.172-.172.343 0 .274.137.583.309.755a1.74 1.74 0 0 0 .102-.583c0-.343-.137-.515-.24-.515z"></path>`,
+  roblox: `<path fill="currentColor" d="M 13.936 15.356 L 1.826 12.112 L 0 18.93 L 18.928 24 L 21.608 14.01 L 14.79 12.18 L 13.936 15.356 Z M 5.072 0 L 2.394 9.992 L 9.21 11.822 L 10.064 8.644 L 22.174 11.89 L 24 5.072 L 5.072 0 Z"></path>`,
+};
 ---
 
 <BaseLayout>
@@ -249,12 +320,12 @@ const tools = [
       {Array.from({ length: 22 }).map(() => <span class="code-frag"></span>)}
     </div>
 
-    <!-- Midnight: the hidden theme's whole environment. The canvas draws the
-     slow waterfall of keyboard symbols; the N0V@ sign is a fixed part of the
-     scene (it never falls) and shakes when poked. -->
+    <!-- Midnight: this theme's whole environment. The canvas draws the
+      slow waterfall of keyboard symbols; the N0V@ sign is decorative (it never
+      falls) and shakes when poked — it unlocks nothing. -->
     <div class="midnight-scene" aria-hidden="true">
       <canvas id="midnight-rain" class="midnight-rain"></canvas>
-      <button id="midnight-sign" class="midnight-sign" type="button" aria-label="N0V@">N0V@</button>
+      <span class="midnight-sign">N0V@</span>
     </div>
 
     <!-- Falling leaves, revealed by the name easter egg. -->
@@ -415,51 +486,25 @@ const tools = [
             </p>
           </header>
 
-          <div class="tools-grid">
-            {tools.map((tool) => (
+          <p class="tools-pin-label" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M12 3v8.5M12 3l3.4 3.2M12 3 8.6 6.2M7.5 14.5 12 11.5l4.5 3"></path>
+              <path d="M12 14.5V21M8.5 21h7"></path>
+            </svg>
+            Pinned
+          </p>
+          <div class="tools-pinned">
+            {pinnedTools.map((tool) => (
               <a
-                class="tool-card"
+                class="tool-card tool-card-pinned"
                 href={tool.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-tool={tool.id}
               >
+                <span class="tool-pin" aria-hidden="true">Pinned</span>
                 <span class="tool-icon" aria-hidden="true">
-                  {tool.id === 'capcut' && (
-                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
-                      <path d="M16.8 6.9a6.4 6.4 0 1 0 0 10.2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
-                      <path d="M14.4 12h6.1M17.6 9.3l2.9 2.7-2.9 2.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
-                    </svg>
-                  )}
-                  {tool.id === 'picsart' && (
-                    <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
-                      <path d="M11.999 0h-.012c-2.21 0-4.3.863-5.888 2.432-.15.148-.428.458-.428.458-.096.11-.188.22-.276.334l-.036.047a8.683 8.683 0 0 0-1.836 5.016v15.41a.32.32 0 0 0 .05.17.304.304 0 0 0 .254.133h2.881a.303.303 0 0 0 .305-.304v-7.843c0-.054.037-.08.053-.087a.1.1 0 0 1 .104.008 8.293 8.293 0 0 0 4.815 1.525c1.32 0 2.547-.305 3.68-.86 2.847-1.392 4.812-4.356 4.812-7.793 0-4.78-3.796-8.645-8.478-8.645zm-.013 13.994c-2.841 0-5.152-2.396-5.152-5.34 0-2.946 2.31-5.342 5.152-5.342 2.841 0 5.152 2.396 5.152 5.341 0 2.945-2.31 5.341-5.152 5.341z"></path>
-                    </svg>
-                  )}
-                  {tool.id === 'canva' && (
-                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
-                      <circle cx="12" cy="12" r="11" fill="url(#canva-g)"></circle>
-                      <path d="M16.9 8.1a5.7 5.7 0 1 0 .1 7.6" stroke="#fff" stroke-width="2.1" stroke-linecap="round"></path>
-                      <defs>
-                        <linearGradient id="canva-g" x1="3" y1="20" x2="20" y2="4" gradientUnits="userSpaceOnUse">
-                          <stop stop-color="#00c4cc"></stop>
-                          <stop offset="1" stop-color="#7d2ae8"></stop>
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                  )}
-                  {tool.id === 'roblox' && (
-                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
-                      <rect x="5.4" y="3.6" width="14.2" height="14.2" rx="1.6" transform="rotate(14 12.5 10.7)" stroke="currentColor" stroke-width="1.8"></rect>
-                      <rect x="10.9" y="9.1" width="3.4" height="3.4" transform="rotate(14 12.6 10.8)" fill="currentColor"></rect>
-                    </svg>
-                  )}
-                  {tool.id === 'eclipse' && (
-                    <svg viewBox="0 0 24 24" fill="none" focusable="false">
-                      <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"></circle>
-                      <path d="M14.6 4.9a8 8 0 1 0 0 14.2 9.6 9.6 0 0 1 0-14.2z" fill="currentColor"></path>
-                    </svg>
-                  )}
+                  <svg viewBox="0 0 24 24" fill="none" focusable="false" set:html={toolIcons[tool.id]} />
                 </span>
                 <div class="tool-body">
                   <h3>{tool.name}</h3>
@@ -475,6 +520,20 @@ const tools = [
               </a>
             ))}
           </div>
+
+          <button
+            id="tools-full-trigger"
+            class="tools-full-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="tools-dialog"
+          >
+            View Full
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M12 5v14M6 13l6 6 6-6"></path>
+            </svg>
+            <span class="sr-only">— open the complete tools list</span>
+          </button>
         </div>
       </section>
     </main>
@@ -554,7 +613,15 @@ const tools = [
       </div>
 
       <nav class="menu-links" aria-label="Main navigation">
-        <a class="menu-link" href="https://links.cachefish.com/" target="_blank" rel="noopener noreferrer" style="--i: 0">
+        <a class="menu-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer" style="--i: 0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="4.2"></circle>
+            <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
+          </svg>
+          <span>Mason Mau’s Portfolio<span class="sr-only"> (opens in a new tab)</span></span>
+        </a>
+
+        <a class="menu-link" href="https://links.cachefish.com/" target="_blank" rel="noopener noreferrer" style="--i: 1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="18" cy="5" r="2.6"></circle>
             <circle cx="6" cy="12" r="2.6"></circle>
@@ -562,14 +629,6 @@ const tools = [
             <path d="M8.4 13.3 15.6 17.7M15.6 6.3 8.4 10.7"></path>
           </svg>
           <span>Linkcuration<span class="sr-only"> (opens in a new tab)</span></span>
-        </a>
-
-        <a class="menu-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer" style="--i: 1">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="8" r="4.2"></circle>
-            <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
-          </svg>
-          <span>Mason Mau’s Portfolio<span class="sr-only"> (opens in a new tab)</span></span>
         </a>
 
         <a class="menu-link" href="https://github.com/NoobMrBlue" target="_blank" rel="noopener noreferrer" style="--i: 2">
@@ -607,9 +666,7 @@ const tools = [
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="9"></circle>
-            <path d="M8.2 14.2c1.7 2.2 5.9 2.2 7.6 0"></path>
-            <circle cx="9.1" cy="9.5" r="0.7" fill="currentColor" stroke="none"></circle>
-            <circle cx="14.9" cy="9.5" r="0.7" fill="currentColor" stroke="none"></circle>
+            <path d="M9 15.5v-7l6 7v-7"></path>
           </svg>
           <span>About me!</span>
         </button>
@@ -683,6 +740,12 @@ const tools = [
       </button>
 
       <div class="about-content">
+        <span class="about-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M9 15.5v-7l6 7v-7"></path>
+          </svg>
+        </span>
         <p class="about-eyebrow">A proper greeting</p>
         <h2 id="about-title" class="about-title">About me</h2>
         <div class="about-greeting">
@@ -690,11 +753,92 @@ const tools = [
           <div class="about-copy">
             <p class="about-hello">Hey there, welcome in.</p>
             <p id="about-description" class="about-text">
-              Hello. I am NewbSirNova or as others know me, NoobSirNova. I have been into Content Creation for a year now and it has been going well for me. And at 08/11/2026, I decided to create myself a website that shows off my work and my journey here with you all. My friend's website and his activities are linked inside of the menu above my works. Please go visit them as he has spent weeks working and making them work to peak.
+              I’m NewbSirNova — or NoobSirNova, depending on where you found me. I’ve been making content for around a year now, mostly short videos and animations, and it has quietly become the thing I look forward to sitting down and doing.
             </p>
+            <p class="about-text">
+              Animation is where most of that energy goes. I build and animate inside Roblox Studio with Eclipse Animator, then record and cut everything together in CapCut until a clip finally feels right.
+            </p>
+            <p class="about-text">
+              This website launched on 08/11/2026 as a proper home for all of it — my work, the tools I use and the people around me. My friend Mason Mau built his own portfolio too, and his site is linked in the menu; go give it a visit, he spent weeks getting it working.
+            </p>
+            <ul class="about-chips" aria-label="What I do">
+              <li>Animating</li>
+              <li>Roblox Studio</li>
+              <li>Content creation</li>
+              <li>Video editing</li>
+              <li>Web design</li>
+            </ul>
+            <div class="about-links">
+              <a class="about-link" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener noreferrer">
+                TikTok · @newbsirnova
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M7 17 17 7M9 7h8v8"></path>
+                </svg>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+              <a class="about-link" href="https://www.tiktok.com/@noobmrblue" target="_blank" rel="noopener noreferrer">
+                TikTok · @noobmrblue
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M7 17 17 7M9 7h8v8"></path>
+                </svg>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+              <a class="about-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">
+                Mason Mau’s Portfolio
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M7 17 17 7M9 7h8v8"></path>
+                </svg>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
+    </div>
+  </dialog>
+
+  <dialog id="tools-dialog" class="tools-dialog" aria-labelledby="tools-dialog-title">
+    <div class="tools-sheet">
+      <button class="tools-close" type="button" data-close-tools aria-label="Close the full tools list">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+
+      <p class="tools-eyebrow">The complete kit</p>
+      <h2 id="tools-dialog-title" class="tools-dialog-title">Everything I reach for</h2>
+
+      <ul class="tools-full-list">
+        {tools.map((tool, index) => (
+          <li class="tools-full-item" style={`--i: ${index}`}>
+            <a
+              class="tools-full-row"
+              href={tool.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-tool={tool.id}
+            >
+              <span class="tool-icon tool-icon-sm" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" focusable="false" set:html={toolIcons[tool.id]} />
+              </span>
+              <span class="tools-full-body">
+                <span class="tools-full-name">
+                  {tool.name}
+                  {tool.pinned && <span class="tool-pin tool-pin-inline" aria-hidden="true">Pinned</span>}
+                </span>
+                <span class="tools-full-desc">{tool.description}</span>
+              </span>
+              <span class="tools-full-visit" aria-hidden="true">
+                Visit
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <path d="M7 17 17 7M9 7h8v8"></path>
+                </svg>
+              </span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </dialog>
 
@@ -743,41 +887,28 @@ const tools = [
     themeToggle?.addEventListener('click', toggleTheme);
     themeSwitch?.addEventListener('click', toggleTheme);
 
-    // --- Seasonal / hidden easter themes -------------------------------------
+    // --- Theme modes -----------------------------------------------------------
     // Clicking the name toggles the seasonal palette and falling leaves; the
     // theme selector in the menu switches Default / Autumn / Midnight.
     // Change SEASON + seasonal CSS tokens when you rotate themes each season.
     const nameEaster = document.getElementById('name-easter');
     const seasonLabel = SEASON.charAt(0).toUpperCase() + SEASON.slice(1);
-    const AWAKEN_KEY = 'newbsirnovaa-midnight';
     const modeButtons = document.querySelectorAll('.mode-btn');
-
-    let midnightUnlocked = false;
-    try {
-      midnightUnlocked = localStorage.getItem(AWAKEN_KEY) === 'unlock';
-    } catch {
-      midnightUnlocked = false;
-    }
 
     try {
       const storedSeason = localStorage.getItem(SEASON_KEY);
-      if (storedSeason === 'midnight' && midnightUnlocked) root.dataset.easter = 'midnight';
-      else if (storedSeason === 'off') delete root.dataset.easter;
+      if (storedSeason === 'midnight') root.dataset.easter = 'midnight';
+      else if (storedSeason === 'off' || storedSeason === 'default') delete root.dataset.easter;
       else root.dataset.easter = SEASON;
     } catch {
       root.dataset.easter = SEASON;
     }
 
     const currentMode = () => {
-      if (root.dataset.easter === 'midnight' && midnightUnlocked) return 'midnight';
+      if (root.dataset.easter === 'midnight') return 'midnight';
       if (root.dataset.easter === SEASON) return 'autumn';
       return 'default';
     };
-
-    const markUnlocked = () => {
-      document.querySelector('[data-theme-modes]')?.classList.add('midnight-unlocked');
-    };
-    if (midnightUnlocked) markUnlocked();
 
     const syncThemeMeta = () => {
       const EASTER = root.dataset.easter;
@@ -822,9 +953,7 @@ const tools = [
 
     modeButtons.forEach((btn) => {
       btn?.addEventListener('click', () => {
-        const mode = btn?.dataset.mode;
-        if (mode === 'midnight' && !midnightUnlocked) return;
-        setEaster(mode);
+        setEaster(btn?.dataset.mode);
       });
     });
 
@@ -914,6 +1043,15 @@ const tools = [
     menuClose?.addEventListener('click', () => closeDialog(menuDialog));
     aboutClose?.addEventListener('click', () => closeDialog(aboutDialog));
 
+    // View Full: the expanded creative-tools list.
+    const toolsDialog = document.getElementById('tools-dialog');
+    const toolsTrigger = document.getElementById('tools-full-trigger');
+    const toolsClose = toolsDialog?.querySelector('[data-close-tools]');
+
+    toolsTrigger?.addEventListener('click', () => openDialog(toolsDialog));
+    toolsClose?.addEventListener('click', () => closeDialog(toolsDialog));
+    toolsDialog?.addEventListener('close', unlockScroll);
+
     menuDialog?.addEventListener('close', () => {
       menuTrigger?.setAttribute('aria-expanded', 'false');
       menuTrigger?.setAttribute('aria-label', 'Open menu');
@@ -921,7 +1059,7 @@ const tools = [
     });
     aboutDialog?.addEventListener('close', unlockScroll);
 
-    for (const dialog of [menuDialog, aboutDialog]) {
+    for (const dialog of [menuDialog, aboutDialog, toolsDialog]) {
       dialog?.addEventListener('cancel', (event) => {
         event.preventDefault();
         closeDialog(dialog);
@@ -1112,74 +1250,6 @@ const tools = [
       window.setTimeout(() => openDialog(aboutDialog), delay);
     });
 
-    // --- Midnight: the hidden theme ------------------------------------------
-    // Typing N0V@ anywhere (outside real input fields, no modifier shortcuts)
-    // awakens Midnight exactly once. The unlock is stored so it never needs
-    // re-entering, and stays selectable in the menu's theme row.
-    const awakenToast = document.createElement('div');
-    awakenToast.className = 'awaken-zone';
-    awakenToast.setAttribute('aria-live', 'polite');
-    document.body.appendChild(awakenToast);
-
-    const showAwakenToast = () => {
-      const toast = document.createElement('div');
-      toast.className = 'awaken-toast';
-      toast.setAttribute('role', 'status');
-      toast.textContent = 'Something has awakened.';
-      awakenToast.appendChild(toast);
-      window.setTimeout(() => toast.classList.add('is-leaving'), 3000);
-      window.setTimeout(() => toast.remove(), 3600);
-    };
-
-    const showMidnightVeil = () => {
-      const veil = document.createElement('div');
-      veil.className = 'midnight-veil';
-      veil.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(veil);
-      window.setTimeout(() => veil.remove(), 2200);
-    };
-
-    const awakenMidnight = () => {
-      showAwakenToast();
-      const delay = reducedMotion.matches ? 0 : 700;
-      window.setTimeout(() => {
-        showMidnightVeil();
-        setEaster('midnight');
-      }, delay);
-    };
-
-    const CODE = 'N0V@';
-    let codeBuffer = '';
-    document.addEventListener('keydown', (event) => {
-      // Skip the obvious keyboard-shortcut families entirely.
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (typeof event.key !== 'string' || event.key.length !== 1) return;
-
-      const node = event.target;
-      if (node instanceof Element) {
-        if (node.isContentEditable) return;
-        if (node.closest('input, textarea, select')) return;
-      }
-
-      codeBuffer = (codeBuffer + event.key).slice(-CODE.length);
-      if (codeBuffer !== CODE) {
-        // Restart cleanly when the tail provably can't still become the code.
-        if (!CODE.endsWith(codeBuffer)) codeBuffer = event.key === CODE[0] ? CODE[0] : '';
-        return;
-      }
-      if (midnightUnlocked) return;
-
-      midnightUnlocked = true;
-      try {
-        localStorage.setItem(AWAKEN_KEY, 'unlock');
-      } catch {
-        // Still awakens for this visit; it just won't persist.
-      }
-      markUnlocked();
-      codeBuffer = '';
-      awakenMidnight();
-    });
-
     // --- Midnight background: a slow waterfall of keyboard symbols ----------
     const rainCanvas = document.getElementById('midnight-rain');
     const rainCtx = rainCanvas?.getContext('2d') ?? null;
@@ -1304,7 +1374,7 @@ const tools = [
 
     const syncRain = () => {
       if (!rainCanvas || !rainCtx) return;
-      const active = root.dataset.easter === 'midnight' && midnightUnlocked;
+      const active = root.dataset.easter === 'midnight';
       if (!active) {
         stopRain();
         rainStaticDone = false;

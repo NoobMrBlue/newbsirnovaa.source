@@ -40,17 +40,17 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : As
 
     <script is:inline>
       // Dark mode first on initial visit. Seasonal theme appears by default;
-      // clicking the name can turn it off. Midnight is restored only if it was
-      // unlocked with the secret code earlier.
+      // clicking the name can turn it off. Midnight is a normal theme choice
+      // in the menu — it restores straight from storage, no secret needed.
       (() => {
         const root = document.documentElement;
         try {
           const stored = localStorage.getItem('newbsirnovaa-theme');
           root.dataset.theme = stored === 'light' ? 'light' : 'dark';
           const season = localStorage.getItem('newbsirnovaa-season');
-          if (season === 'midnight' && localStorage.getItem('newbsirnovaa-midnight') === 'unlock') {
+          if (season === 'midnight') {
             root.dataset.easter = 'midnight';
-          } else if (season !== 'off') {
+          } else if (season !== 'off' && season !== 'default') {
             root.dataset.easter = 'autumn';
           }
         } catch {
