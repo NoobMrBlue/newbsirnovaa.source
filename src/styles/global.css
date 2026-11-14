@@ -60,8 +60,10 @@
   --bulb-3: #79b8ff;
   --bulb-4: #6f7f8f;
   --bulb-5: #4d5a66;
-  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%234d5a66'%20stroke-width='1'%20opacity='0.35'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%234d5a66'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%234d5a66'/%3E%3C/svg%3E") 14 14, auto;
-  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%231c6fd6'%20stroke-width='1.6'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%231c6fd6'%20stroke-width='1'%20opacity='0.45'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.9'%20fill='%231c6fd6'/%3E%3C/svg%3E") 14 14, auto;
+  /* Pointer: the chunky arrow, tinted to this theme. One arrow everywhere —
+     the separate hand cursor is gone (see --cursor-pointer below). */
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M5%202.8v17.2l4.9-4.5%203%206.9%203.5-1.5-3-6.8h7z'%20fill='%234d5a66'%20stroke='%234d5a66'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
+  --cursor-pointer: var(--cursor, auto);
   color-scheme: light;
 }
 
@@ -102,8 +104,7 @@
   --bulb-3: #79b8ff;
   --bulb-4: #c7c7bf;
   --bulb-5: #6f8faf;
-  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23ccd5dc'%20stroke-width='1'%20opacity='0.35'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23ccd5dc'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23ccd5dc'/%3E%3C/svg%3E") 14 14, auto;
-  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%238ab4ff'%20stroke-width='1.6'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%238ab4ff'%20stroke-width='1'%20opacity='0.45'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.9'%20fill='%238ab4ff'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M5%202.8v17.2l4.9-4.5%203%206.9%203.5-1.5-3-6.8h7z'%20fill='%23ccd5dc'%20stroke='%23ccd5dc'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
   color-scheme: dark;
 }
 
@@ -145,8 +146,7 @@
   --scroll-track: #271f13;
   --scroll-thumb: #635038;
   --scroll-thumb-hover: #856a48;
-  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23f0d9b8'%20stroke-width='1'%20opacity='0.35'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23f0d9b8'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23f0d9b8'/%3E%3C/svg%3E") 14 14, auto;
-  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23e5b177'%20stroke-width='1.6'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23e5b177'%20stroke-width='1'%20opacity='0.45'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.9'%20fill='%23e5b177'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M5%202.8v17.2l4.9-4.5%203%206.9%203.5-1.5-3-6.8h7z'%20fill='%23f0d9b8'%20stroke='%23f0d9b8'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
   color-scheme: dark;
 }
 
@@ -186,8 +186,7 @@
   --scroll-track: #f6efe0;
   --scroll-thumb: #dbc6a3;
   --scroll-thumb-hover: #c1a47f;
-  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%238a5f3a'%20stroke-width='1'%20opacity='0.35'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%238a5f3a'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%238a5f3a'/%3E%3C/svg%3E") 14 14, auto;
-  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23bd7440'%20stroke-width='1.6'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23bd7440'%20stroke-width='1'%20opacity='0.45'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.9'%20fill='%23bd7440'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M5%202.8v17.2l4.9-4.5%203%206.9%203.5-1.5-3-6.8h7z'%20fill='%238a5f3a'%20stroke='%238a5f3a'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
   color-scheme: light;
 }
 
@@ -230,8 +229,7 @@
   --scroll-track: #081120;
   --scroll-thumb: #2b486b;
   --scroll-thumb-hover: #48739e;
-  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23b8e2fb'%20stroke-width='1'%20opacity='0.35'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23b8e2fb'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23b8e2fb'/%3E%3C/svg%3E") 14 14, auto;
-  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%237dd3fc'%20stroke-width='1.6'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%237dd3fc'%20stroke-width='1'%20opacity='0.45'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.9'%20fill='%237dd3fc'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M5%202.8v17.2l4.9-4.5%203%206.9%203.5-1.5-3-6.8h7z'%20fill='%23b8e2fb'%20stroke='%23b8e2fb'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
   color-scheme: dark;
 }
 
@@ -274,8 +272,7 @@
   --scroll-track: #eef2f7;
   --scroll-thumb: #c2cfdd;
   --scroll-thumb-hover: #9fb4c9;
-  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%23476584'%20stroke-width='1'%20opacity='0.35'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%23476584'%20stroke-width='2'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.4'%20fill='%23476584'/%3E%3C/svg%3E") 14 14, auto;
-  --cursor-pointer: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Ccircle%20cx='14'%20cy='14'%20r='13'%20fill='none'%20stroke='%230284c7'%20stroke-width='1.6'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='9'%20fill='none'%20stroke='%230284c7'%20stroke-width='1'%20opacity='0.45'/%3E%3Ccircle%20cx='14'%20cy='14'%20r='2.9'%20fill='%230284c7'/%3E%3C/svg%3E") 14 14, auto;
+  --cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%3Cpath%20d='M5%202.8v17.2l4.9-4.5%203%206.9%203.5-1.5-3-6.8h7z'%20fill='%23476584'%20stroke='%23476584'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto;
   color-scheme: light;
 }
 
@@ -339,7 +336,7 @@ label,
 .scroll-cue,
 .tool-card,
 .credit a,
-.menu-credit a,
+.credit-final,
 .showcase-arrows {
   cursor: var(--cursor-pointer, pointer);
 }
@@ -1034,20 +1031,45 @@ svg {
   }
 }
 
+/* Rank chips: the user's own ranking of the top three animations.
+   1st wears gold, 2nd silver and 3rd bronze. */
+.work-rank {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  padding: 0.26em 0.7em;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rank-ink, var(--accent, var(--fg))) 44%, transparent);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  color: var(--rank-ink, var(--accent, var(--fg)));
+  font-family: 'Jost', system-ui, sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.work-rank-1 {
+  --rank-ink: #d9a13c;
+}
+
+.work-rank-2 {
+  --rank-ink: #b9c2cf;
+}
+
+.work-rank-3 {
+  --rank-ink: #cf8f5a;
+}
+
 .work-body {
   padding: clamp(16px, 2vw, 22px);
 }
 
-.work-body h3 {
-  margin: 0;
-  font-family: 'Handlee', 'Comic Sans MS', cursive;
-  font-size: clamp(1.35rem, 2vw, 1.7rem);
-  font-weight: 400;
-  line-height: 1.15;
-}
-
 .work-body p {
-  margin: 0.45rem 0 0;
+  margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.55;
@@ -1275,9 +1297,16 @@ dialog::backdrop {
 }
 
 /* --- Menu entrance: links arrive one after another ----------------------- */
-.menu-dialog[open] .menu-link,
-.menu-dialog[open] .sheet-label {
+.menu-dialog[open] .menu-link {
   animation: menu-item-in 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(0.1s + var(--i, 0) * 48ms);
+}
+
+/* The vertical MENU text keeps its own base transform (translateY(-50%)
+   rotate(180deg)) while it fades in — reusing menu-item-in would clobber
+   that transform and make it flip into place. */
+.menu-dialog[open] .sheet-label {
+  animation: sheet-label-in 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(0.1s + var(--i, 0) * 48ms);
 }
 
@@ -1294,6 +1323,17 @@ dialog::backdrop {
   to {
     opacity: 1;
     transform: translateX(0);
+  }
+}
+
+@keyframes sheet-label-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px) translateY(-50%) rotate(180deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) rotate(180deg);
   }
 }
 
@@ -1379,36 +1419,60 @@ dialog::backdrop {
   transform: rotate(0deg) scale(1);
 }
 
-.menu-credit {
-  margin: 0.9rem 0 0;
-  color: color-mix(in srgb, var(--fg) 62%, transparent);
-  font-size: clamp(0.8rem, 0.9vw, 0.92rem);
-  line-height: 1.6;
-  text-align: center;
+/* The very bottom of the menu: a small arrow nudging down to the credit. */
+.menu-credit-end {
+  margin: 0.55rem 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  color: color-mix(in srgb, var(--fg) 55%, transparent);
 }
 
-.menu-credit a,
-.credit-highlight {
-  color: var(--credit-link, var(--focus));
+.credit-arrow {
+  width: 1.05rem;
+  height: 1.05rem;
+  animation: credit-arrow-nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes credit-arrow-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 1;
+  }
+}
+
+.credit-final {
+  margin: 0;
+  color: color-mix(in srgb, var(--fg) 62%, transparent);
+  font-size: clamp(0.72rem, 0.8vw, 0.84rem);
+  line-height: 1.5;
+  text-align: center;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--credit-link, var(--focus)) 55%, transparent);
   font-weight: 400;
   padding: 0.04em 0.28em;
-  margin: 0 -0.08em;
   border-radius: 999px;
   background: var(--credit-link-bg, transparent);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
   transition: color 0.18s ease, background-color 0.18s ease, text-decoration-color 0.18s ease;
 }
 
-.menu-credit a:hover,
-.credit-highlight:hover {
+.credit-final:hover {
   color: var(--fg);
   background: color-mix(in srgb, var(--credit-link, var(--focus)) 18%, transparent);
   text-decoration-color: var(--credit-link, var(--focus));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credit-arrow {
+    animation: none;
+  }
 }
 
 .menu-ownership {
@@ -1933,8 +1997,12 @@ dialog::backdrop {
     padding-right: 14%;
   }
 
-  .menu-credit {
-    font-size: 0.72rem;
+  .menu-credit-end {
+    gap: 0.05rem;
+  }
+
+  .credit-final {
+    font-size: 0.7rem;
   }
 
   .about-dialog {
@@ -3154,6 +3222,198 @@ dialog::backdrop {
 }
 
 /* ==========================================================================
+   VIEW ALL: THE VIDEO GALLERY
+   Same sheet pattern as the tools dialog, but the grid shows every showcase
+   clip with a live muted preview on hover. Cards keep the video's intrinsic
+   proportions — no forced aspect ratio.
+   ========================================================================== */
+
+.videos-dialog {
+  width: min(960px, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.videos-dialog[open] {
+  animation: modal-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.videos-dialog[open]::backdrop {
+  background: rgba(14, 14, 12, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: backdrop-in 0.25s ease both;
+}
+
+.videos-dialog.is-closing {
+  animation: modal-out 0.18s ease both;
+}
+
+.videos-dialog.is-closing::backdrop {
+  animation: backdrop-out 0.18s ease both;
+}
+
+.videos-sheet {
+  position: relative;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(24px, 3.4vw, 40px);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, transparent), var(--bg)),
+    var(--bg);
+  color: var(--fg);
+  border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+  border-radius: clamp(18px, 2.4vw, 28px);
+  box-shadow: var(--shadow);
+}
+
+.videos-dialog-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  align-items: center;
+  margin: 0 0 clamp(16px, 2.4vw, 24px);
+}
+
+.videos-title-label {
+  font-family: 'Handlee', 'Comic Sans MS', cursive;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.videos-tiktok {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.42em 0.95em;
+  border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  color: var(--fg);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.videos-tiktok svg {
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--accent, var(--fg));
+}
+
+.videos-tiktok:hover {
+  border-color: color-mix(in srgb, var(--accent, var(--fg)) 46%, transparent);
+  background: color-mix(in srgb, var(--accent, var(--fg)) 10%, transparent);
+  transform: translateY(-2px);
+}
+
+.videos-tiktok:focus-visible {
+  outline: 2px solid var(--focus, #1c6fd6);
+  outline-offset: 3px;
+}
+
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: clamp(14px, 1.8vw, 20px);
+}
+
+.videos-card {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  border-radius: clamp(12px, 1.4vw, 16px);
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+  animation: menu-item-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 55ms);
+}
+
+.videos-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent, var(--fg)) 40%, transparent);
+  box-shadow: 0 16px 34px color-mix(in srgb, #000 12%, transparent);
+}
+
+.videos-thumb {
+  position: relative;
+  background: color-mix(in srgb, var(--fg) 6%, var(--panel));
+}
+
+.videos-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.videos-play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  color: var(--fg);
+  box-shadow: 0 6px 16px color-mix(in srgb, #000 18%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 0.92;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.videos-play svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 1px;
+}
+
+.videos-card:hover .videos-play {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.videos-card-body {
+  display: grid;
+  padding: clamp(10px, 1.4vw, 14px) clamp(12px, 1.5vw, 16px) clamp(12px, 1.6vw, 16px);
+}
+
+.videos-card-body p {
+  margin: 0;
+  color: color-mix(in srgb, var(--fg) 70%, transparent);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videos-card {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
    CURSOR SAFETY NET
    Sits after every component rule: the theme cursor covers the whole page,
    then the interactive pointer cursor is re-asserted on top of it for
@@ -3174,9 +3434,12 @@ button,
 .scroll-cue,
 .tool-card,
 .tools-full-btn,
+.videos-full-btn,
 .tools-full-row,
+.videos-card,
+.videos-tiktok,
 .credit a,
-.menu-credit a,
+.credit-final,
 .showcase-arrows,
 .switch,
 .mode-btn {
