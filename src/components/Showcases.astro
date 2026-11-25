@@ -1,0 +1,57 @@
+---
+import RankBadge from './RankBadge.astro';
+import ShowcasePlayer from './ShowcasePlayer.astro';
+import { featuredWorks } from '../data/works';
+
+// Only the ranked top three are shown here; "View all" opens VideosDialog.
+---
+
+<section class="works" id="work" aria-labelledby="work-title">
+  <div class="works-inner">
+    <header class="works-head">
+      <p class="works-eyebrow">Portfolio</p>
+      <h2 class="works-title" id="work-title">Showcases!</h2>
+      <p class="works-lead">
+        Take a quick look at the stuff I do! This could include new videos created, animations or basic or complex creations from games or updates!
+      </p>
+      <div class="showcase-arrows light-arrow" id="showcase-confetti-trigger" title="Click for confetti">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M12 4v14M6 12l6 6 6-6"></path></svg>
+        <span class="bulb b1" aria-hidden="true"></span><span class="bulb b2" aria-hidden="true"></span><span class="bulb b3" aria-hidden="true"></span><span class="bulb b4" aria-hidden="true"></span><span class="bulb b5" aria-hidden="true"></span>
+        <span class="sr-only">Trigger confetti</span>
+      </div>
+    </header>
+
+    <div class="works-grid">
+      {featuredWorks.map((work) => (
+        <article class="work-card">
+          <div class="work-media">
+            <RankBadge rank={work.rank} />
+            <ShowcasePlayer work={work} />
+          </div>
+          <div class="work-body">
+            <p>{work.description}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <button
+      id="videos-full-trigger"
+      class="tools-full-btn videos-full-btn"
+      type="button"
+      aria-haspopup="dialog"
+      aria-controls="videos-dialog"
+    >
+      View all
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M12 5v14M6 13l6 6 6-6"></path>
+      </svg>
+      <span class="sr-only">— open the full video gallery</span>
+    </button>
+
+    <div class="works-footer">
+      <p class="works-note">More work coming soon.</p>
+      <p class="site-ownership">Created by NewbSirNovaa. Videos, artwork and branding © 2026 NewbSirNovaa, all rights reserved.</p>
+    </div>
+  </div>
+</section>

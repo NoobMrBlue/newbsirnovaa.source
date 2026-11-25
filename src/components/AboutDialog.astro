@@ -1,0 +1,87 @@
+<dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title" aria-describedby="about-description">
+  <div class="about-card">
+    <div class="about-scene" aria-hidden="true">
+      <svg class="about-scene-art" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+        <g class="tree-layer tree-layer-back">
+          <use href="#tree-c" transform="translate(10 640) scale(0.42)"></use>
+          <use href="#tree-a" transform="translate(210 640) scale(0.46)"></use>
+          <use href="#tree-b" transform="translate(410 640) scale(0.4)"></use>
+          <use href="#tree-c" transform="translate(610 640) scale(0.46)"></use>
+          <use href="#tree-a" transform="translate(790 640) scale(0.38)"></use>
+        </g>
+        <g class="tree-layer tree-layer-front">
+          <use href="#tree-b" transform="translate(110 650) scale(0.54)"></use>
+          <use href="#tree-c" transform="translate(330 650) scale(0.48)"></use>
+          <use href="#tree-a" transform="translate(560 650) scale(0.56)"></use>
+          <use href="#tree-b" transform="translate(770 650) scale(0.5)"></use>
+        </g>
+      </svg>
+      <div class="about-rain">
+        {Array.from({ length: 10 }).map(() => <span class="about-leaf"></span>)}
+      </div>
+    </div>
+
+    <button class="about-close" type="button" data-close-about aria-label="Close about me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+    </button>
+
+    <div class="about-content">
+      <span class="about-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M7 18.4V5.6l9.4 12.8V5.6"></path>
+          <path d="M18.6 2.4v3.6M16.8 4.2h3.6"></path>
+          <path d="M20.7 8.6v2.2M19.6 9.7h2.2"></path>
+        </svg>
+      </span>
+      <p class="about-eyebrow">A proper greeting</p>
+      <h2 id="about-title" class="about-title">About me</h2>
+      <div class="about-greeting">
+        <img class="about-photo" src="/about-me.jpg" alt="NewbSirNovaa" loading="lazy" decoding="async" />
+        <div class="about-copy">
+          <p class="about-hello">Hey there, welcome in.</p>
+          <p id="about-description" class="about-text">
+            I’m NewbSirNova — or NoobSirNova, depending on where you found me. I’ve been making content for around a year now, mostly short videos and animations, and it has quietly become the thing I look forward to sitting down and doing.
+          </p>
+          <p class="about-text">
+            Animation is where most of that energy goes. I build and animate inside Roblox Studio with Eclipse Animator, then record and cut everything together in CapCut until a clip finally feels right.
+          </p>
+          <p class="about-text">
+            This website launched on 08/11/2026 as a proper home for all of it — my work, the tools I use and the people around me. My friend Mason Mau built his own portfolio too, and his site is linked in the menu; go give it a visit, he spent weeks getting it working.
+          </p>
+          <ul class="about-chips" aria-label="What I do">
+            <li>Animating</li>
+            <li>Roblox Studio</li>
+            <li>Content creation</li>
+            <li>Video editing</li>
+            <li>Web design</li>
+          </ul>
+          <div class="about-links">
+            <a class="about-link" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener noreferrer">
+              TikTok · @newbsirnova
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M7 17 17 7M9 7h8v8"></path>
+              </svg>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+            <a class="about-link" href="https://www.tiktok.com/@noobmrblue" target="_blank" rel="noopener noreferrer">
+              TikTok · @noobmrblue
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M7 17 17 7M9 7h8v8"></path>
+              </svg>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+            <a class="about-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">
+              Mason Mau’s Portfolio
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M7 17 17 7M9 7h8v8"></path>
+              </svg>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

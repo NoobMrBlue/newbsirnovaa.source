@@ -1,0 +1,11 @@
+---
+import { toolIcons } from '../data/tools';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<svg viewBox="0 0 24 24" fill="none" focusable="false" set:html={toolIcons[id]} />

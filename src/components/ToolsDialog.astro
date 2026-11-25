@@ -1,0 +1,49 @@
+---
+import ToolIcon from './ToolIcon.astro';
+import { tools } from '../data/tools';
+---
+
+<dialog id="tools-dialog" class="tools-dialog" aria-labelledby="tools-dialog-title">
+  <div class="tools-sheet">
+    <button class="tools-close" type="button" data-close-tools aria-label="Close the full tools list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+    </button>
+
+    <p class="tools-eyebrow">The complete kit</p>
+    <h2 id="tools-dialog-title" class="tools-dialog-title">Everything I reach for</h2>
+
+    <ul class="tools-full-list">
+      {tools.map((tool, index) => (
+        <li class="tools-full-item" style={`--i: ${index}`}>
+          <a
+            class="tools-full-row"
+            href={tool.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-tool={tool.id}
+          >
+            <span class="tool-icon tool-icon-sm" aria-hidden="true">
+              <ToolIcon id={tool.id} />
+            </span>
+            <span class="tools-full-body">
+              <span class="tools-full-name">
+                {tool.name}
+                {tool.pinned && <span class="tool-pin tool-pin-inline" aria-hidden="true">Pinned</span>}
+              </span>
+              <span class="tools-full-desc">{tool.description}</span>
+            </span>
+            <span class="tools-full-visit" aria-hidden="true">
+              Visit
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M7 17 17 7M9 7h8v8"></path>
+              </svg>
+            </span>
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</dialog>

@@ -1,0 +1,144 @@
+<dialog id="menu-dialog" class="menu-dialog" aria-labelledby="menu-title">
+  <div class="menu-panel">
+    <h2 id="menu-title" class="sr-only">Menu</h2>
+
+    <button class="menu-close" type="button" data-close-menu aria-label="Close menu">
+      <svg viewBox="0 0 80 64" fill="currentColor" aria-hidden="true" focusable="false">
+        <circle class="glyph-dot" cx="7" cy="10" r="4"></circle>
+        <circle class="glyph-dot" cx="7" cy="32" r="4"></circle>
+        <circle class="glyph-dot" cx="7" cy="54" r="4"></circle>
+        <rect class="glyph-bar b1" x="20" y="6" width="53" height="8" rx="4"></rect>
+        <rect class="glyph-bar b2" x="20" y="28" width="53" height="8" rx="4"></rect>
+        <rect class="glyph-bar b3" x="20" y="50" width="53" height="8" rx="4"></rect>
+      </svg>
+    </button>
+
+    <span class="sheet-label" aria-hidden="true">MENU</span>
+
+    <div class="menu-wave" aria-hidden="true">
+      <svg viewBox="0 0 560 900" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="menu-wave-a" x1="0" y1="0" x2="0.85" y2="1">
+            <stop offset="0" class="menu-wave-gray"></stop>
+            <stop offset="1" class="menu-wave-blue"></stop>
+          </linearGradient>
+          <linearGradient id="menu-wave-b" x1="0" y1="0" x2="0.85" y2="1">
+            <stop offset="0" class="menu-wave-gray-soft"></stop>
+            <stop offset="1" class="menu-wave-blue-soft"></stop>
+          </linearGradient>
+        </defs>
+        <path fill="url(#menu-wave-a)" d="M0 140C110 210 190 380 310 470S500 650 560 690V900H0Z"></path>
+        <path fill="url(#menu-wave-b)" d="M0 360C120 420 200 560 340 640S520 760 560 790V900H0Z"></path>
+        <path fill="none" stroke="url(#menu-wave-b)" stroke-width="2" d="M0 120C110 190 190 350 320 440S510 620 560 660"></path>
+      </svg>
+    </div>
+
+    <nav class="menu-links" aria-label="Main navigation">
+      <a class="menu-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer" style="--i: 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="8" r="4.2"></circle>
+          <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
+        </svg>
+        <span>Mason Mau’s Portfolio<span class="sr-only"> (opens in a new tab)</span></span>
+      </a>
+
+      <a class="menu-link" href="https://links.cachefish.com/" target="_blank" rel="noopener noreferrer" style="--i: 1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="18" cy="5" r="2.6"></circle>
+          <circle cx="6" cy="12" r="2.6"></circle>
+          <circle cx="18" cy="19" r="2.6"></circle>
+          <path d="M8.4 13.3 15.6 17.7M15.6 6.3 8.4 10.7"></path>
+        </svg>
+        <span>Linkcuration<span class="sr-only"> (opens in a new tab)</span></span>
+      </a>
+
+      <a class="menu-link" href="/chess/" style="--i: 2">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M19 22H5v-2h14v2zM13 2v.08A4.51 4.51 0 0 0 9.3 4.9L7.13 11.65c-.1.31-.02.65.21.87.14.14 2.91 1.5 2.91 1.5s-.5 1.11-1.94 1.11c-.5 0-.89-.17-1.31-.48a4.27 4.27 0 0 0-2.52-.78c-.48 0-.96.09-1.41.29L2 14.8V22h18v-2.5h-2V17h2v-2.5h-2v-3h2V9h-2v-1a5 5 0 0 0-5-5c-.28 0-.56.03-.84.08L13 2zm.5 3.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"></path>
+        </svg>
+        <span>Chess.Nova</span>
+      </a>
+
+      <a class="menu-link" href="https://github.com/NoobMrBlue" target="_blank" rel="noopener noreferrer" style="--i: 3">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.61-3.37-1.18-3.37-1.18-.46-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.35 1.08 2.92.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.8c.85 0 1.71.12 2.51.34 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"></path>
+        </svg>
+        <span>My Github<span class="sr-only"> (opens in a new tab)</span></span>
+      </a>
+
+      <div class="menu-group">
+        <button id="mywork-trigger" class="menu-link menu-link-toggle" type="button" aria-expanded="false" aria-controls="mywork-choices" style="--i: 4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M14 4.2v9.6a4.3 4.3 0 1 1-3.7-4.3"></path>
+            <path d="M14 4.2c.6 2.5 2.1 4.1 4.6 4.4"></path>
+          </svg>
+          <span>My work</span>
+        </button>
+        <div id="mywork-choices" class="menu-choices" aria-hidden="true">
+          <div class="menu-choices-inner">
+            <a class="menu-choice" href="#work" style="--ci: 0">Showcase</a>
+            <a class="menu-choice" href="#tools" style="--ci: 1">Creative tools</a>
+            <a class="menu-choice" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener noreferrer" style="--ci: 2">Animating / NewbSirNova<span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="menu-choice" href="https://www.tiktok.com/@noobmrblue" target="_blank" rel="noopener noreferrer" style="--ci: 3">NoobMrBlue<span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="about-trigger"
+        class="menu-link"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="about-dialog"
+        style="--i: 5"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M7 18.4V5.6l9.4 12.8V5.6"></path>
+          <path d="M18.6 2.4v3.6M16.8 4.2h3.6"></path>
+          <path d="M20.7 8.6v2.2M19.6 9.7h2.2"></path>
+        </svg>
+        <span>About me!</span>
+      </button>
+    </nav>
+
+    <footer class="menu-footer">
+      <div class="theme-row">
+        <span id="dark-mode-label">Dark mode</span>
+        <button
+          id="theme-switch"
+          class="switch"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          aria-labelledby="dark-mode-label"
+        >
+          <span class="switch-thumb" aria-hidden="true">
+            <svg class="sw-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false">
+              <circle cx="12" cy="12" r="4.4"></circle>
+              <path d="M12 3.2v1.6M12 19.2v1.6M3.2 12h1.6M19.2 12h1.6M5.8 5.8l1.1 1.1M17.1 17.1l1.1 1.1M5.8 18.2l1.1-1.1M17.1 6.9l1.1-1.1"></path>
+            </svg>
+            <svg class="sw-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" focusable="false">
+              <path d="M19.6 14A7.8 7.8 0 0 1 10 4.4 7.2 7.2 0 1 0 19.6 14Z"></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+      <div class="theme-row theme-row-modes">
+        <span id="theme-modes-label">Theme</span>
+        <div class="theme-modes" role="group" aria-labelledby="theme-modes-label" data-theme-modes>
+          <button class="mode-btn" type="button" data-mode="default" aria-pressed="false">Default</button>
+          <button class="mode-btn" type="button" data-mode="autumn" aria-pressed="false">Autumn</button>
+          <button class="mode-btn mode-midnight" type="button" data-mode="midnight" aria-pressed="false">Midnight</button>
+        </div>
+      </div>
+      <p class="menu-ownership">Created by NewbSirNovaa. Videos, artwork and branding © 2026 NewbSirNovaa, all rights reserved.</p>
+      <div class="menu-credit-end" aria-hidden="true">
+        <svg class="credit-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M12 3v16"></path>
+          <path d="M6 13.5 12 19.5l6-6"></path>
+        </svg>
+        <a class="credit-final" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Thanks to Mason Mau<span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+    </footer>
+  </div>
+</dialog>
