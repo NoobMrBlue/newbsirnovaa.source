@@ -19,7 +19,7 @@
   --sq-dark: #739552;
   --coord-light: #ebecd0;
   --coord-dark: #739552;
-  --board-img: url('/chess/boards/green.png');
+  --board-img: url('/chess/boards/green.webp');
 
   --rail-w: 158px;
   --panel-w: clamp(340px, 24vw, 430px);

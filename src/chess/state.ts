@@ -13,13 +13,11 @@ import { SOUND_THEMES, sound } from './sound';
 import { PIECE_SETS, preloadPieceSet } from './pieces';
 import type {
   BoardThemeId,
-  ChessSettings,
   Classification,
   Color,
   EvalScore,
   GameMode,
   GameVariant,
-  HistoryEntry,
   Move,
   NavSection,
   PieceCode,
@@ -40,16 +38,16 @@ export interface ThemeDef {
 }
 
 export const BOARD_THEMES: ThemeDef[] = [
-  { id: 'green', name: 'Green', light: '#ebecd0', dark: '#739552', img: '/chess/boards/green.png' },
-  { id: 'brown', name: 'Brown', light: '#f0d9b5', dark: '#b58863', img: '/chess/boards/brown.png' },
-  { id: 'walnut', name: 'Walnut', light: '#d6bd99', dark: '#8d5b36', img: '/chess/boards/walnut.png' },
-  { id: 'icy_sea', name: 'Icy Sea', light: '#dde6ee', dark: '#62839e', img: '/chess/boards/icy_sea.png' },
+  { id: 'green', name: 'Green', light: '#ebecd0', dark: '#739552', img: '/chess/boards/green.webp' },
+  { id: 'brown', name: 'Brown', light: '#f0d9b5', dark: '#b58863', img: '/chess/boards/brown.webp' },
+  { id: 'walnut', name: 'Walnut', light: '#d6bd99', dark: '#8d5b36', img: '/chess/boards/walnut.webp' },
+  { id: 'icy_sea', name: 'Icy Sea', light: '#dde6ee', dark: '#62839e', img: '/chess/boards/icy_sea.webp' },
   { id: 'glass', name: 'Glass', light: '#b4c2d0', dark: '#546476', img: '/chess/boards/glass.png' },
-  { id: 'purple', name: 'Purple', light: '#e8e0f0', dark: '#7b589c', img: '/chess/boards/purple.png' },
-  { id: 'tournament', name: 'Tournament', light: '#dcded8', dark: '#4f6d5c', img: '/chess/boards/tournament.png' },
-  { id: 'blue', name: 'Blue', light: '#dee3e6', dark: '#5d84ab', img: '/chess/boards/blue.png' },
-  { id: 'dark_wood', name: 'Dark Wood', light: '#b58b64', dark: '#6b4528', img: '/chess/boards/dark_wood.png' },
-  { id: 'marble', name: 'Marble', light: '#dcdcdc', dark: '#7b7c80', img: '/chess/boards/marble.png' },
+  { id: 'purple', name: 'Purple', light: '#e8e0f0', dark: '#7b589c', img: '/chess/boards/purple.webp' },
+  { id: 'tournament', name: 'Tournament', light: '#dcded8', dark: '#4f6d5c', img: '/chess/boards/tournament.webp' },
+  { id: 'blue', name: 'Blue', light: '#dee3e6', dark: '#5d84ab', img: '/chess/boards/blue.webp' },
+  { id: 'dark_wood', name: 'Dark Wood', light: '#b58b64', dark: '#6b4528', img: '/chess/boards/dark_wood.webp' },
+  { id: 'marble', name: 'Marble', light: '#dcdcdc', dark: '#7b7c80', img: '/chess/boards/marble.webp' },
 ];
 
 export interface TimeControlDef {
