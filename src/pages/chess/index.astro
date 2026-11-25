@@ -30,35 +30,44 @@ const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-im
     <!-- Left Navigation Rail -->
     <aside class="cc-rail" aria-label="Chess Navigation">
       <div class="cc-rail-top">
+        <!-- Hamburger for the stacked mobile header; opens the nav list below as a drawer. -->
+        <button type="button" class="cc-menu-toggle" id="rail-menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="rail-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6.5h16M4 12h16M4 17.5h16"></path>
+          </svg>
+        </button>
+
         <a href="/chess/" class="cc-brand" id="brand-home">
           <span class="cc-brand-icon" id="brand-icon-slot"></span>
           <span class="cc-brand-text">Chess<span>.nova</span></span>
         </a>
 
-        <button type="button" class="cc-nav-btn is-active" data-nav="play">
-          <span class="cc-nav-icon" data-icon="play"></span>
-          <span class="cc-nav-label">Play</span>
-        </button>
+        <nav class="cc-nav-list" id="rail-drawer" aria-label="Sections">
+          <button type="button" class="cc-nav-btn is-active" data-nav="play">
+            <span class="cc-nav-icon" data-icon="play"></span>
+            <span class="cc-nav-label">Play</span>
+          </button>
 
-        <button type="button" class="cc-nav-btn" data-nav="puzzles">
-          <span class="cc-nav-icon" data-icon="puzzles"></span>
-          <span class="cc-nav-label">Puzzles</span>
-        </button>
+          <button type="button" class="cc-nav-btn" data-nav="puzzles">
+            <span class="cc-nav-icon" data-icon="puzzles"></span>
+            <span class="cc-nav-label">Puzzles</span>
+          </button>
 
-        <button type="button" class="cc-nav-btn" data-nav="learn">
-          <span class="cc-nav-icon" data-icon="learn"></span>
-          <span class="cc-nav-label">Learn</span>
-        </button>
+          <button type="button" class="cc-nav-btn" data-nav="learn">
+            <span class="cc-nav-icon" data-icon="learn"></span>
+            <span class="cc-nav-label">Learn</span>
+          </button>
 
-        <button type="button" class="cc-nav-btn" data-nav="train">
-          <span class="cc-nav-icon" data-icon="train"></span>
-          <span class="cc-nav-label">Train</span>
-        </button>
+          <button type="button" class="cc-nav-btn" data-nav="train">
+            <span class="cc-nav-icon" data-icon="train"></span>
+            <span class="cc-nav-label">Train</span>
+          </button>
 
-        <button type="button" class="cc-nav-btn" data-nav="more">
-          <span class="cc-nav-icon" data-icon="more"></span>
-          <span class="cc-nav-label">More</span>
-        </button>
+          <button type="button" class="cc-nav-btn" data-nav="more">
+            <span class="cc-nav-icon" data-icon="more"></span>
+            <span class="cc-nav-label">More</span>
+          </button>
+        </nav>
       </div>
 
       <div class="cc-rail-bottom">

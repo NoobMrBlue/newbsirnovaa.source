@@ -21,18 +21,42 @@
   --coord-dark: #739552;
   --board-img: url('/chess/boards/green.webp');
 
-  --rail-w: 158px;
-  --panel-w: clamp(340px, 24vw, 430px);
-  --eval-w: 28px;
-  --board-size: clamp(
-    320px,
-    min(
-      calc(100dvh - 122px),
-      calc(100vw - var(--rail-w) - var(--panel-w) - var(--eval-w) - 96px)
-    ),
-    1180px
-  );
+  /* Layout metrics, matched to chess.com's board layout:
+     16px top/bottom margin, 40px player bars 10px from the board, a 30px
+     eval bar 10px from the board, 32px to the side panel, and a panel that
+     flexes between 300px and 500px. */
+  --rail-w: 170px;
+  --eval-w: 30px;
+  --eval-gap: 10px;
+  --bar-h: 40px;
+  --bar-gap: 10px;
+  --panel-gap: 32px;
+  --page-pad: 16px;
   --piece-anim: 145ms;
+}
+
+/* Sizes derived from the metrics above. They live on <body> (not :root) so
+   they react to overrides there, such as focus mode hiding the rail. */
+body {
+  /* Everything around the board horizontally except the panel:
+     12px left pad + eval + gap + panel gap + 16px right pad. */
+  --board-chrome-x: calc(12px + var(--eval-w) + var(--eval-gap) + var(--panel-gap) + var(--page-pad));
+  /* Board fills the height left after margins, bars and gaps, but leaves room
+     for a 300px panel. It is rounded down to a multiple of 8px so all 64
+     squares are whole pixels (sharp square edges and pieces). */
+  --board-fit: max(256px, min(
+    calc(100dvh - 2 * var(--page-pad) - 2 * var(--bar-h) - 2 * var(--bar-gap)),
+    calc(100vw - var(--rail-w) - var(--board-chrome-x) - 300px)
+  ));
+  --board-size: var(--board-fit);
+  --panel-w: clamp(300px, calc(100vw - var(--rail-w) - var(--board-size) - var(--board-chrome-x)), 500px);
+}
+
+/* Browsers without CSS round() keep the unrounded size above. */
+@supports (width: round(down, 10px, 8px)) {
+  body {
+    --board-size: round(down, var(--board-fit), 8px);
+  }
 }
 
 *,
@@ -48,6 +72,7 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
   user-select: none;
   -webkit-user-select: none;
@@ -99,15 +124,20 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 6px 0 10px;
+  padding: 8px 8px 12px;
   z-index: 40;
   position: relative;
 }
 
-.cc-rail-top {
+.cc-rail-top,
+.cc-nav-list {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+}
+
+/* Hamburger: only shown in the stacked (mobile) header. */
+.cc-menu-toggle {
+  display: none;
 }
 
 .cc-official-icon {
@@ -125,15 +155,17 @@ button {
 }
 
 .cc-rail img.cc-official-icon {
-  max-width: 28px;
-  max-height: 28px;
+  max-width: 24px;
+  max-height: 24px;
 }
 
 .cc-brand {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 3px;
-  padding: 10px 12px 14px;
+  height: 52px;
+  padding: 0 8px;
+  border-radius: 5px;
   text-decoration: none;
   color: #ffffff;
 }
@@ -177,30 +209,32 @@ button {
 .cc-nav-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 10px 14px;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 13.5px;
-  font-weight: 700;
+  height: 40px;
+  padding: 8px;
+  border-radius: 5px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 16px;
+  font-weight: 600;
   text-align: left;
   white-space: nowrap;
   transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 .cc-nav-btn:hover {
-  background: rgba(0, 0, 0, 0.22);
+  background: rgba(0, 0, 0, 0.2);
   color: #ffffff;
 }
 
+/* Like chess.com, the current section is shown by brighter text only. */
 .cc-nav-btn.is-active {
-  background: rgba(0, 0, 0, 0.34);
   color: #ffffff;
 }
 
 .cc-nav-icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -209,8 +243,8 @@ button {
 
 .cc-nav-icon svg,
 .cc-nav-icon img {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
 }
 
@@ -218,7 +252,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px 8px 0;
+  padding: 8px 0 0;
 }
 
 .cc-rail-meta-links {
@@ -315,14 +349,16 @@ button {
   min-height: 100dvh;
 }
 
+/* Board and panel sit at the top (16px margin) as one group, centred in the
+   space right of the rail. */
 .cc-board-workspace {
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 20px;
-  padding: 12px 24px;
+  gap: var(--panel-gap);
+  padding: var(--page-pad) var(--page-pad) var(--page-pad) 12px;
 }
 
 .cc-board-workspace.is-hidden,
@@ -343,19 +379,18 @@ button {
 .cc-board-section {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--eval-gap);
   flex-shrink: 0;
 }
 
 .cc-eval-wrap {
   width: var(--eval-w);
   height: var(--board-size);
-  border-radius: 3px;
+  border-radius: 2px;
   overflow: hidden;
   background: #403d39;
   position: relative;
   flex-shrink: 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 .cc-eval-wrap.is-hidden {
@@ -383,7 +418,7 @@ button {
   right: 0;
   text-align: center;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
   pointer-events: none;
@@ -410,7 +445,7 @@ button {
   display: flex;
   flex-direction: column;
   width: var(--board-size);
-  gap: 8px;
+  gap: var(--bar-gap);
 }
 
 /* Player Bars */
@@ -419,20 +454,20 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  height: 40px;
+  height: var(--bar-h);
   width: 100%;
 }
 
 .cc-player-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .cc-avatar {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 3px;
   overflow: hidden;
   flex-shrink: 0;
@@ -461,8 +496,8 @@ button {
 }
 
 .cc-player-name {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
@@ -470,9 +505,9 @@ button {
 }
 
 .cc-player-elo {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #a8a6a1;
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.72);
   flex-shrink: 0;
 }
 
@@ -593,15 +628,15 @@ button {
   height: var(--board-size);
   border-radius: 3px;
   overflow: visible;
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
   touch-action: none;
 }
 
+/* Settings gear: in the top player row, just right of the board. */
 .cc-board-gear {
   position: absolute;
-  top: 2px;
-  right: -30px;
-  width: 24px;
+  top: calc(-1 * (var(--bar-h) + var(--bar-gap)) - 2px);
+  right: -32px;
+  width: 32px;
   height: 24px;
   display: flex;
   align-items: center;
@@ -724,8 +759,8 @@ button {
 .cc-coord-rank,
 .cc-coord-file {
   position: absolute;
-  font-size: max(10px, calc(var(--board-size) * 0.022));
-  font-weight: 700;
+  font-size: max(10px, calc(var(--board-size) * 0.028));
+  font-weight: 600;
   line-height: 1;
   pointer-events: none;
   z-index: 2;
@@ -1045,18 +1080,18 @@ button {
    ========================================================= */
 .cc-panel {
   width: var(--panel-w);
-  height: calc(var(--board-size) + 96px);
+  /* Same height as the board column: two bars, two gaps and the board. */
+  height: calc(var(--board-size) + 2 * var(--bar-h) + 2 * var(--bar-gap));
   background: var(--bg-panel);
-  border-radius: 6px;
+  border-radius: 5px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 
 .cc-panel-header {
-  height: 46px;
+  height: 48px;
   background: var(--bg-panel-header);
   border-bottom: 1px solid #1b1a18;
   display: flex;
@@ -1074,8 +1109,8 @@ button {
 }
 
 .cc-panel-title-icon {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1083,15 +1118,16 @@ button {
 
 .cc-panel-title-icon svg,
 .cc-panel-title-icon img {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
 }
 
 .cc-panel-title {
   font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 17px;
+  line-height: 20px;
   color: #ffffff;
 }
 
@@ -1113,7 +1149,7 @@ button {
 }
 
 .cc-panel-footer {
-  padding: 12px 14px;
+  padding: 12px 12px 16px;
   background: var(--bg-panel);
   border-top: 1px solid #1d1c1a;
   flex-shrink: 0;
@@ -1216,7 +1252,14 @@ button {
   font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 800;
   font-size: 18px;
-  box-shadow: 0 5px 0 var(--cc-green-shadow);
+  /* Soft inner highlight and shade with a small drop shadow. */
+  box-shadow:
+    inset 0 1px 0 rgba(178, 224, 104, 0.4),
+    inset 0 -1px 0 var(--cc-green-shadow),
+    inset 0 2px 4px rgba(178, 224, 104, 0.5),
+    inset 0 -2px 4px rgba(69, 117, 60, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.1);
   transition: background-color 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease;
 }
 
@@ -1225,8 +1268,14 @@ button {
 }
 
 .cc-btn-primary:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--cc-green-shadow);
+  transform: translateY(1px);
+}
+
+/* A footer's single main action (Play, Play Selected Variant, Start). */
+.cc-panel-footer > .cc-btn-primary:only-child {
+  height: 64px;
+  border-radius: 10px;
+  font-size: 22px;
 }
 
 .cc-btn-secondary {
@@ -2147,12 +2196,13 @@ button {
 }
 
 /* =========================================================
-   RESPONSIVE BREAKPOINTS
+   RESPONSIVE BREAKPOINTS (same as chess.com: 60em and 75em)
    ========================================================= */
-@media (max-width: 1180px) and (min-width: 960px) {
+
+/* 960–1199px: the rail collapses to a 56px icon column. */
+@media (max-width: 74.999em) and (min-width: 60em) {
   :root {
-    --rail-w: 60px;
-    --panel-w: 340px;
+    --rail-w: 56px;
   }
 
   .cc-brand-text,
@@ -2165,6 +2215,13 @@ button {
   .cc-nav-btn,
   .cc-meta-link {
     justify-content: center;
+  }
+
+  .cc-brand {
+    padding: 0;
+  }
+
+  .cc-meta-link {
     padding-left: 0;
     padding-right: 0;
   }
@@ -2175,10 +2232,24 @@ button {
   }
 }
 
-@media (max-width: 959px) {
+/* Below 960px: stacked layout. A 48px header with a menu button replaces the
+   rail, the board spans the full width (eval bar hidden), the player bars
+   are inset 16px, and the side panel follows below at full width. */
+@media (max-width: 59.999em) {
   :root {
-    --eval-w: 20px;
-    --board-size: min(calc(100vw - 44px), 600px);
+    --rail-w: 0px;
+  }
+
+  /* --page-w is the page width without the scrollbar (set by nav.ts). */
+  body {
+    --board-size: max(256px, var(--page-w, 100vw));
+    --panel-w: 100%;
+  }
+
+  @supports (width: round(down, 10px, 8px)) {
+    body {
+      --board-size: round(down, max(256px, var(--page-w, 100vw)), 8px);
+    }
   }
 
   .cc-app {
@@ -2186,28 +2257,63 @@ button {
   }
 
   .cc-rail {
+    position: sticky;
+    top: 0;
     width: 100%;
+    height: 48px;
     flex-direction: row;
     align-items: center;
-    padding: 4px 10px;
-    border-bottom: 1px solid #1d1c1a;
+    padding: 0 8px;
   }
 
   .cc-rail-top {
     flex-direction: row;
     align-items: center;
-    gap: 2px;
-    overflow-x: auto;
+    gap: 4px;
+  }
+
+  .cc-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 5px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .cc-menu-toggle:hover,
+  .cc-menu-toggle[aria-expanded='true'] {
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .cc-menu-toggle svg {
+    width: 24px;
+    height: 24px;
   }
 
   .cc-brand {
-    padding: 6px 8px;
+    height: 40px;
   }
 
-  .cc-nav-btn {
-    width: auto;
-    padding: 7px 10px;
-    border-radius: 5px;
+  /* The section list becomes a drawer under the header. */
+  .cc-nav-list {
+    display: none;
+    position: fixed;
+    top: 48px;
+    left: 0;
+    bottom: 0;
+    width: min(280px, 85vw);
+    padding: 8px;
+    background: var(--bg-rail);
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
+    overflow-y: auto;
+    z-index: 70;
+  }
+
+  .cc-rail.is-menu-open .cc-nav-list {
+    display: flex;
   }
 
   .cc-rail-bottom {
@@ -2229,8 +2335,21 @@ button {
 
   .cc-board-workspace {
     flex-direction: column;
-    padding: 10px 10px 24px;
-    gap: 14px;
+    align-items: stretch;
+    padding: 8px 0 24px;
+    gap: 16px;
+  }
+
+  .cc-board-section {
+    justify-content: center;
+  }
+
+  .cc-eval-wrap {
+    display: none;
+  }
+
+  .cc-player-bar {
+    padding: 0 16px;
   }
 
   .cc-page-workspace {
@@ -2242,9 +2361,10 @@ button {
   }
 
   .cc-panel {
-    width: min(100%, 600px);
+    width: 100%;
     height: auto;
-    max-height: 540px;
+    min-height: 420px;
+    border-radius: 0;
   }
 }
 

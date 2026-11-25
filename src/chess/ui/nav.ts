@@ -153,7 +153,50 @@ export function syncNavRail(): void {
   }
 }
 
+/** Rail layout (≥960px, chess.com's 60em breakpoint) vs the stacked mobile header. */
+const wideLayout = window.matchMedia('(min-width: 60em)');
+
+/**
+ * Publish the page width without the scrollbar as --page-w. The stacked
+ * layout sizes the full-width board from it; 100vw would include the
+ * scrollbar and push the board past the right edge.
+ */
+function trackPageWidth(): void {
+  const root = document.documentElement;
+  const update = () => root.style.setProperty('--page-w', `${root.clientWidth}px`);
+  update();
+  new ResizeObserver(update).observe(root);
+}
+
+/** Stacked layout: the hamburger opens the section list as a drawer. */
+function initMobileMenu(): void {
+  const rail = document.querySelector<HTMLElement>('.cc-rail');
+  const toggle = document.getElementById('rail-menu-toggle');
+  if (!rail || !toggle) return;
+
+  const setOpen = (open: boolean) => {
+    rail.classList.toggle('is-menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+
+  toggle.addEventListener('click', () => setOpen(!rail.classList.contains('is-menu-open')));
+  // Close after picking a section, on Escape, on an outside tap, or when the
+  // window grows back into the rail layout.
+  rail.querySelectorAll('.cc-nav-btn').forEach((btn) => btn.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') setOpen(false);
+  });
+  document.addEventListener('click', (ev) => {
+    if (rail.classList.contains('is-menu-open') && !rail.contains(ev.target as Node)) setOpen(false);
+  });
+  wideLayout.addEventListener('change', () => setOpen(false));
+}
+
 export function initNavigation(): void {
+  trackPageWidth();
+  initMobileMenu();
+
   const brand = document.getElementById('brand-home');
   brand?.addEventListener('click', (ev) => {
     ev.preventDefault();
@@ -182,7 +225,7 @@ export function initNavigation(): void {
     });
     if (sec !== 'home') {
       btn.addEventListener('mouseenter', () => {
-        if (window.innerWidth > 900 && !appState.settings.focusMode) {
+        if (wideLayout.matches && !appState.settings.focusMode) {
           showFlyout(sec);
         }
       });

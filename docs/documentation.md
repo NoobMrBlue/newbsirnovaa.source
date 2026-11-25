@@ -136,7 +136,7 @@ Colours, scene opacity and the dark/light themes are defined as CSS variables in
 
 The tree scene (trees and foliage clusters; leaves in Autumn) is generated at build time by `src/lib/tree.ts`, called from `src/components/BackgroundScene.astro`, so it is identical on every build. Tweak a tree's `seed`, `spread`, `lean` or `curl` to change its shape.
 
-To use a photo instead, put it in `public/` and replace the generated SVG block with an `<img>`. The `winter-*` class names are historical (the scene started as a winter tree line) and are kept to avoid a large rename.
+To use a photo instead, put it in `public/` and replace the generated SVG block with an `<img>`. The scene lives in `.tree-scene` / `.tree-scene-art`.
 
 ## Chess.nova
 
@@ -160,6 +160,7 @@ Notes:
 - Stockfish is GPL-licensed. Keep `public/chess/engine/Copying.txt` alongside it.
 - The piece sets, boards, sounds and icons come from Chess.com and are not covered by this repository's license (see `NOTICE.md`). The UI text is branded Chess.nova; replacing these assets with openly licensed ones would remove the dependency on Chess.com material.
 - The page title is set in `src/pages/chess/index.astro`.
+- Layout follows chess.com's board layout: the metrics (`--rail-w`, `--bar-h`, gaps, panel 300–500px) are CSS variables at the top of `src/chess/styles.css`. The board is rounded down to a multiple of 8px so squares are whole pixels. Breakpoints are 60em (stacked mobile layout with a menu drawer below it) and 75em (icon-only rail between the two).
 - Because the chess page is an Astro page (not a file in `public/`), `/chess/` resolves in `npm run dev` as well as in production.
 
 ## Deployment
