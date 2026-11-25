@@ -10,6 +10,7 @@ A static personal site built with [Astro](https://astro.build/), TypeScript and 
 - [Customising the portfolio](#customising-the-portfolio)
 - [Chess.nova](#chessnova)
 - [Deployment](#deployment)
+- [License](#license)
 
 ## Features
 
@@ -44,10 +45,13 @@ docs/
 public/                   Served as-is
   favicon.png
   apple-touch-icon.png
-  robots.txt
+  og-image.jpg            Social preview image (1200x630)
+  robots.txt              Points crawlers at the sitemap
+  sitemap.xml             Static sitemap (update it when adding a page)
   _headers                Security and caching headers (Cloudflare Pages)
   fonts/                  Handlee and Jost (woff2)
   videos/                 Showcase clips (showcase-01 to 06.mp4)
+    posters/              One still per clip, shown before it loads
   chess/
     engine/               Stockfish 19 (WASM) and its licence
     data/                 book.json, puzzles.json
@@ -62,11 +66,16 @@ src/
   styles/global.css       Portfolio styles
   chess/                  Chess.nova source (TypeScript)
 astro.config.mjs
+.node-version             Node version for local dev and Cloudflare builds
+LICENSE                   MIT (code only)
+NOTICE.md                 What the MIT license does and doesn't cover
 ```
 
 ## Local development
 
-Requires Node.js 18.17+ (20+ recommended).
+Requires Node.js 22.23.4+ (Astro 7). The version is pinned in `.node-version`, which Cloudflare Pages also reads.
+
+If `npm install` on Windows strips `"libc"` fields from `package-lock.json`, discard that change; it is platform noise. Use `npm ci` for a clean reinstall that leaves the lockfile alone.
 
 ```bash
 npm install
@@ -87,7 +96,15 @@ Showcase cards come from an array near the top of the file. Each entry has a des
 { description: 'A get-up animation...', video: '/videos/showcase-01.mp4' },
 ```
 
-Add a new clip by dropping the file in `public/videos/` and adding an entry.
+Add a new clip by:
+
+1. Dropping the file in `public/videos/`. Put the MP4 index at the front so it starts quickly:
+   `ffmpeg -i in.mp4 -c copy -movflags +faststart public/videos/showcase-07.mp4`
+2. Adding a poster with the same name in `public/videos/posters/`:
+   `ffmpeg -ss 1 -i public/videos/showcase-07.mp4 -frames:v 1 -vf scale=1280:-2 -q:v 4 public/videos/posters/showcase-07.jpg`
+3. Adding an entry to the `works` array.
+
+The players pause a clip when it scrolls out of view and only let one play at a time. Gallery clips (`View all`) use `preload="none"`, so they download only when a card is hovered or tapped.
 
 ### Links and text
 
@@ -101,7 +118,7 @@ Colours, scene opacity and the dark/light themes are defined as CSS variables in
 
 The tree scene (trees and foliage clusters; leaves in Autumn) is generated at build time by the seeded functions at the top of `index.astro`, so it is identical on every build. Tweak a tree's `seed`, `spread`, `lean` or `curl` to change its shape.
 
-To use a photo instead, put it in `public/images/` and replace the generated SVG block with an `<img>`.
+To use a photo instead, put it in `public/` and replace the generated SVG block with an `<img>`. The `winter-*` class names are historical (the scene started as a winter tree line) and are kept to avoid a large rename.
 
 ## Chess.nova
 
@@ -123,6 +140,7 @@ Notes:
 
 - The engine is loaded from `/chess/engine/stockfish-19-lite-single.js`. If you move the engine files, update the path in `engine.ts`.
 - Stockfish is GPL-licensed. Keep `public/chess/engine/Copying.txt` alongside it.
+- The piece sets, boards, sounds and icons come from Chess.com and are not covered by this repository's license (see `NOTICE.md`). The UI text is branded Chess.nova; replacing these assets with openly licensed ones would remove the dependency on Chess.com material.
 - The page title is set in `src/pages/chess/index.astro`.
 - Because the chess page is an Astro page (not a file in `public/`), `/chess/` resolves in `npm run dev` as well as in production.
 
@@ -136,4 +154,10 @@ Cloudflare Pages settings:
 - **Build command:** `npm run build`
 - **Build output directory:** `dist`
 
-`public/_headers` adds security headers (`nosniff`, strict referrer policy, frame denial, restricted permissions) and long-lived caching for fonts.
+`public/_headers` adds security headers (`nosniff`, strict referrer policy, frame denial, restricted permissions), a report-only Content-Security-Policy, and caching rules: a year for hashed `/_astro/*` files and fonts, a week for videos and chess assets.
+
+These headers only apply on Cloudflare Pages, not in `npm run dev` or `npm run preview`. The CSP is report-only, so it logs violations in the browser console without blocking anything. Once the live site shows no violations, rename the header to `Content-Security-Policy` to enforce it.
+
+## License
+
+Code is MIT ([LICENSE](../LICENSE)). Videos, artwork, photos and branding are all rights reserved, and third-party material belongs to its owners. [NOTICE.md](../NOTICE.md) has the full breakdown.

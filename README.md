@@ -4,9 +4,9 @@
 
 <p align="center">
   <a href="https://newbsirnovaa.com"><img alt="Live site" src="https://img.shields.io/badge/live-newbsirnovaa.com-c9742f?style=for-the-badge"></a>
-  <img alt="Astro" src="https://img.shields.io/badge/Astro-5-BC52EE?style=for-the-badge&logo=astro&logoColor=white">
+  <img alt="Astro" src="https://img.shields.io/badge/Astro-7-BC52EE?style=for-the-badge&logo=astro&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3fa34d?style=for-the-badge"></a>
+  <a href="LICENSE"><img alt="License: MIT code, content reserved" src="https://img.shields.io/badge/code-MIT-3fa34d?style=for-the-badge"></a>
   <img alt="Cloudflare Pages" src="https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white">
 </p>
 
@@ -20,7 +20,7 @@
 
 ## Quick start
 
-Requires Node.js 18.17+ (20+ recommended).
+Requires Node.js 22.23.4+ (pinned in `.node-version`).
 
 ```bash
 npm install
@@ -36,10 +36,18 @@ npm run preview
 
 Project structure, customisation, the chess app, and deployment are covered in [docs/documentation.md](docs/documentation.md).
 
+## License
+
+- **Code** is under the [MIT License](LICENSE).
+- **Videos, artwork, photos and the NewbSirNovaa branding** are all rights reserved.
+- **Third-party material** (the Chess.com-sourced chess assets, Stockfish under GPLv3, Lichess data, and fonts) belongs to its owners.
+
+[NOTICE.md](NOTICE.md) lists exactly what falls under each.
+
 ## Credits
 
-Thanks to [Mason Mau](https://masonmau.com/). Chess engine: [Stockfish](https://stockfishchess.org/) (GPL, see `public/chess/engine/Copying.txt`).
+Thanks to [Mason Mau](https://masonmau.com/). Chess engine: [Stockfish](https://stockfishchess.org/) (GPLv3, see `public/chess/engine/Copying.txt`).
 
 ---
 
-<p align="center">Copyright © 2026 NewbSirNovaa. All contents owned by NewbSirNovaa.<br>Code released under the <a href="LICENSE">MIT License</a>.</p>
+<p align="center">Copyright © 2026 NewbSirNovaa. Videos, artwork and branding are all rights reserved.<br>Code released under the <a href="LICENSE">MIT License</a>. Third-party material belongs to its owners (see <a href="NOTICE.md">NOTICE.md</a>).</p>
