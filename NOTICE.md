@@ -27,7 +27,7 @@ These are included under their own terms and are **not** licensed by this reposi
 | Stockfish 19 chess engine (WebAssembly build) | `public/chess/engine/` | The Stockfish developers, GPLv3. See `public/chess/engine/Copying.txt`. Source: <https://github.com/official-stockfish/Stockfish> and <https://github.com/nmrugg/stockfish.js>. |
 | Puzzle and opening data | `public/chess/data/` | Lichess (lichess.org), CC0 1.0. |
 | Handlee and Jost fonts | `public/fonts/` | Their designers, SIL Open Font License 1.1. |
-| Rubik and Montserrat fonts | Loaded from Google Fonts on `/chess/` | Their designers, SIL Open Font License 1.1. |
+| Rubik and Montserrat fonts | `public/fonts/chess/` | Their designers, SIL Open Font License 1.1. |
 | Tool logos (Eclipse Animator, OBS, CapCut, Picsart, Canva, Roblox Studio) | `src/pages/index.astro` | Trademarks of their respective owners, used only to identify the tools. |
 
 If you are an owner of any third-party material here and want it changed or removed, please open an issue.

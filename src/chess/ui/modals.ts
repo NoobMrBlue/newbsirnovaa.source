@@ -265,9 +265,9 @@ export function openCreditsModal(): void {
       tag: 'MIT / GPLv3',
     },
     {
-      name: 'Chess.com brand resources & Google Fonts (Rubik / Montserrat)',
+      name: 'Chess.com brand resources & Rubik / Montserrat fonts',
       url: 'https://www.chess.com/article/view/chess-com-brand-resources',
-      desc: 'Pawn logo, navigation icons, move-classification badges, time-control and variant icons from Chess.com, property of Chess.com and not covered by this site\'s license. Rubik & Montserrat are open-source fonts (OFL).',
+      desc: 'Pawn logo, navigation icons, move-classification badges, time-control and variant icons from Chess.com, property of Chess.com and not covered by this site\'s license. Rubik & Montserrat are open-source fonts (OFL), self-hosted.',
       tag: 'Third-party',
     },
   ];

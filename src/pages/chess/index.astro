@@ -1,4 +1,5 @@
 ---
+import '../../chess/fonts.css';
 import '../../chess/styles.css';
 
 const description = 'Chess.nova: play bots powered by Stockfish, solve puzzles, learn openings and review your games, right in the browser.';
@@ -21,9 +22,8 @@ const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-im
   <meta property="og:image" content={ogImage} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/favicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/fonts/chess/rubik-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/chess/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body>
   <div class="cc-app">
