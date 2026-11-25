@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// --- Winter background ------------------------------------------------------
-// A deterministic, lightweight stand-in for the reference photo: pale sky,
-// bare snow-dusted trees and mist. Replace the <svg class="winter-art"> block
-// below with <img src="/images/winter.jpg" alt="" /> if you prefer a photo.
+// --- Tree-line background ---------------------------------------------------
+// Generated at build time from fixed seeds, so every build draws the same
+// scene with no image to download. Colours come from the active theme
+// (Default / Autumn / Midnight). The `winter-*` class names are historical:
+// the scene started as a winter tree line.
 const random = (seed: number) => {
   let s = seed >>> 0;
   return () => {
@@ -157,7 +158,10 @@ const treeC = buildTree({ seed: 41, spread: 0.6, lean: 0.16, curl: 0.13 });
 // description tells you what you are looking at. Only the ranked top three
 // appear on the page; "View all" opens the complete gallery. Order = ranking
 // (Showcase 2 file is the best one), then the rest of the kit below.
-const works = [
+// Each clip has a matching still in /videos/posters/ (same file name, .jpg),
+// shown before the clip loads so cards never sit black or empty.
+type Work = { description: string; video: string; rank?: 1 | 2 | 3 };
+const works: Work[] = [
   { description: 'A first-person rifle inspection animation — the one I am proudest of.', video: '/videos/showcase-02.mp4', rank: 1 },
   { description: 'A screen capture from inside Eclipse Animator — a rig mid-swing with fiery effects.', video: '/videos/showcase-06.mp4', rank: 2 },
   { description: 'A first-person machine-gun inspection, ammo belt and all.', video: '/videos/showcase-05.mp4', rank: 3 },
@@ -165,6 +169,9 @@ const works = [
   { description: 'A wooden shotgun handled in first person while a van rolls past.', video: '/videos/showcase-03.mp4' },
   { description: 'A first-person sniper rifle inspection out on the range.', video: '/videos/showcase-04.mp4' },
 ];
+
+const posterFor = (video: string) => video.replace('/videos/', '/videos/posters/').replace(/\.mp4$/, '.jpg');
+const rankLabel = { 1: '1st place', 2: '2nd place', 3: '3rd place' } as const;
 
 const featuredWorks = works.filter((work) => work.rank);
 
@@ -235,7 +242,7 @@ const toolIcons: Record<string, string> = {
 
 <BaseLayout>
   <div class="site">
-    <!-- Diagonal waves, kept faint behind the winter scene. -->
+    <!-- Diagonal waves, kept faint behind the tree line. -->
     <div class="wave-scene" aria-hidden="true">
       <svg class="wave-art" viewBox="0 0 1600 1000" preserveAspectRatio="none" focusable="false">
         <defs>
@@ -259,7 +266,7 @@ const toolIcons: Record<string, string> = {
       </svg>
     </div>
 
-    <!-- Recreated winter tree line. -->
+    <!-- Generated tree line (built from the seeded trees in the frontmatter). -->
     <div class="winter-scene" aria-hidden="true">
       <svg class="winter-art" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" focusable="false">
         <defs>
@@ -419,16 +426,17 @@ const toolIcons: Record<string, string> = {
               <article class="work-card">
                 <div class="work-media">
                   {work.rank && (
-                    <span class={`work-rank work-rank-${work.rank}`}>{work.rank === 1 ? '1st place' : work.rank === 2 ? '2nd place' : '3rd place'}</span>
+                    <span class={`work-rank work-rank-${work.rank}`}>{rankLabel[work.rank]}</span>
                   )}
                   <div class="player" data-player>
                     <video
                       class="player-video"
                       src={work.video}
+                      poster={posterFor(work.video)}
                       preload="metadata"
                       playsinline
                       tabindex="-1"
-                      aria-label="Showcase animation"
+                      aria-label={work.description}
                     ></video>
                     <button class="player-bigplay" type="button" data-action="toggle" aria-label="Play this showcase">
                       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -496,7 +504,7 @@ const toolIcons: Record<string, string> = {
 
           <div class="works-footer">
             <p class="works-note">More work coming soon.</p>
-            <p class="site-ownership">Created by NewbSirNovaa. This website and its content cannot be stolen.</p>
+            <p class="site-ownership">Created by NewbSirNovaa. Videos, artwork and branding © 2026 NewbSirNovaa, all rights reserved.</p>
           </div>
         </div>
       </section>
@@ -905,17 +913,20 @@ const toolIcons: Record<string, string> = {
           <figure class="videos-card" style={`--i: ${index}`}>
             <div class="videos-thumb">
               {work.rank && (
-                <span class={`work-rank work-rank-${work.rank}`}>{work.rank === 1 ? '1st place' : work.rank === 2 ? '2nd place' : '3rd place'}</span>
+                <span class={`work-rank work-rank-${work.rank}`}>{rankLabel[work.rank]}</span>
               )}
+              {/* preload="none": the gallery is closed on page load, so its
+                  clips download only when someone hovers or taps a card. */}
               <video
                 class="videos-video"
                 src={work.video}
+                poster={posterFor(work.video)}
                 muted
                 loop
                 playsinline
-                preload="metadata"
+                preload="none"
                 tabindex="-1"
-                aria-label="Showcase preview"
+                aria-label={`Preview: ${work.description}`}
               ></video>
               <span class="videos-play" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
@@ -983,16 +994,10 @@ const toolIcons: Record<string, string> = {
     // Change SEASON + seasonal CSS tokens when you rotate themes each season.
     const nameEaster = document.getElementById('name-easter');
     const seasonLabel = SEASON.charAt(0).toUpperCase() + SEASON.slice(1);
-    const modeButtons = document.querySelectorAll('.mode-btn');
-
-    try {
-      const storedSeason = localStorage.getItem(SEASON_KEY);
-      if (storedSeason === 'midnight') root.dataset.easter = 'midnight';
-      else if (storedSeason === 'off' || storedSeason === 'default') delete root.dataset.easter;
-      else root.dataset.easter = SEASON;
-    } catch {
-      root.dataset.easter = SEASON;
-    }
+    const modeButtons = document.querySelectorAll<HTMLElement>('.mode-btn');
+    // The saved theme is restored before first paint by the inline script in
+    // BaseLayout.astro (which also accepts the older 'off' value), so there is
+    // nothing to re-read from storage here.
 
     const currentMode = () => {
       if (root.dataset.easter === 'midnight') return 'midnight';
@@ -1036,14 +1041,14 @@ const toolIcons: Record<string, string> = {
             : `NewbSirNovaa — turn the ${seasonLabel} theme back on`,
       );
       modeButtons.forEach((btn) => {
-        btn?.setAttribute('aria-pressed', String(btn?.dataset.mode === mode));
+        btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
       });
       syncThemeMeta();
     };
 
     modeButtons.forEach((btn) => {
-      btn?.addEventListener('click', () => {
-        setEaster(btn?.dataset.mode);
+      btn.addEventListener('click', () => {
+        setEaster(btn.dataset.mode);
       });
     });
 
@@ -1120,6 +1125,10 @@ const toolIcons: Record<string, string> = {
     const closeDialog = (dialog) => {
       if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return;
       if (dialog.classList.contains('is-closing')) return;
+
+      // Silence any clip inside right away, rather than after the closing
+      // animation and the dialog's (deferred) close event.
+      dialog.querySelectorAll('video').forEach((v) => v.pause());
 
       if (reducedMotion.matches) {
         dialog.close();
@@ -1229,12 +1238,6 @@ const toolIcons: Record<string, string> = {
       link.addEventListener('click', () => closeDialog(menuDialog));
     });
 
-    // Keep background layers static on scroll.
-    const winterScene = document.querySelector('.winter-scene');
-    const codeLayer = document.querySelector('.code-rain');
-    winterScene?.style.removeProperty('--tree-shift');
-    codeLayer?.style.removeProperty('--code-shift');
-
     // Subtle, slowly falling code fragments in the background.
     // CSS drives the motion; JS only re-seeds fragments when each loop ends so
     // they never teleport mid-fall.
@@ -1294,7 +1297,7 @@ const toolIcons: Record<string, string> = {
       const open = myWorkTrigger.getAttribute('aria-expanded') === 'true';
       myWorkTrigger.setAttribute('aria-expanded', String(!open));
       myWorkChoices?.classList.toggle('is-open', !open);
-    myWorkChoices?.setAttribute('aria-hidden', String(open));
+      myWorkChoices?.setAttribute('aria-hidden', String(open));
     });
 
     // --- Showcase players -----------------------------------------------------
@@ -1334,18 +1337,15 @@ const toolIcons: Record<string, string> = {
         }
       };
 
+      const toggleButtons = player.querySelectorAll('[data-action="toggle"]');
+
       const syncPlaying = () => {
-        player.classList.toggle('is-playing', !video.paused && !video.ended);
         const playing = !video.paused && !video.ended;
-        const toggleBtn = player.querySelector('[data-action="toggle"]');
-        if (toggleBtn instanceof HTMLElement) {
-          toggleBtn.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
-        }
+        player.classList.toggle('is-playing', playing);
+        toggleButtons.forEach((btn) => btn.setAttribute('aria-label', playing ? 'Pause video' : 'Play video'));
       };
 
-      player.querySelectorAll('[data-action="toggle"]').forEach((btn) =>
-        btn?.addEventListener('click', togglePlay),
-      );
+      toggleButtons.forEach((btn) => btn.addEventListener('click', togglePlay));
 
       video.addEventListener('click', togglePlay);
       video.addEventListener('play', () => {
@@ -1385,10 +1385,17 @@ const toolIcons: Record<string, string> = {
 
       const fsBtn = player.querySelector('[data-action="fullscreen"]');
       fsBtn?.addEventListener('click', () => {
-        if (document.fullscreenElement === player) document.exitFullscreen();
-        else player.requestFullscreen?.().catch(() => {
-          // Full screen can be denied; the inline view still works.
-        });
+        if (document.fullscreenElement === player) {
+          document.exitFullscreen();
+        } else if (player.requestFullscreen) {
+          player.requestFullscreen().catch(() => {
+            // Full screen can be denied; the inline view still works.
+          });
+        } else {
+          // iPhone Safari only allows full screen on the <video> itself, using
+          // the native player instead of these custom controls.
+          (video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen?.();
+        }
       });
       document.addEventListener('fullscreenchange', () => {
         player.classList.toggle('is-fullscreen', document.fullscreenElement === player);
@@ -1397,6 +1404,21 @@ const toolIcons: Record<string, string> = {
         }
       });
     });
+
+    // Pause a showcase once it scrolls fully out of view, so a clip with sound
+    // doesn't keep playing somewhere the visitor can no longer see it.
+    if ('IntersectionObserver' in window) {
+      const offscreen = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target;
+          if (!entry.isIntersecting && video instanceof HTMLVideoElement && !video.paused) {
+            if (document.fullscreenElement?.contains(video)) return;
+            video.pause();
+          }
+        });
+      });
+      document.querySelectorAll('[data-player] .player-video').forEach((v) => offscreen.observe(v));
+    }
 
     aboutTrigger?.addEventListener('click', () => {
       closeDialog(menuDialog);

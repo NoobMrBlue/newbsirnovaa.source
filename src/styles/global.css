@@ -33,7 +33,6 @@
   --rail-bottom: #f2f2ef;
   --panel: #edede8;
   --panel-deep: #e2e2dc;
-  --border: #dcdcd5;
   --menu-label: #8b8b84;
   --focus: #1c6fd6;
   --accent: #6f6f69;
@@ -78,7 +77,6 @@
   --rail-bottom: #20211e;
   --panel: #272823;
   --panel-deep: #1e1f1c;
-  --border: #3c3d38;
   --menu-label: #7c7d74;
   --focus: #8ab4ff;
   --accent: #a4a49c;
@@ -122,7 +120,6 @@
   --rail-bottom: #362a1a;
   --panel: #3a2e1d;
   --panel-deep: #302517;
-  --border: #58462e;
   --menu-label: #c2a077;
   --focus: #eab97c;
   --accent: #e5b177;
@@ -162,7 +159,6 @@
   --rail-bottom: #f8f0e1;
   --panel: #f6edda;
   --panel-deep: #efe3cb;
-  --border: #e5d6b8;
   --menu-label: #a5865c;
   --focus: #b3713c;
   --accent: #c07a3e;
@@ -205,7 +201,6 @@
   --rail-bottom: #0e1b2e;
   --panel: #12213a;
   --panel-deep: #0d192c;
-  --border: #24405f;
   --menu-label: #7f98b8;
   --focus: #7dd3fc;
   --accent: #8cc5f0;
@@ -248,7 +243,6 @@
   --rail-bottom: #e6ecf4;
   --panel: #ffffff;
   --panel-deep: #f2f5fa;
-  --border: #ccd6e4;
   --menu-label: #6a7c94;
   --focus: #0284c7;
   --accent: #3b82c4;
@@ -2133,66 +2127,6 @@ dialog::backdrop {
     opacity: 0;
     transform: translate3d(var(--shift, 10px), 106vh, 0) rotate(calc(var(--rot, 0deg) * 2));
   }
-}
-
-.work-soil {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 6px;
-  height: 26px;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.55;
-}
-
-.pebble {
-  position: absolute;
-  bottom: 2px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tree) 26%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
-}
-
-.pebble:nth-child(1) { left: 8%; width: 14px; height: 6px; transform: rotate(-6deg); }
-.pebble:nth-child(2) { left: 34%; width: 10px; height: 5px; bottom: 4px; opacity: 0.8; }
-.pebble:nth-child(3) { right: 14%; width: 16px; height: 6px; transform: rotate(4deg); }
-
-.sprout {
-  position: absolute;
-  left: 58%;
-  bottom: 4px;
-  width: 2px;
-  height: 12px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--tree) 34%, transparent);
-  transform: rotate(-8deg);
-}
-
-.sprout::before,
-.sprout::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  width: 7px;
-  height: 4px;
-  border-radius: 8px 8px 8px 0;
-  background: color-mix(in srgb, var(--name-to, var(--accent)) 22%, var(--tree) 18%);
-}
-
-.sprout::before {
-  left: -6px;
-  transform: rotate(-28deg);
-}
-
-.sprout::after {
-  right: -6px;
-  transform: scaleX(-1) rotate(-24deg);
-}
-
-:root[data-easter='autumn'] .sprout::before,
-:root[data-easter='autumn'] .sprout::after {
-  background: color-mix(in srgb, var(--name-from) 28%, var(--name-to) 18%);
 }
 
 .scroll-arrows {
