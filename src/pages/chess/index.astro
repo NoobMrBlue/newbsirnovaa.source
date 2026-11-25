@@ -11,7 +11,7 @@ import '../../chess/styles.css';
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
 </head>
 <body>
   <div class="cc-app">
@@ -33,19 +33,25 @@ import '../../chess/styles.css';
           <span class="cc-nav-label">Puzzles</span>
         </button>
 
-        <button type="button" class="cc-nav-btn" data-nav="review">
-          <span class="cc-nav-icon" data-icon="review"></span>
-          <span class="cc-nav-label">Game Review</span>
+        <button type="button" class="cc-nav-btn" data-nav="learn">
+          <span class="cc-nav-icon" data-icon="learn"></span>
+          <span class="cc-nav-label">Learn</span>
         </button>
 
-        <button type="button" class="cc-nav-btn" data-nav="openings">
-          <span class="cc-nav-icon" data-icon="openings"></span>
-          <span class="cc-nav-label">Openings</span>
+        <button type="button" class="cc-nav-btn" data-nav="train">
+          <span class="cc-nav-icon" data-icon="train"></span>
+          <span class="cc-nav-label">Train</span>
+        </button>
+
+        <button type="button" class="cc-nav-btn" data-nav="more">
+          <span class="cc-nav-icon" data-icon="more"></span>
+          <span class="cc-nav-label">More</span>
         </button>
       </div>
 
       <div class="cc-rail-bottom">
         <div class="cc-rail-meta-links">
+          <button type="button" class="cc-meta-link cc-profile-link" id="rail-profile-btn" title="Profile &amp; Insights"></button>
           <a href="/" class="cc-meta-link" title="Return to Portfolio">
             <span data-icon="arrowLeft"></span>
             <span class="cc-meta-label">Portfolio</span>
@@ -71,6 +77,10 @@ import '../../chess/styles.css';
             <span data-icon="soundOn" id="rail-sound-icon"></span>
           </button>
 
+          <button type="button" class="cc-dock-btn" id="rail-focus-btn" title="Focus Mode (Z)" aria-label="Focus Mode">
+            <span data-icon="focus"></span>
+          </button>
+
           <button type="button" class="cc-dock-btn" id="rail-settings-btn" title="Board &amp; Game Settings" aria-label="Board and Game Settings">
             <span data-icon="settings"></span>
           </button>
@@ -80,111 +90,144 @@ import '../../chess/styles.css';
           </button>
         </div>
       </div>
+
+      <!-- Hover Flyout Submenu -->
+      <div class="cc-flyout is-hidden" id="nav-flyout" role="menu"></div>
     </aside>
+
+    <!-- Focus Mode Restore Pill -->
+    <button type="button" class="cc-focus-exit is-hidden" id="focus-exit-btn" title="Exit Focus Mode (Z)">
+      <span data-icon="focus"></span>
+      <span>Exit Focus</span>
+    </button>
 
     <!-- Main Chess Workspace -->
     <main class="cc-main">
-      <!-- Center Board Section -->
-      <section class="cc-board-section">
-        <!-- Vertical Evaluation Bar -->
-        <div class="cc-eval-wrap" id="eval-bar" title="Stockfish 19 Live Evaluation">
-          <div class="cc-eval-white" id="eval-white"></div>
-          <span class="cc-eval-label is-top on-dark" id="eval-label-top"></span>
-          <span class="cc-eval-label is-bottom on-light" id="eval-label-bottom">0.0</span>
-        </div>
-
-        <div class="cc-board-column">
-          <!-- Top Player Bar -->
-          <div class="cc-player-bar">
-            <div class="cc-player-left">
-              <div class="cc-avatar" id="top-avatar"></div>
-              <div class="cc-player-meta">
-                <div class="cc-player-name-row">
-                  <span class="cc-player-name" id="top-name">Stockfish 19</span>
-                  <span class="cc-player-elo" id="top-elo">(1200)</span>
-                  <span class="cc-thinking-badge is-hidden" id="thinking-badge">
-                    <span class="cc-dot-pulse"></span>
-                    <span>Thinking</span>
-                  </span>
-                </div>
-                <div class="cc-captured-row" id="top-captured"></div>
-              </div>
-            </div>
-            <div class="cc-player-right">
-              <div class="cc-clock is-idle is-hidden" id="top-clock">10:00</div>
-            </div>
+      <!-- 3-Column Board Workspace -->
+      <div class="cc-board-workspace" id="workspace-board">
+        <section class="cc-board-section">
+          <!-- Vertical Evaluation Bar -->
+          <div class="cc-eval-wrap" id="eval-bar" title="Stockfish 19 Live Evaluation">
+            <div class="cc-eval-white" id="eval-white"></div>
+            <span class="cc-eval-label is-top on-dark" id="eval-label-top"></span>
+            <span class="cc-eval-label is-bottom on-light" id="eval-label-bottom">0.0</span>
           </div>
 
-          <!-- Layered 8x8 Board Stage + Quick Settings Gear -->
-          <div class="cc-board-stage-row">
-            <div class="cc-board-stage" id="board-stage">
-              <div class="cc-board-squares" id="board-squares"></div>
-              <div class="cc-board-pieces" id="board-pieces"></div>
-              <svg class="cc-board-arrows" id="board-arrows" viewBox="0 0 800 800"></svg>
-              <div class="cc-board-badges" id="board-badges"></div>
-
-              <!-- Inline Pawn Promotion Picker -->
-              <div class="cc-promo-backdrop is-hidden" id="promo-backdrop">
-                <div class="cc-promo-column" id="promo-column"></div>
-              </div>
-
-              <!-- Game Over Modal -->
-              <div class="cc-gameover-overlay is-hidden" id="gameover-overlay">
-                <div class="cc-gameover-card">
-                  <div class="cc-gameover-header" id="gameover-header">
-                    <h2 class="cc-gameover-title" id="gameover-title">Game Over</h2>
-                    <p class="cc-gameover-sub" id="gameover-reason">by Checkmate</p>
-                    <button type="button" class="cc-gameover-close" id="gameover-close-btn" aria-label="Close">
-                      <span data-icon="close"></span>
-                    </button>
+          <div class="cc-board-column">
+            <!-- Top Player Bar -->
+            <div class="cc-player-bar">
+              <div class="cc-player-left">
+                <div class="cc-avatar" id="top-avatar"></div>
+                <div class="cc-player-meta">
+                  <div class="cc-player-name-row">
+                    <span class="cc-player-name" id="top-name">Stockfish 19</span>
+                    <span class="cc-player-elo" id="top-elo">(1200)</span>
+                    <span class="cc-thinking-badge is-hidden" id="thinking-badge">
+                      <span class="cc-dot-pulse"></span>
+                      <span>Thinking</span>
+                    </span>
                   </div>
-                  <div class="cc-gameover-body">
-                    <div class="cc-gameover-players" id="gameover-players"></div>
-                    <button type="button" class="cc-btn-primary" id="gameover-review-btn" style="font-size:15px;height:44px;">
-                      Game Review
-                    </button>
-                    <button type="button" class="cc-btn-secondary" id="gameover-rematch-btn" style="width:100%;height:40px;">
-                      Play Again
-                    </button>
+                  <div class="cc-captured-row" id="top-captured"></div>
+                </div>
+              </div>
+              <div class="cc-player-right">
+                <div class="cc-clock is-idle is-hidden" id="top-clock">10:00</div>
+              </div>
+            </div>
+
+            <!-- Layered 8x8 Board Stage + Quick Settings Gear -->
+            <div class="cc-board-stage-row">
+              <div class="cc-board-stage" id="board-stage">
+                <div class="cc-board-squares" id="board-squares"></div>
+                <div class="cc-board-pieces" id="board-pieces"></div>
+                <svg class="cc-board-arrows" id="board-arrows" viewBox="0 0 800 800"></svg>
+                <div class="cc-board-badges" id="board-badges"></div>
+
+                <!-- Vision Trainer Target Overlay -->
+                <div class="cc-vision-overlay is-hidden" id="vision-overlay">e4</div>
+
+                <!-- Fog of War Turn Transition Curtain -->
+                <div class="cc-fog-curtain is-hidden" id="fog-curtain">
+                  <div class="cc-fog-card">
+                    <h3 id="fog-curtain-title">Pass Device</h3>
+                    <p>Click below when the next player is ready to view the board.</p>
+                    <button type="button" class="cc-btn-primary" id="fog-reveal-btn" style="height:40px;font-size:14px;">Reveal Board</button>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            <button type="button" class="cc-board-gear" id="board-gear-btn" title="Board Settings" aria-label="Board Settings">
-              <span data-icon="settings"></span>
-            </button>
-          </div>
-
-          <!-- Bottom Player Bar -->
-          <div class="cc-player-bar">
-            <div class="cc-player-left">
-              <div class="cc-avatar" id="bottom-avatar"></div>
-              <div class="cc-player-meta">
-                <div class="cc-player-name-row">
-                  <span class="cc-player-name" id="bottom-name">You</span>
-                  <span class="cc-player-elo" id="bottom-elo"></span>
+                <!-- Inline Move Confirmation Bar -->
+                <div class="cc-confirm-bar is-hidden" id="confirm-move-bar">
+                  <span>Confirm Move?</span>
+                  <button type="button" class="cc-btn-primary cc-btn-sm" id="confirm-ok-btn">Submit</button>
+                  <button type="button" class="cc-btn-secondary cc-btn-sm" id="confirm-cancel-btn">Cancel</button>
                 </div>
-                <div class="cc-captured-row" id="bottom-captured"></div>
+
+                <!-- Inline Pawn Promotion Picker -->
+                <div class="cc-promo-backdrop is-hidden" id="promo-backdrop">
+                  <div class="cc-promo-column" id="promo-column"></div>
+                </div>
+
+                <!-- Game Over Modal -->
+                <div class="cc-gameover-overlay is-hidden" id="gameover-overlay">
+                  <div class="cc-gameover-card">
+                    <div class="cc-gameover-header" id="gameover-header">
+                      <h2 class="cc-gameover-title" id="gameover-title">Game Over</h2>
+                      <p class="cc-gameover-sub" id="gameover-reason">by Checkmate</p>
+                      <button type="button" class="cc-gameover-close" id="gameover-close-btn" aria-label="Close">
+                        <span data-icon="close"></span>
+                      </button>
+                    </div>
+                    <div class="cc-gameover-body">
+                      <div class="cc-gameover-players" id="gameover-players"></div>
+                      <button type="button" class="cc-btn-primary" id="gameover-review-btn" style="font-size:15px;height:44px;">
+                        Game Review
+                      </button>
+                      <button type="button" class="cc-btn-secondary" id="gameover-rematch-btn" style="width:100%;height:40px;">
+                        Play Again
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="cc-board-gear" id="board-gear-btn" title="Board Settings" aria-label="Board Settings">
+                <span data-icon="settings"></span>
+              </button>
+            </div>
+
+            <!-- Bottom Player Bar -->
+            <div class="cc-player-bar">
+              <div class="cc-player-left">
+                <div class="cc-avatar" id="bottom-avatar"></div>
+                <div class="cc-player-meta">
+                  <div class="cc-player-name-row">
+                    <span class="cc-player-name" id="bottom-name">You</span>
+                    <span class="cc-player-elo" id="bottom-elo"></span>
+                  </div>
+                  <div class="cc-captured-row" id="bottom-captured"></div>
+                </div>
+              </div>
+              <div class="cc-player-right">
+                <div class="cc-clock is-idle is-hidden" id="bottom-clock">10:00</div>
               </div>
             </div>
-            <div class="cc-player-right">
-              <div class="cc-clock is-idle is-hidden" id="bottom-clock">10:00</div>
+          </div>
+        </section>
+
+        <!-- Right Sidebar Control Panel -->
+        <aside class="cc-panel" aria-label="Game Controls">
+          <div class="cc-panel-header">
+            <div class="cc-panel-title-wrap">
+              <span class="cc-panel-title-icon" id="panel-title-icon"></span>
+              <h1 class="cc-panel-title" id="panel-title">Play Bots</h1>
             </div>
           </div>
-        </div>
-      </section>
+          <div class="cc-panel-body" id="panel-body"></div>
+        </aside>
+      </div>
 
-      <!-- Right Sidebar Control Panel -->
-      <aside class="cc-panel" aria-label="Game Controls">
-        <div class="cc-panel-header">
-          <div class="cc-panel-title-wrap">
-            <span class="cc-panel-title-icon" id="panel-title-icon"></span>
-            <h1 class="cc-panel-title" id="panel-title">Play Computer</h1>
-          </div>
-        </div>
-        <div class="cc-panel-body" id="panel-body"></div>
-      </aside>
+      <!-- Full-Page Workspace (Home Dashboard, Openings Directory, Archive, Stats, Rules) -->
+      <div class="cc-page-workspace is-hidden" id="workspace-page"></div>
     </main>
   </div>
 

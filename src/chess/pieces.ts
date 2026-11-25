@@ -9,6 +9,10 @@ export const PIECE_SETS: PieceSetMeta[] = [
   { id: 'neo', name: 'Neo' },
   { id: 'classic', name: 'Classic' },
   { id: 'wood', name: 'Wood' },
+  { id: 'neo_wood', name: 'Neo Wood' },
+  { id: 'tournament', name: 'Tournament' },
+  { id: 'vintage', name: 'Vintage' },
+  { id: 'marble', name: 'Marble' },
   { id: 'glass', name: 'Glass' },
   { id: 'icy_sea', name: 'Icy Sea' },
   { id: 'alpha', name: 'Alpha' },
@@ -41,7 +45,7 @@ export function preloadPieceSet(set: PieceSetId): void {
 }
 
 /**
- * Crisp miniature figurine SVGs for Chess.com-style move notation (e.g. [Knight]f3).
+ * Crisp miniature figurine SVGs for Chess.com-style move notation.
  */
 export const FIGURINE_SVG: Record<Exclude<PieceType, 'P'>, string> = {
   K: `<svg class="cc-figurine" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v2.2h2.2v2H13v2c1.2.4 2 1.5 2 2.8 0 .7-.2 1.3-.6 1.8 2-.9 4.6-.1 5.4 2 .7 1.8-.1 4.1-2.4 5.2V21H6.6v-1c-2.3-1.1-3.1-3.4-2.4-5.2.8-2.1 3.4-2.9 5.4-2-.4-.5-.6-1.1-.6-1.8 0-1.3.8-2.4 2-2.8v-2H8.8v-2H11V3z"/></svg>`,
@@ -88,3 +92,37 @@ export const AVATAR_BLACK = `<svg viewBox="0 0 48 48" aria-hidden="true">
   <path d="M24 12.5V8M21.5 10.2h5" stroke="#e5e5e3" stroke-width="2.2" stroke-linecap="round"/>
   <path d="M14.5 38h19v-3.5s5.8-3.4 4.4-8.8c-1.3-4.9-8.8-5.5-12.9-.5V22c2-2.6 2.8-5.4 1.8-7.4-.5-1-1.5-1.6-2.8-1.6s-2.3.6-2.8 1.6c-1 2-.2 4.8 1.8 7.4v3.2c-4.1-5-11.6-4.4-12.9.5-1.4 5.4 4.4 8.8 4.4 8.8V38z" fill="#262421" stroke="#151412" stroke-width="1.8" stroke-linejoin="round"/>
 </svg>`;
+
+export function getAvatarSvg(id: 'user' | 'white' | 'black' | 'coach' | 'engine'): string {
+  switch (id) {
+    case 'white':
+      return AVATAR_WHITE;
+    case 'black':
+      return AVATAR_BLACK;
+    case 'coach':
+      return AVATAR_COACH;
+    case 'engine':
+      return AVATAR_ENGINE;
+    default:
+      return AVATAR_USER;
+  }
+}
+
+export function renderBotAvatar(bg: string, shirt: string, hair: string, glasses = false): string {
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">
+    <rect width="48" height="48" rx="4" fill="${bg}"/>
+    <circle cx="24" cy="19" r="8.2" fill="#ecc19c"/>
+    <path d="M15.6 18.5c.6-5 4.2-8.2 8.4-8.2 4.5 0 8 3.2 8.2 8-1.8-1.6-4.2-2.4-8.2-2.4-3.8 0-6.2.9-8.4 2.6z" fill="${hair}"/>
+    <path d="M11 46c.8-7.6 6.2-11.8 13-11.8S36.2 38.4 37 46H11z" fill="${shirt}"/>
+    <circle cx="21" cy="19.5" r="1.1" fill="#231c18"/>
+    <circle cx="27" cy="19.5" r="1.1" fill="#231c18"/>
+    ${
+      glasses
+        ? `<rect x="17.8" y="17.3" width="5" height="4.2" rx="1" fill="none" stroke="#231c18" stroke-width="1.2"/>
+           <rect x="25.2" y="17.3" width="5" height="4.2" rx="1" fill="none" stroke="#231c18" stroke-width="1.2"/>
+           <line x1="22.8" y1="19.2" x2="25.2" y2="19.2" stroke="#231c18" stroke-width="1.2"/>`
+        : ''
+    }
+    <path d="M21.2 23.4c1.6 1.2 4 1.2 5.6 0" fill="none" stroke="#8a5640" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>`;
+}

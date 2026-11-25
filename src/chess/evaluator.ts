@@ -12,37 +12,48 @@ const PIECE_CP: Record<PieceType, number> = {
   K: 0,
 };
 
+// Chess.com / Lichess calibrated centipawn-to-expected-points logistic slope
+const EP_SLOPE = 0.00368208;
+
 /**
- * Convert Stockfish evaluation (White perspective) into White Expected Points [0, 1].
+ * Map an engine EvalScore (White perspective) to a smooth bounded centipawn value.
+ */
+export function scoreToBoundedCp(score: EvalScore | null | undefined): number {
+  if (!score) return 0;
+  if (score.mate !== null) {
+    const sign = score.mate > 0 ? 1 : -1;
+    return sign * (2200 - Math.min(20, Math.abs(score.mate)) * 30);
+  }
+  const cp = score.cp ?? 0;
+  return Math.max(-1800, Math.min(1800, cp));
+}
+
+function cpToWhiteEP(cp: number): number {
+  const x = EP_SLOPE * cp;
+  return x >= 0 ? 1 / (1 + Math.exp(-x)) : Math.exp(x) / (1 + Math.exp(x));
+}
+
+/**
+ * Convert Stockfish centipawn/mate evaluation (White perspective) into smooth White Expected Points [0, 1].
+ * Uses the calibrated centipawn curve rather than raw Stockfish 3500-Elo WDL so the eval bar/graph
+ * scales smoothly like Chess.com instead of slamming top-to-bottom on minor edges.
  */
 export function evalToWhiteEP(score: EvalScore | null | undefined): number {
   if (!score) return 0.5;
   if (score.mate !== null) {
-    return score.mate > 0 ? 1 : 0;
+    return score.mate > 0 ? cpToWhiteEP(scoreToBoundedCp(score)) : cpToWhiteEP(scoreToBoundedCp(score));
   }
-  if (score.wdl) {
-    const [w, d, l] = score.wdl;
-    const total = w + d + l;
-    if (total > 0) {
-      return (w + 0.5 * d) / total;
-    }
-  }
-  const cp = score.cp ?? 0;
-  return 1 / (1 + Math.exp(-0.00368208 * cp));
+  return cpToWhiteEP(scoreToBoundedCp(score));
 }
 
 export function secondLineToWhiteEP(score: EvalScore | null | undefined): number | null {
   if (!score || !score.secondBestMove) return null;
   if (score.secondMate !== null && score.secondMate !== undefined) {
-    return score.secondMate > 0 ? 1 : 0;
-  }
-  if (score.secondWdl) {
-    const [w, d, l] = score.secondWdl;
-    const total = w + d + l;
-    if (total > 0) return (w + 0.5 * d) / total;
+    const sign = score.secondMate > 0 ? 1 : -1;
+    return cpToWhiteEP(sign * (2200 - Math.min(20, Math.abs(score.secondMate)) * 30));
   }
   if (score.secondCp !== null && score.secondCp !== undefined) {
-    return 1 / (1 + Math.exp(-0.00368208 * score.secondCp));
+    return cpToWhiteEP(Math.max(-1800, Math.min(1800, score.secondCp)));
   }
   return null;
 }
@@ -101,7 +112,6 @@ function isSoundSacrifice(fenBefore: string, fenAfter: string, move: Move): bool
   const enemy: Color = mover === 'w' ? 'b' : 'w';
   const movedType = move.piece[1] as PieceType;
 
-  // Non-pawn sacrifice check: piece lands on a square attacked by opponent and is worth more than captured piece (or worth >= 300)
   const rulesAfter = new ChessRules(fenAfter);
   const movedVal = PIECE_CP[move.promotion || movedType];
   const capturedVal = move.captured ? PIECE_CP[move.captured[1] as PieceType] : 0;
@@ -110,7 +120,6 @@ function isSoundSacrifice(fenBefore: string, fenAfter: string, move: Move): bool
     return true;
   }
 
-  // Or another higher-value friendly piece was left en prise while making an attacking move
   const rulesBefore = new ChessRules(fenBefore);
   const beforePieceCount = countMaterialFor(rulesBefore, mover);
   const afterPieceCount = countMaterialFor(rulesAfter, mover);
@@ -148,9 +157,30 @@ export function classifyPlayedMove(params: {
   const epAfter = mover === 'w' ? epAfterWhite : 1 - epAfterWhite;
   const epLoss = Math.max(0, epBefore - epAfter);
 
+  const cpBeforeWhite = scoreToBoundedCp(params.evalBefore);
+  const cpAfterWhite = scoreToBoundedCp(params.evalAfter);
+  const cpBeforeMover = mover === 'w' ? cpBeforeWhite : -cpBeforeWhite;
+  const cpAfterMover = mover === 'w' ? cpAfterWhite : -cpAfterWhite;
+  const cpLoss = Math.max(0, cpBeforeMover - cpAfterMover);
+
+  // When one side is already deeply winning/losing (|cp| >= ~650 or mate), the sigmoid saturates near 0 or 1.
+  // Blend normalized centipawn loss so non-top moves in decided endgames still differentiate cleanly instead of all becoming Best.
+  const saturated = epBefore >= 0.93 || epBefore <= 0.07;
+  const effectiveLoss = saturated ? Math.max(epLoss, cpLoss / 2200) : epLoss;
+
   // 1. Opening Book
-  if (isBookMove(params.sanHistory) && epLoss <= 0.08) {
-    return { classification: 'book', epBefore, epAfter, epLoss };
+  if (isBookMove(params.sanHistory) && effectiveLoss <= 0.08) {
+    return { classification: 'book', epBefore, epAfter, epLoss: effectiveLoss };
+  }
+
+  // Immediate checkmate delivered by mover is always Best (unless Brilliant sacrifice? keep Best)
+  if (params.san.endsWith('#')) {
+    return { classification: 'best', epBefore, epAfter: 1, epLoss: 0 };
+  }
+
+  const rulesBefore = new ChessRules(params.fenBefore);
+  if (rulesBefore.legalMoves().length === 1) {
+    return { classification: 'forced', epBefore, epAfter, epLoss: 0 };
   }
 
   const isTopMove = Boolean(params.evalBefore?.bestMove && params.evalBefore.bestMove === params.uci);
@@ -158,62 +188,94 @@ export function classifyPlayedMove(params: {
   const secondMoverEP =
     secondWhiteEP !== null ? (mover === 'w' ? secondWhiteEP : 1 - secondWhiteEP) : null;
 
-  // Check forced mate transitions
+  // Forced mate checks
   const mateBefore = params.evalBefore?.mate ?? null;
   const mateAfter = params.evalAfter?.mate ?? null;
   const hadForcedWin = mateBefore !== null && (mover === 'w' ? mateBefore > 0 : mateBefore < 0);
   const hasForcedWin = mateAfter !== null && (mover === 'w' ? mateAfter > 0 : mateAfter < 0);
   const walkedIntoMate = mateAfter !== null && (mover === 'w' ? mateAfter < 0 : mateAfter > 0);
+  const alreadyGettingMated = mateBefore !== null && (mover === 'w' ? mateBefore < 0 : mateBefore > 0);
 
-  if (walkedIntoMate && !hadForcedWin && epBefore > 0.25) {
-    return { classification: 'blunder', epBefore, epAfter, epLoss: Math.max(epLoss, 0.35) };
+  if (walkedIntoMate && !alreadyGettingMated && epBefore > 0.25) {
+    return { classification: 'blunder', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.35) };
   }
 
-  if (hadForcedWin && !hasForcedWin && epAfter < 0.72) {
-    return { classification: 'miss', epBefore, epAfter, epLoss };
+  // Dropped a forced mate into a non-mate evaluation
+  if (hadForcedWin && !hasForcedWin && !isTopMove) {
+    if (epAfter < 0.78) {
+      return { classification: 'miss', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.16) };
+    }
+    if (cpAfterMover >= 450) {
+      return { classification: 'inaccuracy', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.07) };
+    }
+    return { classification: 'mistake', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.14) };
+  }
+
+  // Kept forced mate, check if delayed significantly without playing top move
+  if (hadForcedWin && hasForcedWin && !isTopMove) {
+    const mateDelay = Math.abs(mateAfter!) - Math.abs(mateBefore!);
+    if (mateDelay >= 4) {
+      return { classification: 'inaccuracy', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.06) };
+    }
+    if (mateDelay >= 2) {
+      return { classification: 'good', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.03) };
+    }
+    return { classification: 'excellent', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.01) };
+  }
+
+  // Already getting mated: only Best if it matches Stockfish's #1 defensive try
+  if (alreadyGettingMated && !isTopMove) {
+    const mateShortened = walkedIntoMate ? Math.abs(mateBefore!) - Math.abs(mateAfter!) : 0;
+    if (mateShortened >= 3) {
+      return { classification: 'mistake', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.12) };
+    }
+    if (mateShortened >= 2) {
+      return { classification: 'inaccuracy', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.06) };
+    }
+    return { classification: 'good', epBefore, epAfter, epLoss: Math.max(effectiveLoss, 0.025) };
   }
 
   // 2. Brilliant (!!) - sound material sacrifice that keeps strong position
   if (
-    (isTopMove || epLoss <= 0.025) &&
+    (isTopMove || effectiveLoss <= 0.025) &&
     epAfter >= 0.48 &&
     epBefore < 0.94 &&
     isSoundSacrifice(params.fenBefore, params.fenAfter, params.move)
   ) {
-    return { classification: 'brilliant', epBefore, epAfter, epLoss };
+    return { classification: 'brilliant', epBefore, epAfter, epLoss: effectiveLoss };
   }
 
   // 3. Great (!) - only good move in a critical position
   if (
-    (isTopMove || epLoss <= 0.012) &&
+    (isTopMove || effectiveLoss <= 0.012) &&
     secondMoverEP !== null &&
     epBefore - secondMoverEP >= 0.15 &&
     epAfter >= 0.42
   ) {
-    return { classification: 'great', epBefore, epAfter, epLoss };
+    return { classification: 'great', epBefore, epAfter, epLoss: effectiveLoss };
   }
 
-  // 4. Best / Excellent / Good / Inaccuracy / Miss / Mistake / Blunder
-  if (isTopMove || epLoss <= 0.006) {
-    return { classification: 'best', epBefore, epAfter, epLoss };
+  // 4. Best: ONLY top engine move or virtually identical centipawn evaluation (<= 5cp) in non-saturated positions
+  if (isTopMove || (!saturated && cpLoss <= 5 && effectiveLoss <= 0.004)) {
+    return { classification: 'best', epBefore, epAfter, epLoss: effectiveLoss };
   }
-  if (epLoss <= 0.02) {
-    return { classification: 'excellent', epBefore, epAfter, epLoss };
+  if (effectiveLoss <= 0.02) {
+    return { classification: 'excellent', epBefore, epAfter, epLoss: effectiveLoss };
   }
-  if (epLoss <= 0.05) {
-    return { classification: 'good', epBefore, epAfter, epLoss };
+  if (effectiveLoss <= 0.05) {
+    return { classification: 'good', epBefore, epAfter, epLoss: effectiveLoss };
   }
-  if (epLoss <= 0.1) {
-    return { classification: 'inaccuracy', epBefore, epAfter, epLoss };
+  if (effectiveLoss <= 0.1) {
+    return { classification: 'inaccuracy', epBefore, epAfter, epLoss: effectiveLoss };
   }
-  if (epBefore >= 0.74 && epAfter >= 0.42 && epLoss >= 0.14) {
-    return { classification: 'miss', epBefore, epAfter, epLoss };
+  if (epBefore >= 0.74 && epAfter >= 0.42 && effectiveLoss >= 0.14) {
+    return { classification: 'miss', epBefore, epAfter, epLoss: effectiveLoss };
   }
-  if (epLoss <= 0.2) {
-    return { classification: 'mistake', epBefore, epAfter, epLoss };
+  if (effectiveLoss <= 0.2) {
+    return { classification: 'mistake', epBefore, epAfter, epLoss: effectiveLoss };
   }
 
-  return { classification: 'blunder', epBefore, epAfter, epLoss };
+  return { classification: 'blunder', epBefore, epAfter, epLoss: effectiveLoss };
 }
 
 export function generateCoachComment(params: {
@@ -234,6 +296,8 @@ export function generateCoachComment(params: {
       return openingName && openingName !== 'Custom Play'
         ? `${san} follows ${openingName} theory.`
         : `${san} is a solid opening book move.`;
+    case 'forced':
+      return `${san} is the only legal move in this position.`;
     case 'brilliant':
       return `${san} is a brilliant sacrifice that seizes the initiative!`;
     case 'great':
@@ -284,6 +348,7 @@ function emptyCounts(): Record<Classification, number> {
     excellent: 0,
     good: 0,
     book: 0,
+    forced: 0,
     inaccuracy: 0,
     mistake: 0,
     miss: 0,
@@ -314,6 +379,7 @@ export function computeCAPS(history: HistoryEntry[]): CapsSummary {
         great: 99,
         best: 98,
         book: 97,
+        forced: 100,
         excellent: 93,
         good: 85,
         inaccuracy: 68,
@@ -360,6 +426,7 @@ export const CLASSIFICATION_ORDER: Classification[] = [
   'excellent',
   'good',
   'book',
+  'forced',
   'inaccuracy',
   'mistake',
   'miss',

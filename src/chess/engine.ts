@@ -1,13 +1,7 @@
-import type { Color, EvalScore, Move } from './types';
+import { ChessRules } from './chess-rules';
+import type { CandidateLine, Color, EvalScore, GameVariant, Move } from './types';
 
-interface CandidateLine {
-  multipv: number;
-  depth: number;
-  cp: number | null;
-  mate: number | null;
-  wdl?: [number, number, number];
-  pv: string[];
-}
+export type { CandidateLine };
 
 export interface SearchResult {
   bestMove: string;
@@ -21,7 +15,9 @@ interface SearchOptions {
   multipv?: number;
   limitStrength?: boolean;
   elo?: number;
-  onUpdate?: (score: EvalScore) => void;
+  chess960?: boolean;
+  preempt?: boolean;
+  onUpdate?: (score: EvalScore, candidates: CandidateLine[]) => void;
 }
 
 /**
@@ -32,9 +28,12 @@ class UciWorker {
   private initPromise: Promise<void> | null = null;
   private supportsWdl = false;
   private supportsElo = false;
-  private currentSearchId = 0;
+  private supports960 = false;
+  private liveGen = 0;
+  private cancelGen = 0;
   private queue: Promise<void> = Promise.resolve();
   private activeHandler: ((line: string) => void) | null = null;
+  private activeStopCb: (() => void) | null = null;
 
   init(): Promise<void> {
     if (this.initPromise) return this.initPromise;
@@ -48,6 +47,7 @@ class UciWorker {
           if (!line) return;
           if (line.includes('option name UCI_ShowWDL')) this.supportsWdl = true;
           if (line.includes('option name UCI_Elo')) this.supportsElo = true;
+          if (line.includes('option name UCI_Chess960')) this.supports960 = true;
 
           if (line === 'uciok') {
             w.postMessage('setoption name Hash value 16');
@@ -91,25 +91,42 @@ class UciWorker {
   }
 
   cancel(): void {
-    this.currentSearchId++;
+    this.liveGen++;
+    this.cancelGen++;
+    if (this.activeStopCb) {
+      this.activeStopCb();
+    }
     if (this.worker) {
       this.worker.postMessage('stop');
     }
   }
 
   search(fen: string, opts: SearchOptions): Promise<SearchResult | null> {
-    const myId = ++this.currentSearchId;
+    const preempt = opts.preempt !== false;
+    const myCancelGen = this.cancelGen;
+    const myLiveGen = preempt ? ++this.liveGen : null;
+    if (preempt && this.activeStopCb) {
+      this.activeStopCb();
+      this.worker?.postMessage('stop');
+    }
 
     const run = async (): Promise<SearchResult | null> => {
       await this.init();
-      if (myId !== this.currentSearchId || !this.worker) return null;
+      if (!this.worker) return null;
+      if (myCancelGen !== this.cancelGen) return null;
+      if (myLiveGen !== null && myLiveGen !== this.liveGen) return null;
       const w = this.worker;
 
       await this.waitReady(w);
-      if (myId !== this.currentSearchId) return null;
+      if (myCancelGen !== this.cancelGen) return null;
+      if (myLiveGen !== null && myLiveGen !== this.liveGen) return null;
 
       const sideToMove: Color = fen.trim().split(/\s+/)[1] === 'b' ? 'b' : 'w';
-      const multipv = Math.max(1, opts.multipv ?? 1);
+      const multipv = Math.max(1, Math.min(5, opts.multipv ?? 1));
+
+      if (this.supports960) {
+        w.postMessage(`setoption name UCI_Chess960 value ${opts.chess960 ? 'true' : 'false'}`);
+      }
 
       if (this.supportsElo) {
         if (opts.limitStrength && opts.elo !== undefined) {
@@ -142,30 +159,39 @@ class UciWorker {
         };
       };
 
+      const sortedCandidates = (): CandidateLine[] =>
+        Array.from(pvMap.values()).sort((a, b) => a.multipv - b.multipv);
+
       return new Promise<SearchResult | null>((resolve) => {
         let lastEmittedDepth = 0;
+        let aborted = false;
+
+        this.activeStopCb = () => {
+          aborted = true;
+        };
 
         this.activeHandler = (line: string) => {
-          if (myId !== this.currentSearchId) {
-            // Drain until bestmove? No, stop will be issued by next waitReady.
-            resolve(null);
-            return;
-          }
-
-          if (line.startsWith('info ') && line.includes(' pv ')) {
+          if (line.startsWith('info ') && line.includes(' pv ') && !aborted) {
             const parsed = parseInfoLine(line, sideToMove);
             if (parsed) {
               pvMap.set(parsed.multipv, parsed);
-              if (parsed.multipv === 1 && parsed.depth >= 4 && parsed.depth > lastEmittedDepth) {
+              if (parsed.multipv === 1 && parsed.depth >= 8 && parsed.depth > lastEmittedDepth) {
                 lastEmittedDepth = parsed.depth;
-                if (opts.onUpdate) opts.onUpdate(buildScore());
+                if (opts.onUpdate) opts.onUpdate(buildScore(), sortedCandidates());
+              } else if (parsed.depth >= 8 && opts.onUpdate && multipv > 1) {
+                opts.onUpdate(buildScore(), sortedCandidates());
               }
             }
           } else if (line.startsWith('bestmove ')) {
             this.activeHandler = null;
+            this.activeStopCb = null;
+            if (aborted || myCancelGen !== this.cancelGen || (myLiveGen !== null && myLiveGen !== this.liveGen)) {
+              resolve(null);
+              return;
+            }
             const tokens = line.split(/\s+/);
             const bestMove = tokens[1] && tokens[1] !== '(none)' ? tokens[1] : '';
-            const candidates = Array.from(pvMap.values()).sort((a, b) => a.multipv - b.multipv);
+            const candidates = sortedCandidates();
             const evalScore = buildScore();
             if (!evalScore.bestMove && bestMove) evalScore.bestMove = bestMove;
             resolve({ bestMove, evalScore, candidates });
@@ -175,7 +201,7 @@ class UciWorker {
         const goParts = ['go'];
         if (opts.depth) goParts.push('depth', String(opts.depth));
         if (opts.movetime) goParts.push('movetime', String(opts.movetime));
-        if (!opts.depth && !opts.movetime) goParts.push('depth', '14');
+        if (!opts.depth && !opts.movetime) goParts.push('depth', '13');
         w.postMessage(goParts.join(' '));
       });
     };
@@ -189,7 +215,7 @@ class UciWorker {
   }
 
   terminate(): void {
-    this.currentSearchId++;
+    this.cancel();
     if (this.worker) {
       this.worker.terminate();
       this.worker = null;
@@ -230,7 +256,6 @@ function parseInfoLine(line: string, sideToMove: Color): CandidateLine | null {
     const w = parseInt(wdlMatch[1], 10);
     const d = parseInt(wdlMatch[2], 10);
     const l = parseInt(wdlMatch[3], 10);
-    // Flip W/L when side to move is Black so wdl[0] is always White win probability
     wdl = sideToMove === 'b' ? [l, d, w] : [w, d, l];
   }
 
@@ -242,11 +267,12 @@ function parseInfoLine(line: string, sideToMove: Color): CandidateLine | null {
 }
 
 /**
- * Dedicated full-strength Stockfish worker for live instant evaluation, hints, and Game Review.
+ * Dedicated full-strength Stockfish worker for live evaluation, MultiPV analysis, threats, hints, and Game Review.
  */
 class EvalEngineController {
   private worker = new UciWorker();
   private cache = new Map<string, EvalScore>();
+  private inflight = new Map<string, Promise<EvalScore | null>>();
 
   async warmUp(): Promise<void> {
     await this.worker.init();
@@ -256,50 +282,137 @@ class EvalEngineController {
     return this.cache.get(fen) || null;
   }
 
+  setCached(fen: string, score: EvalScore): void {
+    this.cache.set(fen, score);
+  }
+
   cancel(): void {
+    this.inflight.clear();
     this.worker.cancel();
   }
 
   async analyzePosition(
     fen: string,
-    opts?: { depth?: number; movetime?: number; force?: boolean; onUpdate?: (score: EvalScore) => void }
+    opts?: {
+      depth?: number;
+      movetime?: number;
+      force?: boolean;
+      preempt?: boolean;
+      chess960?: boolean;
+      onUpdate?: (score: EvalScore) => void;
+    }
   ): Promise<EvalScore | null> {
-    const targetDepth = opts?.depth ?? 14;
-    const cached = this.cache.get(fen);
+    const targetDepth = opts?.depth ?? 13;
+    const cacheKey = opts?.chess960 ? `960:${fen}` : fen;
+    const cached = this.cache.get(cacheKey);
     if (!opts?.force && cached && cached.depth >= targetDepth) {
       opts?.onUpdate?.(cached);
       return cached;
     }
 
-    const res = await this.worker.search(fen, {
-      depth: targetDepth,
-      movetime: opts?.movetime ?? 700,
-      multipv: 2,
-      limitStrength: false,
-      onUpdate: opts?.onUpdate,
-    });
-
-    if (res) {
-      this.cache.set(fen, res.evalScore);
-      return res.evalScore;
+    if (!opts?.force && this.inflight.has(cacheKey)) {
+      const existing = await this.inflight.get(cacheKey)!;
+      if (existing) {
+        opts?.onUpdate?.(existing);
+        return existing;
+      }
     }
-    return null;
+
+    const p = this.worker
+      .search(fen, {
+        depth: targetDepth,
+        movetime: opts?.movetime ?? 380,
+        multipv: 2,
+        limitStrength: false,
+        chess960: opts?.chess960,
+        preempt: opts?.preempt,
+        onUpdate: (score) => opts?.onUpdate?.(score),
+      })
+      .then((res) => {
+        if (res) {
+          this.cache.set(cacheKey, res.evalScore);
+          return res.evalScore;
+        }
+        return null;
+      })
+      .finally(() => {
+        if (this.inflight.get(cacheKey) === p) {
+          this.inflight.delete(cacheKey);
+        }
+      });
+
+    this.inflight.set(cacheKey, p);
+    return p;
   }
 
-  async getHint(fen: string): Promise<string | null> {
-    const cached = this.cache.get(fen);
+  async analyzeMultiPV(
+    fen: string,
+    opts: {
+      multipv: number;
+      depth?: number;
+      movetime?: number;
+      chess960?: boolean;
+      onLines?: (lines: CandidateLine[], score: EvalScore) => void;
+    }
+  ): Promise<{ evalScore: EvalScore; candidates: CandidateLine[] } | null> {
+    const res = await this.worker.search(fen, {
+      depth: opts.depth ?? 16,
+      movetime: opts.movetime ?? 950,
+      multipv: Math.max(1, Math.min(3, opts.multipv)),
+      limitStrength: false,
+      chess960: opts.chess960,
+      preempt: true,
+      onUpdate: (score, candidates) => opts.onLines?.(candidates, score),
+    });
+    if (!res) return null;
+    const cacheKey = opts.chess960 ? `960:${fen}` : fen;
+    this.cache.set(cacheKey, res.evalScore);
+    return { evalScore: res.evalScore, candidates: res.candidates };
+  }
+
+  /**
+   * Find the opponent's strongest immediate threat via a safe null-move swap.
+   */
+  async analyzeThreat(fen: string, chess960 = false): Promise<string | null> {
+    const rules = new ChessRules(fen, chess960 ? 'chess960' : 'standard');
+    if (rules.inCheck(rules.turn)) return null;
+
+    const parts = fen.trim().split(/\s+/);
+    if (parts.length < 4) return null;
+    const swappedTurn: Color = parts[1] === 'w' ? 'b' : 'w';
+    const nullFen = `${parts[0]} ${swappedTurn} ${parts[2]} - ${parts[4] || '0'} ${parts[5] || '1'}`;
+
+    const checkValid = new ChessRules();
+    if (!checkValid.loadFEN(nullFen, chess960 ? 'chess960' : 'standard')) return null;
+
+    const res = await this.worker.search(nullFen, {
+      depth: 10,
+      movetime: 200,
+      multipv: 1,
+      limitStrength: false,
+      chess960,
+      preempt: false,
+    });
+    return res?.bestMove || null;
+  }
+
+  async getHint(fen: string, chess960 = false): Promise<string | null> {
+    const cacheKey = chess960 ? `960:${fen}` : fen;
+    const cached = this.cache.get(cacheKey);
     if (cached && cached.depth >= 12 && cached.bestMove) {
       return cached.bestMove;
     }
     const res = await this.worker.search(fen, {
       depth: 13,
-      movetime: 550,
+      movetime: 450,
       multipv: 1,
       limitStrength: false,
+      chess960,
+      preempt: false,
     });
     if (res) {
       if (!cached || res.evalScore.depth >= cached.depth) {
-        this.cache.set(fen, res.evalScore);
+        this.cache.set(cacheKey, res.evalScore);
       }
       return res.bestMove || null;
     }
@@ -355,11 +468,9 @@ class BotEngineController {
       maxMs = 2350;
     }
 
-    // Stronger bots take slightly longer in complex middlegames
     const eloScale = 0.85 + ((ctx.elo - 250) / 2950) * 0.35;
     let target = (minMs + Math.random() * (maxMs - minMs)) * eloScale;
 
-    // Speed up realistically in bullet or low time trouble
     if (ctx.timeControlSec > 0) {
       if (ctx.timeControlSec <= 60 || ctx.botRemainingMs < 20000) {
         target = Math.min(target, 420 + Math.random() * 440);
@@ -379,7 +490,6 @@ class BotEngineController {
   ): string | null {
     if (!candidates.length) return null;
 
-    // Normalize candidate score to bot's own perspective (positive = good for bot)
     const toBotCp = (c: CandidateLine): number => {
       if (c.mate !== null) {
         const m = botColor === 'w' ? c.mate : -c.mate;
@@ -391,17 +501,19 @@ class BotEngineController {
 
     const scored = candidates
       .filter((c) => c.pv.length > 0)
-      .map((c) => ({ move: c.pv[0], cp: toBotCp(c), mate: c.mate !== null ? (botColor === 'w' ? c.mate : -c.mate) : null }));
+      .map((c) => ({
+        move: c.pv[0],
+        cp: toBotCp(c),
+        mate: c.mate !== null ? (botColor === 'w' ? c.mate : -c.mate) : null,
+      }));
 
     if (!scored.length) return null;
     scored.sort((a, b) => b.cp - a.cp);
 
-    // At 650+, always play obvious mate-in-1
     if (elo >= 650 && scored[0].mate === 1) {
       return scored[0].move;
     }
 
-    // At 950+, avoid walking into mate-in-1 if a safe alternative exists
     let pool = scored;
     if (elo >= 950) {
       const nonMate = scored.filter((s) => s.mate === null || s.mate > 0 || s.mate < -1);
@@ -409,11 +521,9 @@ class BotEngineController {
     }
 
     const bestCp = pool[0].cp;
-    // Smooth temperature from 340cp at 250 Elo down to 36cp at 1319 Elo
     const tNorm = Math.max(0, Math.min(1, (elo - 250) / 1069));
     const temperature = 340 * Math.pow(36 / 340, tNorm);
 
-    // Small chance of a pure random oversight below 500 Elo
     if (elo < 500 && legalMoves.length > 2 && Math.random() < ((500 - elo) / 250) * 0.22) {
       const pick = pool[Math.floor(Math.random() * pool.length)];
       return pick.move;
@@ -443,6 +553,8 @@ class BotEngineController {
       lastWasCapture: boolean;
       timeControlSec: number;
       botRemainingMs: number;
+      variant?: GameVariant;
+      checksGiven?: { w: number; b: number };
     }
   ): Promise<string | null> {
     const startTime = performance.now();
@@ -456,45 +568,80 @@ class BotEngineController {
       elo: opts.elo,
     });
 
+    const variant = opts.variant || 'standard';
+    const is960 = variant === 'chess960';
     let chosenMove: string | null = null;
 
-    if (opts.elo < 1320) {
-      const multipv =
-        opts.elo <= 450 ? 10 : opts.elo <= 700 ? 8 : opts.elo <= 950 ? 6 : opts.elo <= 1150 ? 5 : 4;
-      const depth = opts.elo <= 500 ? 2 : opts.elo <= 800 ? 3 : opts.elo <= 1050 ? 4 : 5;
-
-      const res = await this.worker.search(fen, {
-        depth,
-        movetime: 450,
-        multipv,
-        limitStrength: false,
-      });
-
-      if (res) {
-        chosenMove =
-          this.pickLowEloCandidate(res.candidates, opts.elo, opts.botColor, opts.legalMoves) ||
-          res.bestMove;
+    // Variant-aware immediate tactical wins for King of the Hill & Three-Check
+    if (variant === 'koth') {
+      const hillWin = opts.legalMoves.find(
+        (m) =>
+          m.piece[1] === 'K' &&
+          (m.to.r === 3 || m.to.r === 4) &&
+          (m.to.c === 3 || m.to.c === 4)
+      );
+      if (hillWin) {
+        const rules = new ChessRules(fen, 'koth');
+        chosenMove = rules.moveToUCI(hillWin, false);
       }
-    } else if (opts.elo < 3195) {
-      const tNorm = (opts.elo - 1320) / (3190 - 1320);
-      const depth = Math.round(10 + tNorm * 6);
-      const movetime = Math.round(350 + tNorm * 550);
-      const res = await this.worker.search(fen, {
-        depth,
-        movetime,
-        multipv: 1,
-        limitStrength: true,
-        elo: opts.elo,
-      });
-      chosenMove = res?.bestMove || null;
-    } else {
-      const res = await this.worker.search(fen, {
-        depth: 18,
-        movetime: 1050,
-        multipv: 1,
-        limitStrength: false,
-      });
-      chosenMove = res?.bestMove || null;
+    } else if (variant === 'threecheck' && opts.checksGiven && opts.checksGiven[opts.botColor] >= 2) {
+      const rules = new ChessRules(fen, 'threecheck');
+      const opp: Color = opts.botColor === 'w' ? 'b' : 'w';
+      for (const m of opts.legalMoves) {
+        const clone = rules.clone();
+        const clonedMove = clone.uciToMove(rules.moveToUCI(m, false));
+        if (clonedMove) {
+          clone.makeMove(clonedMove);
+          if (clone.inCheck(opp)) {
+            chosenMove = rules.moveToUCI(m, false);
+            break;
+          }
+        }
+      }
+    }
+
+    if (!chosenMove) {
+      if (opts.elo < 1320) {
+        const multipv =
+          opts.elo <= 450 ? 10 : opts.elo <= 700 ? 8 : opts.elo <= 950 ? 6 : opts.elo <= 1150 ? 5 : 4;
+        const depth = opts.elo <= 500 ? 2 : opts.elo <= 800 ? 3 : opts.elo <= 1050 ? 4 : 5;
+
+        const res = await this.worker.search(fen, {
+          depth,
+          movetime: 450,
+          multipv,
+          limitStrength: false,
+          chess960: is960,
+        });
+
+        if (res) {
+          chosenMove =
+            this.pickLowEloCandidate(res.candidates, opts.elo, opts.botColor, opts.legalMoves) ||
+            res.bestMove;
+        }
+      } else if (opts.elo < 3195) {
+        const tNorm = (opts.elo - 1320) / (3190 - 1320);
+        const depth = Math.round(10 + tNorm * 6);
+        const movetime = Math.round(350 + tNorm * 550);
+        const res = await this.worker.search(fen, {
+          depth,
+          movetime,
+          multipv: 1,
+          limitStrength: true,
+          elo: opts.elo,
+          chess960: is960,
+        });
+        chosenMove = res?.bestMove || null;
+      } else {
+        const res = await this.worker.search(fen, {
+          depth: 18,
+          movetime: 1050,
+          multipv: 1,
+          limitStrength: false,
+          chess960: is960,
+        });
+        chosenMove = res?.bestMove || null;
+      }
     }
 
     const elapsed = performance.now() - startTime;

@@ -10,6 +10,8 @@ export const SOUND_THEMES: SoundThemeMeta[] = [
   { id: 'marble', name: 'Marble' },
   { id: 'metal', name: 'Metal' },
   { id: 'nature', name: 'Nature' },
+  { id: 'newspaper', name: 'Newspaper' },
+  { id: 'space', name: 'Space' },
 ];
 
 type SoundKey =
@@ -126,7 +128,6 @@ class ChessSound {
       }
     }
 
-    // Play immediately via Audio element while populating decoded buffer for next time
     try {
       const audio = new Audio(`/chess/sounds/${theme}/${key}.mp3`);
       audio.volume = 0.85;
