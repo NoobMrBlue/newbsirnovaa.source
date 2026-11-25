@@ -89,7 +89,7 @@ export function renderHomeDashboard(container: HTMLElement): void {
 
       <div class="cc-page-section">
         <div class="cc-page-section-head">
-          <h2>Chess.com Modes &amp; Tools</h2>
+          <h2>Modes &amp; Tools</h2>
         </div>
         <div class="cc-dash-grid">
           ${quickCards

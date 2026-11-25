@@ -51,7 +51,7 @@ export function playMoveSound(move: Move, san: string, isOpponent: boolean): voi
 }
 
 function getOddsStartFen(odds: typeof appState.oddsType, userColor: Color): string {
-  // Odds remove opponent piece if playing for fun, or user piece if user challenges self — on Chess.com user picks odds against bot: give user extra material OR bot missing piece!
+  // Odds remove opponent piece if playing for fun, or user piece if user challenges self — the user picks odds against the bot: extra material for the user, or a piece removed from the bot.
   // Let's remove the selected piece from Black (or White if user plays Black) so user receives odds cleanly.
   if (odds === 'none') return START_FEN;
   if (userColor === 'w') {

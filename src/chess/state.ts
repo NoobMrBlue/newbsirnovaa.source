@@ -101,6 +101,8 @@ export const appState = {
   timeControlId: 'untimed',
   pvpWhiteName: 'Player 1',
   pvpBlackName: 'Player 2',
+  /** Player names for the game being reviewed (from the archive or PGN headers). */
+  reviewNames: null as { white?: string; black?: string } | null,
   botOptionsExpanded: false,
   expandedBotCategory: 'new',
 

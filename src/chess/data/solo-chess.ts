@@ -15,11 +15,6 @@ export interface SoloPieceState {
   movesLeft: number;
 }
 
-export interface SoloMove {
-  from: Square;
-  to: Square;
-}
-
 const FILES = 'abcdefgh';
 const RANKS = '87654321';
 

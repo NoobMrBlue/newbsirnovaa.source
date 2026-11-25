@@ -45,7 +45,7 @@ export function preloadPieceSet(set: PieceSetId): void {
 }
 
 /**
- * Crisp miniature figurine SVGs for Chess.com-style move notation.
+ * Crisp miniature figurine SVGs for figurine move notation.
  */
 export const FIGURINE_SVG: Record<Exclude<PieceType, 'P'>, string> = {
   K: `<svg class="cc-figurine" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v2.2h2.2v2H13v2c1.2.4 2 1.5 2 2.8 0 .7-.2 1.3-.6 1.8 2-.9 4.6-.1 5.4 2 .7 1.8-.1 4.1-2.4 5.2V21H6.6v-1c-2.3-1.1-3.1-3.4-2.4-5.2.8-2.1 3.4-2.9 5.4-2-.4-.5-.6-1.1-.6-1.8 0-1.3.8-2.4 2-2.8v-2H8.8v-2H11V3z"/></svg>`,
@@ -56,7 +56,7 @@ export const FIGURINE_SVG: Record<Exclude<PieceType, 'P'>, string> = {
 };
 
 /**
- * Crisp Chess.com-style vector avatars (zero emojis).
+ * Vector avatars for players and bots.
  */
 export const AVATAR_ENGINE = `<svg viewBox="0 0 48 48" aria-hidden="true">
   <rect width="48" height="48" rx="4" fill="#3a3834"/>

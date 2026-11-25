@@ -254,13 +254,14 @@ function registerHooks(): void {
     enterAnalysisRoute('analysis');
   };
 
-  hooks.loadReviewPgn = (pgn: string) => {
+  hooks.loadReviewPgn = (pgn: string, meta?: { white?: string; black?: string }) => {
     const probe = new ChessRules();
     const res = probe.loadPGN(pgn);
     if (!res.ok) {
       showToast(res.error || 'Could not load PGN for review.');
       return;
     }
+    appState.reviewNames = meta ?? null;
     appState.gameSessionId++;
     cancelEngines();
     appState.variant = probe.variant;

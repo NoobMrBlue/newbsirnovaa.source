@@ -36,7 +36,7 @@ function cpToWhiteEP(cp: number): number {
 /**
  * Convert Stockfish centipawn/mate evaluation (White perspective) into smooth White Expected Points [0, 1].
  * Uses the calibrated centipawn curve rather than raw Stockfish 3500-Elo WDL so the eval bar/graph
- * scales smoothly like Chess.com instead of slamming top-to-bottom on minor edges.
+ * scales smoothly, like common game-review tools, instead of slamming top-to-bottom on minor edges.
  */
 export function evalToWhiteEP(score: EvalScore | null | undefined): number {
   if (!score) return 0.5;
@@ -357,7 +357,7 @@ function emptyCounts(): Record<Classification, number> {
 }
 
 /**
- * Compute Chess.com-style CAPS accuracy & estimated game rating from analyzed move history.
+ * Compute an accuracy score & estimated game rating from analyzed move history.
  */
 export function computeCAPS(history: HistoryEntry[]): CapsSummary {
   const counts = { w: emptyCounts(), b: emptyCounts() };

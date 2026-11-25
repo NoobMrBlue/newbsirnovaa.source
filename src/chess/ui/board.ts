@@ -1090,8 +1090,8 @@ export function syncPlayerBars(): void {
     bottomElo.textContent = '';
     thinkingBadge.classList.add('is-hidden');
   } else if (appState.mode === 'pvp' || appState.mode === 'analysis') {
-    const wName = appState.mode === 'pvp' ? appState.pvpWhiteName || 'Player 1' : 'White';
-    const bName = appState.mode === 'pvp' ? appState.pvpBlackName || 'Player 2' : 'Black';
+    const wName = appState.mode === 'pvp' ? appState.pvpWhiteName || 'Player 1' : appState.reviewNames?.white || 'White';
+    const bName = appState.mode === 'pvp' ? appState.pvpBlackName || 'Player 2' : appState.reviewNames?.black || 'Black';
     topAvatar.innerHTML = topColor === 'w' ? AVATAR_WHITE : AVATAR_BLACK;
     bottomAvatar.innerHTML = bottomColor === 'w' ? AVATAR_WHITE : AVATAR_BLACK;
     topName.textContent = topColor === 'w' ? wName : bName;

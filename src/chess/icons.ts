@@ -14,7 +14,7 @@ function officialIcon(name: string, extraClass = ''): string {
 }
 
 /**
- * Official Chess.com Game Review move classification badges (real downloaded PNG assets, zero emojis).
+ * Game Review move-classification badges (third-party PNGs; see the credits modal).
  */
 export const CLASSIFICATION_META: Record<Classification, ClassificationMeta> = {
   brilliant: {
@@ -97,7 +97,7 @@ export const CLASSIFICATION_META: Record<Classification, ClassificationMeta> = {
 };
 
 /**
- * Chess.com navigation, mode, time-control, variant & utility icons (official brand PNGs + clean UI glyphs, zero emojis).
+ * Navigation, mode, time-control, variant & utility icons (third-party PNGs + inline UI glyphs).
  */
 export const UI_ICONS = {
   brandPawn: officialIcon('pawn', 'cc-brand-pawn-img'),

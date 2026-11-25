@@ -90,7 +90,7 @@ button {
 }
 
 /* =========================================================
-   LEFT NAVIGATION RAIL (Authentic Chess.com layout)
+   LEFT NAVIGATION RAIL
    ========================================================= */
 .cc-rail {
   width: var(--rail-w);
@@ -810,7 +810,7 @@ button {
   -webkit-user-drag: none;
 }
 
-/* Move Classification Badges (precise Chess.com top-right corner placement) */
+/* Move Classification Badges (top-right corner of the square) */
 .cc-board-badges {
   position: absolute;
   inset: 0;
@@ -874,7 +874,7 @@ button {
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
 }
 
-/* Inline Chess.com Promotion Picker */
+/* Inline Promotion Picker */
 .cc-promo-backdrop {
   position: absolute;
   inset: 0;
@@ -1041,7 +1041,7 @@ button {
 }
 
 /* =========================================================
-   RIGHT SIDEBAR PANEL (Chess.com style)
+   RIGHT SIDEBAR PANEL
    ========================================================= */
 .cc-panel {
   width: var(--panel-w);
@@ -1119,7 +1119,7 @@ button {
   flex-shrink: 0;
 }
 
-/* Chess.com White Speech Bubble */
+/* White speech bubble */
 .cc-coach-row {
   display: flex;
   align-items: flex-start;

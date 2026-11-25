@@ -44,7 +44,7 @@ const ALL_SOUNDS: SoundKey[] = [
 ];
 
 /**
- * Low-latency Chess.com MP3 sound engine using decoded Web Audio buffers
+ * Low-latency MP3 sound engine using decoded Web Audio buffers
  * with HTMLAudio fallback and procedural wooden fallback if offline/blocked.
  */
 class ChessSound {

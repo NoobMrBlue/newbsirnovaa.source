@@ -237,14 +237,14 @@ export function openCreditsModal(): void {
     {
       name: 'GiorgioMegrelli / chess.com-boards-and-pieces',
       url: 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces',
-      desc: '10 Chess.com piece sets (Neo, Classic, Wood, Neo Wood, Tournament, Vintage, Marble, Glass, Icy Sea, Alpha) and 10 board textures.',
-      tag: 'Pieces & Boards',
+      desc: '10 piece sets (Neo, Classic, Wood, Neo Wood, Tournament, Vintage, Marble, Glass, Icy Sea, Alpha) and 10 board textures, originally from Chess.com. Property of their owners; not covered by this site\'s license.',
+      tag: 'Third-party',
     },
     {
       name: 'Orivoir / scraping-sound-effects-chess.com',
       url: 'https://github.com/Orivoir/scraping-sound-effects-chess.com',
-      desc: '6 authentic Chess.com sound themes (Standard, Marble, Metal, Nature, Newspaper & Space).',
-      tag: 'Sound Effects',
+      desc: '6 sound themes (Standard, Marble, Metal, Nature, Newspaper & Space), originally from Chess.com. Property of their owners; not covered by this site\'s license.',
+      tag: 'Third-party',
     },
     {
       name: 'Stockfish 19 & nmrugg / stockfish.js',
@@ -265,10 +265,10 @@ export function openCreditsModal(): void {
       tag: 'MIT / GPLv3',
     },
     {
-      name: 'Chess.com Official Brand Resources & Google Fonts (Rubik / Montserrat)',
+      name: 'Chess.com brand resources & Google Fonts (Rubik / Montserrat)',
       url: 'https://www.chess.com/article/view/chess-com-brand-resources',
-      desc: 'Official 3D green pawn logo, sidebar navigation icons, all 11 Game Review move classification badges, time control icons (Bullet, Blitz, Rapid), Puzzle Rush & variant icons, paired with Rubik & Montserrat typography.',
-      tag: 'Official Assets',
+      desc: 'Pawn logo, navigation icons, move-classification badges, time-control and variant icons from Chess.com, property of Chess.com and not covered by this site\'s license. Rubik & Montserrat are open-source fonts (OFL).',
+      tag: 'Third-party',
     },
   ];
 
@@ -280,7 +280,7 @@ export function openCreditsModal(): void {
           <div class="cc-credit-hero-name">Mason Mau</div>
           <div class="cc-credit-hero-url">masonmau.com</div>
           <div class="cc-credit-item-desc" style="color:#d6d5d3;margin-top:4px;">
-            Complete Chess.com interface architecture, Stockfish 19 integration, MultiPV Analysis, Variants, Puzzles suite &amp; Game Review.
+            Chess.nova interface, Stockfish 19 integration, MultiPV Analysis, Variants, Puzzles suite &amp; Game Review.
           </div>
         </div>
         <span style="width:18px;height:18px;color:#a3d160;flex-shrink:0;">${UI_ICONS.externalLink}</span>

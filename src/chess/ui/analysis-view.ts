@@ -34,6 +34,7 @@ function renderSanWithFigurine(san: string): string {
 export function enterAnalysisRoute(tab: typeof appState.analysisTab = 'analysis'): void {
   loadOpeningBook();
   appState.mode = 'analysis';
+  appState.reviewNames = null;
   appState.active = true;
   appState.analysisTab = tab;
   appState.editorMode = tab === 'setup';
