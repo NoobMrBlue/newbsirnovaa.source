@@ -6,6 +6,7 @@
   <a href="https://newbsirnovaa.com"><img alt="Live site" src="https://img.shields.io/badge/live-newbsirnovaa.com-c9742f?style=for-the-badge"></a>
   <img alt="Astro" src="https://img.shields.io/badge/Astro-5-BC52EE?style=for-the-badge&logo=astro&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3fa34d?style=for-the-badge"></a>
   <img alt="Cloudflare Pages" src="https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white">
 </p>
 
@@ -38,3 +39,7 @@ Project structure, customisation, the chess app, and deployment are covered in [
 ## Credits
 
 Thanks to [Mason Mau](https://masonmau.com/). Chess engine: [Stockfish](https://stockfishchess.org/) (GPL, see `public/chess/engine/Copying.txt`).
+
+---
+
+<p align="center">Copyright © 2026 NewbSirNovaa. All contents owned by NewbSirNovaa.<br>Code released under the <a href="LICENSE">MIT License</a>.</p>
