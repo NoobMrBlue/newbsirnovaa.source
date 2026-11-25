@@ -15,7 +15,8 @@ A static personal site built with [Astro](https://astro.build/), TypeScript and 
 
 ### Portfolio
 
-- Dark, autumn-themed landing page with a centred name wordmark, drifting leaves and a generated SVG tree scene (no large background image to download)
+- Landing page with a centred name wordmark and a generated SVG tree scene (no large background image to download)
+- Theme selector in the menu: Default, Autumn (falling leaves) or Midnight, plus a light/dark toggle
 - Vertical menu rail with a slide-in navigation sheet
 - Showcase section with custom video players and a confetti easter egg
 - Creative tools section and an "About me!" dialog
@@ -39,7 +40,7 @@ A static personal site built with [Astro](https://astro.build/), TypeScript and 
 ```text
 docs/
   documentation.md        This file
-  banner.svg              README banner
+  banner.png              README banner (site hero screenshot)
 public/                   Served as-is
   favicon.png
   apple-touch-icon.png
@@ -98,7 +99,7 @@ Colours, scene opacity and the dark/light themes are defined as CSS variables in
 
 ### Background
 
-The autumn scene (trees, foliage clusters, leaves) is generated at build time by the seeded functions at the top of `index.astro`, so it is identical on every build. Tweak a tree's `seed`, `spread`, `lean` or `curl` to change its shape.
+The tree scene (trees and foliage clusters; leaves in Autumn) is generated at build time by the seeded functions at the top of `index.astro`, so it is identical on every build. Tweak a tree's `seed`, `spread`, `lean` or `curl` to change its shape.
 
 To use a photo instead, put it in `public/images/` and replace the generated SVG block with an `<img>`.
 

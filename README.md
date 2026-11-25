@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="NewbSirNovaa" width="100%">
+  <img src="docs/banner.png" alt="NewbSirNovaa" width="100%">
 </p>
 
 <p align="center">
@@ -9,11 +9,11 @@
   <img alt="Cloudflare Pages" src="https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white">
 </p>
 
-<p align="center"><b>A cozy autumn-themed personal site: animation showcases, creative tools, and a full chess suite.</b></p>
+<p align="center"><b>A personal site: animation showcases, creative tools, and a full chess suite.</b></p>
 
 ## Highlights
 
-- 🍂 **Portfolio** with a side menu rail, animated autumn scene, and showcase video cards
+- 🌲 **Portfolio** with a side menu rail, switchable Default / Autumn / Midnight themes, and showcase video cards
 - ♟️ **Chess.nova** at `/chess/`: play bots, solve puzzles, learn openings, and review games, powered by Stockfish in the browser
 - ⚡ **Static and fast**: no server runtime, self-hosted fonts, deployed on Cloudflare Pages
 
