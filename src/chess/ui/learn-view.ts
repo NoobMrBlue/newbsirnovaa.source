@@ -20,7 +20,6 @@ import {
   appState,
   clearVisionTimer,
   escapeHtml,
-  formatClock,
   hooks,
   setVisionTimer,
   showToast,

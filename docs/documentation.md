@@ -50,21 +50,34 @@ public/                   Served as-is
   sitemap.xml             Static sitemap (update it when adding a page)
   _headers                Security and caching headers (Cloudflare Pages)
   fonts/                  Handlee and Jost (woff2)
+    chess/                Rubik and Montserrat for /chess/ (self-hosted)
   videos/                 Showcase clips (showcase-01 to 06.mp4)
     posters/              One still per clip, shown before it loads
   chess/
     engine/               Stockfish 19 (WASM) and its licence
     data/                 book.json, puzzles.json
-    boards/ pieces/       Board themes and piece sets
+    boards/ pieces/       Board textures (lossless WebP, glass is PNG) and piece sets
     official/             Icons and move-classification badges
     sounds/               Sound packs (default, marble, metal, nature, newspaper, space)
 src/
-  layouts/BaseLayout.astro
+  layouts/BaseLayout.astro  HTML shell, meta tags, theme restore before paint
   pages/
-    index.astro           Portfolio page
+    index.astro           Portfolio page (just composes the components)
     chess/index.astro     Chess.nova shell (markup only)
+  components/             Portfolio sections and dialogs (BackgroundScene,
+                          Landing, Showcases, ShowcasePlayer, ToolsSection,
+                          MenuRail, ThemeToggle, MenuDialog, AboutDialog,
+                          ToolsDialog, VideosDialog, RankBadge, ToolIcon)
+  data/
+    works.ts              Showcase clips
+    tools.ts              Creative tools and their icons
+  lib/tree.ts             Seeded tree generator (runs at build time only)
+  scripts/                Portfolio behaviour (entry: home.ts): dialogs,
+                          theme, menu, players, effects, midnight-rain
   styles/global.css       Portfolio styles
   chess/                  Chess.nova source (TypeScript)
+.github/workflows/ci.yml  CI: type check, lint and build on every push and PR
+eslint.config.js          ESLint config (JS/TS + Astro)
 astro.config.mjs
 .node-version             Node version for local dev and Cloudflare builds
 LICENSE                   MIT (code only)
@@ -82,15 +95,20 @@ npm install
 npm run dev        # dev server at http://localhost:4321
 npm run build      # static output in dist/
 npm run preview    # serve the built site locally
+npm run check      # type check (astro check)
+npm run lint       # ESLint (npm run lint:fix to auto-fix)
+npm run verify     # check + lint + build, the same steps CI runs
 ```
+
+GitHub Actions runs `npm ci`, `npm run check`, `npm run lint` and `npm run build` on every push and pull request to `main`.
 
 ## Customising the portfolio
 
-All of the following live in `src/pages/index.astro` unless noted.
+The home page is split into components in `src/components/`, content in `src/data/`, and behaviour in `src/scripts/`. Element IDs and class names are what tie the three together (and to `src/styles/global.css`), so keep them when editing markup.
 
 ### Showcase videos
 
-Showcase cards come from an array near the top of the file. Each entry has a description, a video path in `public/videos/`, and an optional `rank` that controls ordering:
+Showcase cards come from the `works` array in `src/data/works.ts`. Each entry has a description, a video path in `public/videos/`, and an optional `rank` that controls ordering:
 
 ```js
 { description: 'A get-up animation...', video: '/videos/showcase-01.mp4' },
@@ -108,7 +126,7 @@ The players pause a clip when it scrolls out of view and only let one play at a 
 
 ### Links and text
 
-Menu destinations, the footer credit and the "About me!" dialog text are all written directly in the page markup. Search for the link or text you want to change.
+Menu links are in `src/components/MenuDialog.astro`, the About text in `src/components/AboutDialog.astro`, and the landing credit in `src/components/Landing.astro`. Creative tools are the `tools` array in `src/data/tools.ts`.
 
 ### Theme and colours
 
@@ -116,7 +134,7 @@ Colours, scene opacity and the dark/light themes are defined as CSS variables in
 
 ### Background
 
-The tree scene (trees and foliage clusters; leaves in Autumn) is generated at build time by the seeded functions at the top of `index.astro`, so it is identical on every build. Tweak a tree's `seed`, `spread`, `lean` or `curl` to change its shape.
+The tree scene (trees and foliage clusters; leaves in Autumn) is generated at build time by `src/lib/tree.ts`, called from `src/components/BackgroundScene.astro`, so it is identical on every build. Tweak a tree's `seed`, `spread`, `lean` or `curl` to change its shape.
 
 To use a photo instead, put it in `public/` and replace the generated SVG block with an `<img>`. The `winter-*` class names are historical (the scene started as a winter tree line) and are kept to avoid a large rename.
 

@@ -20,8 +20,8 @@ import {
   persistSettings,
   showToast,
 } from '../state';
-import { flipBoard, jumpToPly, launchOpeningLineInPlay, playMoveSound, startGameFromSetup, stepHistory } from './play-view';
-import type { Color, Move, PieceCode } from '../types';
+import { flipBoard, jumpToPly, playMoveSound, stepHistory } from './play-view';
+import type { Move, PieceCode } from '../types';
 
 function renderSanWithFigurine(san: string): string {
   const first = san[0];

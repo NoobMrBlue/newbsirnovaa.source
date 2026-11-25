@@ -176,9 +176,8 @@ export function renderBoard(): void {
 
   // Fog of war visibility mask
   let fogVisible: Set<string> | null = null;
-  let fogPerspective: Color | null = null;
   if (appState.variant === 'fogofwar' && appState.active && viewed.isLive) {
-    fogPerspective = appState.mode === 'pvp' ? appState.game.turn : appState.userColor;
+    const fogPerspective: Color = appState.mode === 'pvp' ? appState.game.turn : appState.userColor;
     fogVisible = appState.game.getVisibleSquares(fogPerspective);
   }
 

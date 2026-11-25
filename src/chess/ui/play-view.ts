@@ -1,5 +1,5 @@
 import { ChessRules, START_FEN } from '../chess-rules';
-import { ALL_BOTS, BOT_CATEGORIES, getBotById, pickBotQuip } from '../data/bots';
+import { BOT_CATEGORIES, getBotById, pickBotQuip } from '../data/bots';
 import { detectOpeningRich } from '../data/openings-book';
 import { botEngine, evalEngine, getEloTierLabel } from '../engine';
 import { classifyPlayedMove, formatSignedEval, generateCoachComment } from '../evaluator';

@@ -30,6 +30,7 @@ npm run dev      # http://localhost:4321
 ```bash
 npm run build    # static output in dist/
 npm run preview
+npm run verify   # type check + lint + build (what CI runs)
 ```
 
 ## Docs

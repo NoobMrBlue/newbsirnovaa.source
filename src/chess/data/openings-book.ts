@@ -122,8 +122,8 @@ export function getExplorerMoves(rules: ChessRules): ExplorerMoveOption[] {
       }
     }
 
-    let eco = '';
-    let name = '';
+    let eco: string;
+    let name: string;
     if (Array.isArray(rawEntry)) {
       eco = rawEntry[0];
       name = rawEntry[1];

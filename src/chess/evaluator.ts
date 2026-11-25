@@ -369,7 +369,7 @@ export function computeCAPS(history: HistoryEntry[]): CapsSummary {
     const cls: Classification = entry.classification || 'good';
     counts[color][cls]++;
 
-    let moveAcc = 92;
+    let moveAcc: number;
     if (entry.epLoss !== undefined) {
       const lossPct = Math.max(0, entry.epLoss * 100);
       moveAcc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * lossPct) - 3.1669));
