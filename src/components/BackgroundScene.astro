@@ -44,10 +44,9 @@ const foliageShades = [
   </svg>
 </div>
 
-<!-- Generated tree line. The winter-* class names are historical: the scene
-  started as a winter tree line and now takes its colours from each theme. -->
-<div class="winter-scene" aria-hidden="true">
-  <svg class="winter-art" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" focusable="false">
+<!-- Generated tree line; its colours come from the active theme. -->
+<div class="tree-scene" aria-hidden="true">
+  <svg class="tree-scene-art" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" focusable="false">
     <defs>
       {trees.map(([id, tree]) => (
         <g id={id} class={`tree ${id}`}>
