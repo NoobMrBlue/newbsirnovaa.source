@@ -96,6 +96,14 @@ export const appState = {
   elo: 1200,
   playAs: 'w' as 'w' | 'b' | 'random',
   userColor: 'w' as Color,
+  /** Set while playing a room-code online game (see online.ts); null otherwise. */
+  online: null as null | {
+    code: string;
+    token: string;
+    color: Color;
+    status: 'waiting' | 'playing' | 'over';
+    drawOffer: Color | null;
+  },
   timeControlId: 'untimed',
   pvpWhiteName: 'Player 1',
   pvpBlackName: 'Player 2',

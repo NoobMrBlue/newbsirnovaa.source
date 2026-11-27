@@ -659,8 +659,14 @@ function onSquarePointerDown(ev: PointerEvent, vr: number, vc: number): void {
 
   const isBotPending = (appState.mode === 'bot' || appState.mode === 'coach' || appState.mode === 'drill') && appState.thinking;
 
+  // Online games: only your own pieces, only on your turn, and only once the opponent has joined.
+  const onlineBlocked =
+    appState.online !== null &&
+    (appState.online.status !== 'playing' || rulesCtx.turn !== appState.online.color);
+
   const canInteractPiece =
     piece &&
+    !onlineBlocked &&
     piece[0] === canMoveTurn &&
     ((isBotPending && appState.settings.premovesEnabled) || !isBotPending);
 

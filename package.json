@@ -17,6 +17,7 @@
     "verify": "npm run check && npm run lint && npm run build"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "astro": "^7.4.13"
   },
   "devDependencies": {

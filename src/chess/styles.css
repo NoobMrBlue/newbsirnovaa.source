@@ -3595,3 +3595,35 @@ kbd {
   font-weight: 700;
   color: #ffffff;
 }
+
+/* ---- Online play (room-code dialogs) ---- */
+.cc-online-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.cc-online-card {
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--bg-panel, #262421);
+  color: var(--text-primary, #fff);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+.cc-online-title { font-size: 20px; font-weight: 800; }
+.cc-online-sub { font-size: 13px; opacity: 0.75; }
+.cc-online-or { font-size: 12px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.08em; }
+.cc-online-row { display: flex; gap: 8px; justify-content: center; }
+.cc-online-row > button { flex: 1; }
+.cc-online-row .is-active { outline: 2px solid #81b64c; }
+.cc-online-code { font-size: 44px; font-weight: 800; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.cc-online-input { text-align: center; font-size: 24px; letter-spacing: 0.18em; }

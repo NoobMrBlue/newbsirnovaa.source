@@ -47,6 +47,7 @@ import {
   renderSoloPanel,
   renderVisionPanel,
 } from './ui/learn-view';
+import { leaveOnline, sendOnlineMove } from './online';
 import { openCreditsModal, openSettingsModal, openShareModal } from './ui/modals';
 import { hideFlyoutImmediately, initNavigation, syncNavRail } from './ui/nav';
 import {
@@ -106,6 +107,7 @@ export function syncPanel(): void {
 }
 
 export function navigateTo(route: RouteId): void {
+  leaveOnline();
   stopAllTimers();
   cancelEngines();
   hideFlyoutImmediately();
@@ -214,6 +216,10 @@ function registerHooks(): void {
       handleLessonAttempt(move);
     } else if (appState.mode === 'analysis') {
       handleAnalysisBranchMove(move);
+    } else if (appState.online) {
+      // Queue the send before committing so it always precedes a game-end report.
+      sendOnlineMove(move, appState.game.history.length);
+      commitStandardMove(move);
     } else {
       commitStandardMove(move);
     }

@@ -5,6 +5,7 @@ import { botEngine, evalEngine, getEloTierLabel } from '../engine';
 import { classifyPlayedMove, formatSignedEval, generateCoachComment } from '../evaluator';
 import { CLASSIFICATION_META, UI_ICONS } from '../icons';
 import { AVATAR_COACH, AVATAR_ENGINE, FIGURINE_SVG, renderPieceImg } from '../pieces';
+import { leaveOnline, onlineDrawAction, onlineDrawLabel, openOnlineDialog, reportOnlineEnd } from '../online';
 import { recordGameResult, saveGameToArchive } from '../storage';
 import { sound } from '../sound';
 import {
@@ -112,10 +113,18 @@ function renderPlayHubPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBo
         `
           )
           .join('')}
+        <button type="button" class="cc-hub-card" id="hub-play-online">
+          <span class="cc-hub-icon">${UI_ICONS.pvp}</span>
+          <span class="cc-hub-text">
+            <span class="cc-hub-title">Play Online</span>
+            <span class="cc-hub-sub">Play a friend anywhere with a private 6-digit room code</span>
+          </span>
+        </button>
       </div>
     </div>
   `;
 
+  document.getElementById('hub-play-online')?.addEventListener('click', openOnlineDialog);
   elBody.querySelectorAll<HTMLButtonElement>('[data-hub-route]').forEach((b) => {
     b.addEventListener('click', () => hooks.navigateTo(b.dataset.hubRoute as RouteId));
   });
@@ -358,6 +367,7 @@ function renderSetupPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBody
             <span>Auto-Flip Board Each Turn</span>
             <button type="button" class="cc-switch ${appState.settings.autoFlipPvp ? 'is-on' : ''}" id="setup-autoflip-toggle"></button>
           </div>
+          <button type="button" class="cc-btn-secondary" id="setup-play-online">Play a friend online with a 6-digit code</button>
         </div>
       `
       }
@@ -453,6 +463,8 @@ function renderSetupPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBody
   document.getElementById('setup-tab-bots')?.addEventListener('click', () => hooks.navigateTo('play-bots'));
   document.getElementById('setup-tab-coach')?.addEventListener('click', () => hooks.navigateTo('play-coach'));
   document.getElementById('setup-tab-pvp')?.addEventListener('click', () => hooks.navigateTo('play-pvp'));
+
+  document.getElementById('setup-play-online')?.addEventListener('click', openOnlineDialog);
 
   document.getElementById('toggle-options-drawer')?.addEventListener('click', () => {
     appState.botOptionsExpanded = !appState.botOptionsExpanded;
@@ -733,7 +745,7 @@ function renderPlayingPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBo
         </button>
         ${
           appState.mode === 'pvp' && appState.active
-            ? `<button type="button" class="cc-text-link" id="act-draw">${UI_ICONS.handshake}<span>Draw</span></button>`
+            ? `<button type="button" class="cc-text-link" id="act-draw">${UI_ICONS.handshake}<span>${appState.online ? onlineDrawLabel() : 'Draw'}</span></button>`
             : `<button type="button" class="cc-text-link" id="act-open-review">${UI_ICONS.review}<span>Review</span></button>`
         }
       </div>
@@ -763,10 +775,21 @@ function renderPlayingPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBo
   document.getElementById('act-undo')?.addEventListener('click', handleUndoClick);
   document.getElementById('act-hint')?.addEventListener('click', handleHintClick);
   document.getElementById('act-draw')?.addEventListener('click', () => {
+    if (appState.online) {
+      onlineDrawAction();
+      return;
+    }
     sound.drawOffer();
     finishMatch('draw', 'Mutual Agreement');
   });
-  document.getElementById('act-rematch')?.addEventListener('click', () => startGameFromSetup());
+  document.getElementById('act-rematch')?.addEventListener('click', () => {
+    if (appState.online) {
+      leaveOnline();
+      openOnlineDialog();
+      return;
+    }
+    startGameFromSetup();
+  });
   document.getElementById('act-review')?.addEventListener('click', () => hooks.navigateTo('train-review'));
   document.getElementById('act-open-review')?.addEventListener('click', () => hooks.navigateTo('train-review'));
   document.getElementById('act-open-analysis')?.addEventListener('click', () => {
@@ -776,6 +799,7 @@ function renderPlayingPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBo
     hooks.navigateTo('train-analysis');
   });
   document.getElementById('act-new-setup')?.addEventListener('click', () => {
+    leaveOnline();
     appState.phase = 'setup';
     appState.active = false;
     clearClockTimer();
@@ -950,7 +974,7 @@ export function commitStandardMove(move: Move): void {
     if (appState.variant === 'fogofwar') {
       appState.fogRevealReady = false;
     }
-    if (appState.settings.autoFlipPvp) {
+    if (appState.settings.autoFlipPvp && !appState.online) {
       appState.flipped = appState.game.turn === 'b';
     }
   }
@@ -1151,6 +1175,7 @@ export function finishMatch(winner: Color | 'draw', reason: string): void {
   appState.thinking = false;
   appState.premove = null;
   appState.resultOutcome = { winner, reason };
+  reportOnlineEnd(winner, reason);
   botEngine.cancel();
   clearClockTimer();
   sound.gameEnd();
@@ -1225,6 +1250,10 @@ export function finishMatch(winner: Color | 'draw', reason: string): void {
   if (winner === 'draw') {
     titleEl.textContent = 'Draw';
     headerEl.classList.add('is-draw');
+  } else if (appState.online) {
+    const won = winner === appState.online.color;
+    titleEl.textContent = won ? 'You Won!' : 'You Lost';
+    if (!won) headerEl.classList.add('is-loss');
   } else if (appState.mode === 'pvp') {
     titleEl.textContent = winner === 'w' ? `${appState.pvpWhiteName || 'White'} Won` : `${appState.pvpBlackName || 'Black'} Won`;
   } else if (winner === appState.userColor) {
@@ -1349,12 +1378,16 @@ function handleResignClick(): void {
     hooks.syncPanel();
     return;
   }
-  const loser: Color = appState.mode === 'pvp' ? appState.game.turn : appState.userColor;
+  const loser: Color = appState.online ? appState.online.color : appState.mode === 'pvp' ? appState.game.turn : appState.userColor;
   finishMatch(loser === 'w' ? 'b' : 'w', 'Resignation');
 }
 
 function handleUndoClick(): void {
   if (!appState.active || !appState.game.history.length) return;
+  if (appState.online) {
+    showToast('Takebacks are not available in online games.');
+    return;
+  }
   if (!appState.settings.allowTakebacks) {
     showToast('Takebacks are disabled in Settings.');
     return;
