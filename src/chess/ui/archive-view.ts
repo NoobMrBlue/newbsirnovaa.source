@@ -1,4 +1,5 @@
 import { UI_ICONS } from '../icons';
+import { getDisplayName } from '../online';
 import {
   clearGamesArchive,
   deleteArchivedGame,
@@ -150,12 +151,48 @@ export function renderArchivePage(container: HTMLElement): void {
   });
 }
 
+const RING_LEN = 2 * Math.PI * 52;
+
+function resultRing(wins: number, draws: number, losses: number): string {
+  const total = wins + draws + losses;
+  const parts = [
+    { n: wins, color: '#81b64c' },
+    { n: draws, color: '#8b8987' },
+    { n: losses, color: '#ca3431' },
+  ];
+  let offset = 0;
+  const arcs = parts
+    .filter((p) => p.n > 0)
+    .map((p) => {
+      const len = (p.n / total) * RING_LEN;
+      const arc = `<circle class="cc-st-arc" cx="70" cy="70" r="52" fill="none" stroke="${p.color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(RING_LEN - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+      offset += len;
+      return arc;
+    })
+    .join('');
+  return `<svg class="cc-st-ring" viewBox="0 0 140 140" role="img" aria-label="Win, draw and loss split">
+    <circle cx="70" cy="70" r="52" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="16" />
+    <g transform="rotate(-90 70 70)">${arcs}</g>
+  </svg>`;
+}
+
+function progressRow(label: string, done: number, total: number, color: string): string {
+  const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
+  return `
+    <div class="cc-st-prog">
+      <div class="cc-st-prog-head"><span>${label}</span><strong>${done}<em>/${total}</em></strong></div>
+      <div class="cc-st-bar"><span style="width:${pct}%;background:${color}"></span></div>
+    </div>`;
+}
+
 export function renderStatsProfilePage(container: HTMLElement): void {
   const s = appState.stats;
   const games = getGamesArchive();
   const winPct = s.gamesPlayed ? Math.round((s.wins / s.gamesPlayed) * 100) : 0;
-  const drawPct = s.gamesPlayed ? Math.round((s.draws / s.gamesPlayed) * 100) : 0;
-  const lossPct = Math.max(0, 100 - winPct - drawPct);
+  const rushBest = Math.max(s.rushBest3, s.rushBest5, s.rushBestSurvival);
+  const visionBest = Math.max(s.visionBestCoords, s.visionBestMoves, s.visionBestBoth);
+  const puzzleTotal = s.puzzleSolved + s.puzzleFailed;
+  const puzzleAcc = puzzleTotal ? Math.round((s.puzzleSolved / puzzleTotal) * 100) : 0;
 
   // Aggregate top played openings
   const openingMap = new Map<string, { name: string; count: number; wins: number }>();
@@ -169,83 +206,112 @@ export function renderStatsProfilePage(container: HTMLElement): void {
   const topOpenings = Array.from(openingMap.values())
     .sort((a, b) => b.count - a.count)
     .slice(0, 6);
+  const maxOpening = topOpenings[0]?.count ?? 1;
+
+  // Last ten results, newest first
+  const form = games.slice(0, 10).map((g) => (g.winner === 'draw' ? 'D' : g.winner === g.userColor ? 'W' : 'L'));
+
+  const tiles: { icon: keyof typeof UI_ICONS; label: string; value: string; sub: string; tone: string }[] = [
+    { icon: 'play', label: 'Games played', value: String(s.gamesPlayed), sub: `${s.wins}W · ${s.draws}D · ${s.losses}L`, tone: '#81b64c' },
+    { icon: 'puzzles', label: 'Puzzle rating', value: String(s.puzzleRating), sub: `Best streak ${s.bestPuzzleStreak}`, tone: '#e0a526' },
+    { icon: 'rush', label: 'Rush best', value: String(rushBest), sub: `3m ${s.rushBest3} · 5m ${s.rushBest5} · ∞ ${s.rushBestSurvival}`, tone: '#e58f2a' },
+    { icon: 'vision', label: 'Vision best', value: String(visionBest), sub: '30 second sprints', tone: '#4ba3eb' },
+  ];
 
   container.innerHTML = `
-    <div class="cc-page-shell">
-      <div class="cc-home-hero">
-        <div class="cc-home-profile">
+    <div class="cc-page-shell cc-st">
+      <header class="cc-st-hero cc-hm-rise" style="--i:0">
+        <div class="cc-st-hero-main">
+          <span class="cc-st-hero-icon">${UI_ICONS.brandPawn}</span>
           <div>
-            <div class="cc-home-eyebrow">Your progress</div>
-            <h1 class="cc-home-name">Stats</h1>
+            <div class="cc-hm-eyebrow">Your progress</div>
+            <h1 class="cc-st-title">Stats</h1>
+            <div class="cc-st-sub">Playing as <strong>${escapeHtml(getDisplayName())}</strong> · Adaptive bot Elo <strong>${s.adaptiveElo}</strong></div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="cc-btn-secondary" id="stats-export-json">Export JSON Backup</button>
-          <button type="button" class="cc-btn-secondary" id="stats-reset-btn">Reset All Stats</button>
+        <div class="cc-st-actions">
+          <button type="button" class="cc-btn-secondary" id="stats-export-json">Export backup</button>
+          <button type="button" class="cc-btn-secondary cc-st-danger" id="stats-reset-btn">Reset stats</button>
         </div>
+      </header>
+
+      <div class="cc-st-tiles">
+        ${tiles
+          .map(
+            (t, i) => `
+          <div class="cc-st-tile cc-hm-rise" style="--i:${i + 1};--tone:${t.tone}">
+            <span class="cc-st-tile-icon">${UI_ICONS[t.icon]}</span>
+            <div>
+              <div class="cc-st-tile-label">${t.label}</div>
+              <div class="cc-st-tile-value">${t.value}</div>
+              <div class="cc-st-tile-sub">${escapeHtml(t.sub)}</div>
+            </div>
+          </div>`
+          )
+          .join('')}
       </div>
 
-      <div class="cc-stats-cards">
-        <div class="cc-acc-card">
-          <div class="cc-section-label">Games Played</div>
-          <div class="cc-acc-val is-white">${s.gamesPlayed}</div>
-          <div class="cc-acc-est">${s.wins}W · ${s.draws}D · ${s.losses}L</div>
-        </div>
-        <div class="cc-acc-card">
-          <div class="cc-section-label">Puzzle Rating</div>
-          <div class="cc-acc-val is-white">${s.puzzleRating}</div>
-          <div class="cc-acc-est">Best Streak: ${s.bestPuzzleStreak}</div>
-        </div>
-        <div class="cc-acc-card">
-          <div class="cc-section-label">Puzzle Rush Best</div>
-          <div class="cc-acc-val is-black" style="border-color:#e58f2a;">${Math.max(s.rushBest3, s.rushBest5, s.rushBestSurvival)}</div>
-          <div class="cc-acc-est">3m:${s.rushBest3} · 5m:${s.rushBest5} · Surv:${s.rushBestSurvival}</div>
-        </div>
-        <div class="cc-acc-card">
-          <div class="cc-section-label">Vision Sprint Best</div>
-          <div class="cc-acc-val is-black" style="border-color:#4ba3eb;">${Math.max(s.visionBestCoords, s.visionBestMoves, s.visionBestBoth)}</div>
-          <div class="cc-acc-est">30s Coordinate Sprint</div>
-        </div>
+      <div class="cc-st-row">
+        <section class="cc-st-card cc-hm-rise" style="--i:5">
+          <h2>Results</h2>
+          <div class="cc-st-donut">
+            <div class="cc-st-ring-wrap">
+              ${resultRing(s.wins, s.draws, s.losses)}
+              <div class="cc-st-ring-center"><strong>${winPct}%</strong><span>win rate</span></div>
+            </div>
+            <ul class="cc-st-legend">
+              <li><i style="background:#81b64c"></i>Wins<b>${s.wins}</b></li>
+              <li><i style="background:#8b8987"></i>Draws<b>${s.draws}</b></li>
+              <li><i style="background:#ca3431"></i>Losses<b>${s.losses}</b></li>
+            </ul>
+          </div>
+          <div class="cc-st-formrow">
+            <span class="cc-st-formlabel">Recent form</span>
+            ${
+              form.length
+                ? `<span class="cc-st-form">${form.map((f) => `<i class="is-${f}" title="${f === 'W' ? 'Win' : f === 'D' ? 'Draw' : 'Loss'}">${f}</i>`).join('')}</span>`
+                : '<span class="cc-st-muted">No games yet</span>'
+            }
+          </div>
+        </section>
+
+        <section class="cc-st-card cc-hm-rise" style="--i:6">
+          <h2>Training progress</h2>
+          <div class="cc-st-progs">
+            ${progressRow('Lessons', s.completedLessons.length, 15, '#4ba3eb')}
+            ${progressRow('Drills', s.completedDrills.length, 20, '#81b64c')}
+            ${progressRow('Solo levels', s.completedSolo.length, 20, '#e58f2a')}
+          </div>
+          <div class="cc-st-mini">
+            <div><strong>${s.puzzleSolved}</strong><span>puzzles solved</span></div>
+            <div><strong>${puzzleAcc}%</strong><span>puzzle accuracy</span></div>
+            <div><strong>${s.dailySolvedDates.length}</strong><span>daily puzzles</span></div>
+          </div>
+        </section>
       </div>
 
-      <div class="cc-rules-grid">
-        <div class="cc-opening-fullcard">
-          <h3 style="margin:0;font-size:15px;color:#fff;">Match Result Breakdown</h3>
-          <div class="cc-wdl-bar" style="height:14px;">
-            <div style="width:${winPct}%;background:#81b64c;" title="Wins ${winPct}%"></div>
-            <div style="width:${drawPct}%;background:#7c7a77;" title="Draws ${drawPct}%"></div>
-            <div style="width:${lossPct}%;background:#ca3431;" title="Losses ${lossPct}%"></div>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:#c7c6c2;font-weight:700;">
-            <span style="color:#81b64c;">Wins ${winPct}%</span>
-            <span>Draws ${drawPct}%</span>
-            <span style="color:#ff7769;">Losses ${lossPct}%</span>
-          </div>
-          <div style="font-size:12.5px;color:#9e9d9a;">
-            Training Progress: <strong>${s.completedLessons.length}/15</strong> Lessons · <strong>${s.completedDrills.length}/20</strong> Drills · <strong>${s.completedSolo.length}/20</strong> Solo Levels · Adaptive Bot Elo: <strong>${s.adaptiveElo}</strong>
-          </div>
-        </div>
-
-        <div class="cc-opening-fullcard">
-          <h3 style="margin:0;font-size:15px;color:#fff;">Most Played Openings</h3>
-          ${
-            topOpenings.length === 0
-              ? `<div style="font-size:12.5px;color:#8b8987;">Play a few games to populate your opening repertoire insights.</div>`
-              : `<div style="display:flex;flex-direction:column;gap:6px;">
-                  ${topOpenings
-                    .map(
-                      (o) => `
-                    <div style="display:flex;justify-content:space-between;font-size:12.5px;padding:6px 8px;background:#262522;border-radius:4px;">
-                      <span style="color:#fff;font-weight:600;">${escapeHtml(o.name)}</span>
-                      <span style="color:#a3d160;font-weight:700;">${o.count} games (${Math.round((o.wins / o.count) * 100)}% W)</span>
+      <section class="cc-st-card cc-hm-rise" style="--i:7">
+        <h2>Most played openings</h2>
+        ${
+          topOpenings.length === 0
+            ? `<div class="cc-st-empty">${UI_ICONS.news}<span>Play a few games and your favourite openings show up here.</span></div>`
+            : `<div class="cc-st-openings">
+                ${topOpenings
+                  .map((o) => {
+                    const wr = Math.round((o.wins / o.count) * 100);
+                    return `
+                  <div class="cc-st-opening">
+                    <div class="cc-st-opening-head">
+                      <span>${escapeHtml(o.name)}</span>
+                      <b>${o.count} game${o.count === 1 ? '' : 's'} · ${wr}% W</b>
                     </div>
-                  `
-                    )
-                    .join('')}
-                </div>`
-          }
-        </div>
-      </div>
+                    <div class="cc-st-bar"><span style="width:${Math.max(6, Math.round((o.count / maxOpening) * 100))}%"></span></div>
+                  </div>`;
+                  })
+                  .join('')}
+              </div>`
+        }
+      </section>
     </div>
   `;
 
@@ -260,7 +326,19 @@ export function renderStatsProfilePage(container: HTMLElement): void {
     URL.revokeObjectURL(url);
   });
 
-  document.getElementById('stats-reset-btn')?.addEventListener('click', () => {
+  // Two clicks to reset, so a stray tap can't wipe everything.
+  const resetBtn = document.getElementById('stats-reset-btn');
+  let resetArmed: number | undefined;
+  resetBtn?.addEventListener('click', () => {
+    if (resetArmed === undefined) {
+      resetBtn.textContent = 'Click again to confirm';
+      resetArmed = window.setTimeout(() => {
+        resetBtn.textContent = 'Reset stats';
+        resetArmed = undefined;
+      }, 3000);
+      return;
+    }
+    window.clearTimeout(resetArmed);
     persistStats(resetAllProgress());
     showToast('Local stats & archive reset.');
     renderStatsProfilePage(container);
