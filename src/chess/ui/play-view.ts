@@ -101,6 +101,13 @@ function renderPlayHubPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBo
   elBody.innerHTML = `
     <div class="cc-panel-scroll">
       <div class="cc-hub-list">
+        <button type="button" class="cc-hub-card is-featured" id="hub-play-online">
+          <span class="cc-hub-icon">${UI_ICONS.pvp}</span>
+          <span class="cc-hub-text">
+            <span class="cc-hub-title">Play Online</span>
+            <span class="cc-hub-sub">Play a friend anywhere with a 6-digit code</span>
+          </span>
+        </button>
         ${cards
           .map(
             (c) => `
@@ -114,13 +121,6 @@ function renderPlayHubPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBo
         `
           )
           .join('')}
-        <button type="button" class="cc-hub-card" id="hub-play-online">
-          <span class="cc-hub-icon">${UI_ICONS.pvp}</span>
-          <span class="cc-hub-text">
-            <span class="cc-hub-title">Play Online</span>
-            <span class="cc-hub-sub">Play a friend anywhere with a private 6-digit room code</span>
-          </span>
-        </button>
       </div>
     </div>
   `;

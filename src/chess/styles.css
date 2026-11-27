@@ -159,6 +159,11 @@ button {
   max-height: 24px;
 }
 
+.cc-rail .cc-brand img.cc-official-icon {
+  max-width: none;
+  max-height: none;
+}
+
 .cc-brand {
   display: flex;
   align-items: center;
@@ -170,12 +175,22 @@ button {
   color: #ffffff;
 }
 
+.cc-brand {
+  position: relative;
+}
+
+/* The pawn sits behind the "C" of the wordmark. */
 .cc-brand-icon {
-  width: 22px;
-  height: 28px;
-  flex-shrink: 0;
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 36px;
+  height: 44px;
+  transform: translateY(-56%);
+  z-index: 0;
+  pointer-events: none;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
 }
 
@@ -188,6 +203,10 @@ button {
 }
 
 .cc-brand-text {
+  position: relative;
+  z-index: 1;
+  margin-left: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   font-family: 'Rubik', 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 700;
   font-size: 19px;
@@ -2221,6 +2240,14 @@ button {
     padding: 0;
   }
 
+  /* Collapsed rail: the wordmark is hidden, so the pawn stands on its own. */
+  .cc-brand-icon {
+    position: static;
+    transform: none;
+    width: 22px;
+    height: 28px;
+  }
+
   .cc-meta-link {
     padding-left: 0;
     padding-right: 0;
@@ -3710,3 +3737,23 @@ kbd {
 .cc-online-name { font-size: 13px; opacity: 0.9; }
 .cc-online-name strong { color: #a7d26f; }
 .cc-online-name .cc-text-link { margin-left: 6px; font-size: 12px; }
+
+/* ---- Play hub: roomier cards with a big icon, bold title and soft subtitle ---- */
+.cc-hub-list { gap: 10px; }
+.cc-hub-card {
+  gap: 16px;
+  min-height: 78px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: #2b2a27;
+  border-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+.cc-hub-card:hover { background: #343330; transform: translateY(-1px); }
+.cc-hub-card.is-featured { border-color: rgba(129, 182, 76, 0.55); background: linear-gradient(160deg, rgba(129, 182, 76, 0.16), #2b2a27 65%); }
+.cc-hub-icon { width: 48px; height: 48px; }
+.cc-hub-icon svg, .cc-hub-icon img { width: 44px; height: 44px; }
+.cc-hub-text { gap: 3px; min-width: 0; }
+.cc-hub-title { font-size: 17px; font-weight: 800; color: #fff; line-height: 1.2; }
+.cc-hub-sub { font-size: 13px; line-height: 1.35; color: #a5a4a1; }
+@media (prefers-reduced-motion: reduce) { .cc-hub-card { transition: none; } .cc-hub-card:hover { transform: none; } }
