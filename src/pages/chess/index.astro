@@ -294,6 +294,23 @@ const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-im
     </div>
   </div>
 
+  <!-- Apology / Thank-you Modal (shown once per visitor) -->
+  <div class="cc-modal-backdrop is-hidden" id="notice-modal">
+    <div class="cc-modal" role="dialog" aria-modal="true" aria-labelledby="notice-modal-title">
+      <div class="cc-modal-head">
+        <span id="notice-modal-title">We're back!</span>
+        <button type="button" class="cc-icon-mini" id="notice-close-btn" aria-label="Close">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="cc-modal-body">
+        <p>We apologize for it getting banned. It's back up now!</p>
+        <p>Thank you to everyone who found out about this and played it.</p>
+        <button type="button" class="cc-btn-primary" id="notice-ok-btn">Let's play</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="cc-toast is-hidden" id="toast"></div>
 

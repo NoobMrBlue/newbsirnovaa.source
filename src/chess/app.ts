@@ -300,7 +300,11 @@ function bindGlobalEvents(): void {
   document.getElementById('board-gear-btn')?.addEventListener('click', openSettingsModal);
   document.getElementById('rail-credits-btn')?.addEventListener('click', openCreditsModal);
 
-  ['settings', 'credits', 'share'].forEach((name) => {
+  document.getElementById('notice-ok-btn')?.addEventListener('click', () => {
+    document.getElementById('notice-modal')?.classList.add('is-hidden');
+  });
+
+  ['settings', 'credits', 'share', 'notice'].forEach((name) => {
     document.getElementById(`${name}-close-btn`)?.addEventListener('click', () => {
       document.getElementById(`${name}-modal`)?.classList.add('is-hidden');
     });
@@ -328,6 +332,7 @@ function bindGlobalEvents(): void {
       document.getElementById('settings-modal')?.classList.add('is-hidden');
       document.getElementById('credits-modal')?.classList.add('is-hidden');
       document.getElementById('share-modal')?.classList.add('is-hidden');
+      document.getElementById('notice-modal')?.classList.add('is-hidden');
       document.getElementById('promo-backdrop')?.classList.add('is-hidden');
       appState.pendingPromo = null;
     } else if (ev.key === 'ArrowLeft') {
@@ -370,6 +375,19 @@ function bootstrap(): void {
   });
   botEngine.warmUp().catch(() => {});
   void sound;
+  showBackOnlineNotice();
+}
+
+// One-time apology / thank-you popup after the site's ban and restoration.
+function showBackOnlineNotice(): void {
+  const key = 'chessnova-back-notice-v1';
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+  } catch {
+    // Storage unavailable: show the notice anyway.
+  }
+  document.getElementById('notice-modal')?.classList.remove('is-hidden');
 }
 
 if (document.readyState === 'loading') {
