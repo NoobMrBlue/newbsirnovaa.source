@@ -6,6 +6,7 @@ import { classifyPlayedMove, formatSignedEval, generateCoachComment } from '../e
 import { CLASSIFICATION_META, UI_ICONS } from '../icons';
 import { AVATAR_COACH, AVATAR_ENGINE, FIGURINE_SVG, renderPieceImg } from '../pieces';
 import { renderGameOverHighlights } from './game-highlights';
+import { runNextPremove } from './premoves';
 import { leaveOnline, onlineDrawAction, onlineDrawLabel, openOnlineDialog, reportOnlineEnd } from '../online';
 import { recordGameResult, saveGameToArchive } from '../storage';
 import { sound } from '../sound';
@@ -811,7 +812,7 @@ export function startGameFromSetup(customStartFen?: string): void {
   appState.active = true;
   appState.thinking = false;
   appState.resultOutcome = null;
-  appState.premove = null;
+  appState.premoves = [];
   appState.hintUci = null;
   appState.threatUci = null;
   appState.pendingPromo = null;
@@ -1110,30 +1111,13 @@ export async function triggerBotMove(session: number): Promise<void> {
 
   commitStandardMove(move);
 
-  if (appState.active && appState.premove && appState.game.turn === appState.userColor) {
-    const pm = appState.premove;
-    appState.premove = null;
-    const candidates = appState.game
-      .legalMoves(appState.userColor)
-      .filter((m) => m.from.r === pm.from.r && m.from.c === pm.from.c && m.to.r === pm.to.r && m.to.c === pm.to.c);
-
-    if (candidates.length > 0) {
-      const chosen = candidates.find((m) => m.promotion === 'Q') || candidates[0];
-      window.setTimeout(() => {
-        if (session === appState.gameSessionId && appState.active) {
-          commitStandardMove(chosen);
-        }
-      }, 90);
-    } else {
-      hooks.renderBoard();
-    }
-  }
+  runNextPremove(appState.userColor, () => session === appState.gameSessionId);
 }
 
 export function finishMatch(winner: Color | 'draw', reason: string): void {
   appState.active = false;
   appState.thinking = false;
-  appState.premove = null;
+  appState.premoves = [];
   appState.resultOutcome = { winner, reason };
   reportOnlineEnd(winner, reason);
   botEngine.cancel();
@@ -1357,7 +1341,7 @@ function handleUndoClick(): void {
   appState.gameSessionId++;
   botEngine.cancel();
   appState.thinking = false;
-  appState.premove = null;
+  appState.premoves = [];
   appState.hintUci = null;
   appState.threatUci = null;
   appState.selected = null;

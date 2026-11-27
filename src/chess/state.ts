@@ -131,7 +131,8 @@ export const appState = {
   lowWarnedW: false,
   lowWarnedB: false,
 
-  premove: null as { from: Square; to: Square } | null,
+  /** Queued premoves, played one per turn in order (see ui/premoves.ts). */
+  premoves: [] as { from: Square; to: Square }[],
   hintUci: null as string | null,
   threatUci: null as string | null,
   pendingPromo: null as Move[] | null,

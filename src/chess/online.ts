@@ -4,6 +4,7 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './online-config';
 import { sound } from './sound';
 import { appState, escapeHtml, hooks, showToast } from './state';
 import type { Color, Move } from './types';
+import { runNextPremove } from './ui/premoves';
 import { commitStandardMove, finishMatch, startGameFromSetup } from './ui/play-view';
 
 /**
@@ -281,7 +282,15 @@ function applyRow(row: RoomRow): void {
     sound.drawOffer();
     showToast('Your opponent offered a draw. Use the Draw button to accept.');
   }
+  runPremove();
   hooks.syncPanel();
+}
+
+/** Play the next queued premove once it is our turn (see ui/premoves.ts). */
+function runPremove(): void {
+  const o = appState.online;
+  if (!o || o.status !== 'playing') return;
+  runNextPremove(o.color, () => appState.online === o);
 }
 
 // ---------------------------------------------------------------------------

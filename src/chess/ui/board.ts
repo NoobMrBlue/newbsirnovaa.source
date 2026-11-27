@@ -9,8 +9,10 @@ import {
   formatClock,
   getTimeControl,
   hooks,
+  showToast,
   uciToSquares,
 } from '../state';
+import { cancelPremovesFrom, MAX_PREMOVES, queuePremoveMove, virtualBoard } from './premoves';
 import { sound } from '../sound';
 import type { Arrow } from '../state';
 import type { Color, HistoryEntry, Move, PieceCode, PieceSetId, Square } from '../types';
@@ -193,6 +195,8 @@ export function renderBoard(): void {
     }
   }
 
+  const premoveBoard = appState.premoves.length ? virtualBoard() : null;
+
   for (let vr = 0; vr < 8; vr++) {
     for (let vc = 0; vc < 8; vc++) {
       const r = appState.flipped ? 7 - vr : vr;
@@ -224,12 +228,12 @@ export function renderBoard(): void {
         cls.push('is-check');
       }
 
-      if (
+      const premoveHere =
         viewed.isLive &&
-        appState.premove &&
-        ((appState.premove.from.r === r && appState.premove.from.c === c) ||
-          (appState.premove.to.r === r && appState.premove.to.c === c))
-      ) {
+        appState.premoves.some(
+          (pm) => (pm.from.r === r && pm.from.c === c) || (pm.to.r === r && pm.to.c === c)
+        );
+      if (premoveHere) {
         cls.push('is-premove');
       }
 
@@ -279,6 +283,12 @@ export function renderBoard(): void {
         if (match) {
           inner += match.captured ? '<div class="cc-capture-ring"></div>' : '<div class="cc-move-dot"></div>';
         }
+      }
+
+      // Ghost of each premoved piece on its destination square.
+      if (viewed.isLive && premoveBoard && appState.premoves.some((pm) => pm.to.r === r && pm.to.c === c)) {
+        const ghost = premoveBoard[r][c];
+        if (ghost) inner += `<div class="cc-premove-ghost">${renderPieceImg(ghost, s.pieceSet)}</div>`;
       }
 
       sq.innerHTML = inner;
@@ -585,6 +595,12 @@ function onSquarePointerDown(ev: PointerEvent, vr: number, vc: number): void {
   const c = appState.flipped ? 7 - vc : vc;
 
   if (ev.button === 2) {
+    // Right-click cancels every queued premove, like chess.com.
+    if (appState.premoves.length) {
+      appState.premoves = [];
+      renderBoard();
+      return;
+    }
     appState.rightDragStart = { r, c };
     window.addEventListener('pointerup', onRightPointerUp, { once: true });
     return;
@@ -646,9 +662,12 @@ function onSquarePointerDown(ev: PointerEvent, vr: number, vc: number): void {
   const rulesCtx = getActiveInteractionRules();
   if (!rulesCtx.allowInteraction) return;
 
-  const piece = rulesCtx.board[r][c];
-  const canMoveTurn =
-    appState.mode === 'pvp' ||
+  const premoving = isOpponentPending() && appState.settings.premovesEnabled;
+  // While premoving you pick up pieces from the board as it will look after your queued moves.
+  const piece = premoving ? virtualBoard(rulesCtx.board)[r][c] : rulesCtx.board[r][c];
+  const canMoveTurn = appState.online
+    ? appState.online.color
+    : appState.mode === 'pvp' ||
     appState.mode === 'analysis' ||
     appState.mode === 'puzzle' ||
     appState.mode === 'rush' ||
@@ -657,12 +676,11 @@ function onSquarePointerDown(ev: PointerEvent, vr: number, vc: number): void {
       ? rulesCtx.turn
       : appState.userColor;
 
-  const isBotPending = (appState.mode === 'bot' || appState.mode === 'coach' || appState.mode === 'drill') && appState.thinking;
+  const isBotPending = isOpponentPending();
 
-  // Online games: only your own pieces, only on your turn, and only once the opponent has joined.
-  const onlineBlocked =
-    appState.online !== null &&
-    (appState.online.status !== 'playing' || rulesCtx.turn !== appState.online.color);
+  // Online games: you can only pick up your own pieces, and only once the opponent has joined.
+  // On their turn you may still pick one up to queue a premove (handled by isBotPending below).
+  const onlineBlocked = appState.online !== null && appState.online.status !== 'playing';
 
   const canInteractPiece =
     piece &&
@@ -899,7 +917,7 @@ function onDragEnd(ev: PointerEvent): void {
         return;
       }
 
-      if ((appState.mode === 'bot' || appState.mode === 'coach' || appState.mode === 'drill') && appState.thinking && appState.settings.premovesEnabled) {
+      if (isOpponentPending() && appState.settings.premovesEnabled) {
         queuePremove(ctx.from, { r: tr, c: tc });
         return;
       }
@@ -920,18 +938,17 @@ function onDragEnd(ev: PointerEvent): void {
 }
 
 function handleSquareTap(r: number, c: number): void {
-  const isBotPending =
-    (appState.mode === 'bot' || appState.mode === 'coach' || appState.mode === 'drill') &&
-    appState.thinking &&
-    appState.settings.premovesEnabled;
+  const isBotPending = isOpponentPending() && appState.settings.premovesEnabled;
 
   if (isBotPending) {
     if (appState.selected && (appState.selected.r !== r || appState.selected.c !== c)) {
       queuePremove(appState.selected, { r, c });
       return;
     }
+    // Tapping a premove's destination again takes it (and any later ones) back.
+    cancelPremovesFrom({ r, c });
     appState.selected = null;
-    appState.premove = null;
+    appState.legalForSelected = [];
     renderBoard();
     return;
   }
@@ -953,11 +970,20 @@ function handleSquareTap(r: number, c: number): void {
   renderBoard();
 }
 
+/** True while it is the opponent's turn (a bot still thinking, or the other player online). */
+function isOpponentPending(): boolean {
+  const o = appState.online;
+  if (o) return appState.active && o.status === 'playing' && appState.game.turn !== o.color;
+  return (appState.mode === 'bot' || appState.mode === 'coach' || appState.mode === 'drill') && appState.thinking;
+}
+
 function queuePremove(from: Square, to: Square): void {
-  appState.premove = { from, to };
+  const color = appState.online ? appState.online.color : appState.userColor;
+  const result = queuePremoveMove(from, to, color);
   appState.selected = null;
   appState.legalForSelected = [];
-  sound.premove();
+  if (result === 'queued') sound.premove();
+  else if (result === 'full') showToast(`You can queue up to ${MAX_PREMOVES} premoves.`);
   renderBoard();
 }
 
