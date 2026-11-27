@@ -140,7 +140,7 @@ To use a photo instead, put it in `public/` and replace the generated SVG block 
 
 ## Chess.nova
 
-A chess suite that runs entirely in the browser, with no backend.
+A chess suite that runs in the browser. Everything works offline except **online 1v1**, which uses a small hosted Supabase database (see [Online play](#online-play) below).
 
 - **Route:** `/chess/`, served by `src/pages/chess/index.astro`. That file holds the page markup and imports `src/chess/styles.css`.
 - **App code:** `src/chess/`, plain TypeScript with no framework.
@@ -150,7 +150,10 @@ A chess suite that runs entirely in the browser, with no backend.
 | App entry and state | `app.ts`, `state.ts`, `storage.ts` |
 | Rules and evaluation | `chess-rules.ts`, `evaluator.ts` |
 | Engine | `engine.ts`, a UCI Web Worker wrapper around Stockfish 19 (`public/chess/engine/`) |
-| Views | `ui/` (home, play, puzzles, learn, analysis, archive, nav, modals, board) |
+| Views | `ui/` (home, play, puzzles, learn, analysis, archive/stats, nav, modals, board) |
+| Online play | `online.ts`, `online-config.ts` (see [Online play](#online-play)) |
+| Premoves | `ui/premoves.ts` (queue of up to five, ghost pieces, cancel rules) |
+| Game-over summary | `ui/game-highlights.ts` (best move types plus the worst mistake) |
 | Content | `data/` (bots, drills, lessons, openings book, puzzles loader, reference) |
 | Assets | `pieces.ts`, `icons.ts`, `sound.ts` |
 
@@ -162,6 +165,18 @@ Notes:
 - The page title is set in `src/pages/chess/index.astro`.
 - Layout follows chess.com's board layout: the metrics (`--rail-w`, `--bar-h`, gaps, panel 300–500px) are CSS variables at the top of `src/chess/styles.css`. The board is rounded down to a multiple of 8px so squares are whole pixels. Breakpoints are 60em (stacked mobile layout with a menu drawer below it) and 75em (icon-only rail between the two).
 - Because the chess page is an Astro page (not a file in `public/`), `/chess/` resolves in `npm run dev` as well as in production.
+- `/chess/` opens on the home dashboard (`ui/home-view.ts`). Add a line to the `WHATS_NEW` array at the top of that file when something ships; it feeds the "What's new" card.
+- There is no player profile. Games show "You", and online games use a generated display name (`Brave-Knight-2341`) kept in `sessionStorage`.
+
+### Online play
+
+Two players meet through a private 6-digit room code. One creates a room, the other types the code. There are no accounts and no matchmaking.
+
+- **Backend:** a Supabase project. Browsers talk to it directly with the public publishable key in `src/chess/online-config.ts` (safe to ship; access is limited by row-level security and the database functions, not by the key). To use your own project, create one, run [`online-schema.sql`](online-schema.sql) in its SQL editor, and update the URL and key in `online-config.ts`.
+- **Data model:** a `rooms` table (moves as UCI strings, status, result, draw offer, player names) that clients can read, and a `room_seats` table holding each player's secret seat token with no policies, so it is unreachable from the browser. All writes go through `security definer` functions: `create_room`, `join_room`, `make_move`, `end_game` and `draw_action`. They check seats and turn order.
+- **Sync:** `online.ts` subscribes to realtime changes on the room and also polls every three seconds as a fallback. `supabase-js` is loaded on demand, so it costs nothing until someone plays online.
+- **Seats:** each tab keeps its seat token and name in `sessionStorage`, so a refresh can resume the game. Closing the tab loses the seat.
+- **Limits:** untimed, standard chess only. Moves are checked for turn order but not for legality on the server, so a modified browser could cheat. That is fine for games between friends. Rooms older than a day are deleted when someone creates a new one. Free Supabase projects pause after about a week of inactivity.
 
 ## Deployment
 
@@ -174,6 +189,8 @@ Cloudflare Pages settings:
 - **Build output directory:** `dist`
 
 `public/_headers` adds security headers (`nosniff`, strict referrer policy, frame denial, restricted permissions), a report-only Content-Security-Policy, and caching rules: a year for hashed `/_astro/*` files and fonts, a week for videos and chess assets.
+
+The CSP's `connect-src` allows `https://*.supabase.co` and `wss://*.supabase.co` for online play. If you point `online-config.ts` at a different host, update it too.
 
 These headers only apply on Cloudflare Pages, not in `npm run dev` or `npm run preview`. The CSP is report-only, so it logs violations in the browser console without blocking anything. Once the live site shows no violations, rename the header to `Content-Security-Policy` to enforce it.
 

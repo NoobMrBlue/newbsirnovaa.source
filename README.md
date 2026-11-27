@@ -16,7 +16,8 @@
 
 - 🌲 **Portfolio** with a side menu rail, switchable Default / Autumn / Midnight themes, and showcase video cards
 - ♟️ **Chess.nova** at `/chess/`: play bots, solve puzzles, learn openings, and review games, powered by Stockfish in the browser
-- ⚡ **Static and fast**: no server runtime, self-hosted fonts, deployed on Cloudflare Pages
+- 🌐 **Online 1v1** by private 6-digit room code: no accounts, no matchmaking, with premoves and a post-game move summary
+- ⚡ **Static and fast**: no server runtime of our own, self-hosted fonts, deployed on Cloudflare Pages (online play talks to a hosted Supabase database from the browser)
 
 ## Quick start
 
