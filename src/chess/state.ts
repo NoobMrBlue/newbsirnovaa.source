@@ -81,8 +81,8 @@ export interface VariationBranch {
 }
 
 export const appState = {
-  route: 'play-bots' as RouteId,
-  nav: 'play' as NavSection,
+  route: 'home' as RouteId,
+  nav: 'home' as NavSection,
   phase: 'setup' as 'setup' | 'playing',
   mode: 'bot' as GameMode,
   variant: 'standard' as GameVariant,

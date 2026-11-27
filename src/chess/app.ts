@@ -382,7 +382,7 @@ function bootstrap(): void {
   syncPlayerBars();
   syncClocks();
   syncEvalBar();
-  syncPanel();
+  navigateTo(appState.route);
 
   evalEngine.warmUp().catch(() => {
     showToast('Engine loading delayed — retrying on first move.');
