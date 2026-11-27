@@ -230,14 +230,6 @@ export interface SavedGame {
   pgn: string;
 }
 
-export type AvatarId = 'user' | 'white' | 'black' | 'coach' | 'engine';
-
-export interface PlayerProfile {
-  name: string;
-  avatar: AvatarId;
-  createdAt: string;
-}
-
 export interface UserStats {
   gamesPlayed: number;
   wins: number;

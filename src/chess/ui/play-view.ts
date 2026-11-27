@@ -1,10 +1,11 @@
 import { ChessRules, START_FEN } from '../chess-rules';
-import { BOT_CATEGORIES, getBotById, pickBotQuip } from '../data/bots';
+import { getBotById, pickBotQuip } from '../data/bots';
 import { detectOpeningRich } from '../data/openings-book';
 import { botEngine, evalEngine, getEloTierLabel } from '../engine';
 import { classifyPlayedMove, formatSignedEval, generateCoachComment } from '../evaluator';
 import { CLASSIFICATION_META, UI_ICONS } from '../icons';
 import { AVATAR_COACH, AVATAR_ENGINE, FIGURINE_SVG, renderPieceImg } from '../pieces';
+import { renderGameOverHighlights } from './game-highlights';
 import { leaveOnline, onlineDrawAction, onlineDrawLabel, openOnlineDialog, reportOnlineEnd } from '../online';
 import { recordGameResult, saveGameToArchive } from '../storage';
 import { sound } from '../sound';
@@ -228,6 +229,8 @@ function renderSetupPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBody
   const isCoach = appState.route === 'play-coach';
   const isPvp = appState.route === 'play-pvp';
   appState.mode = isCoach ? 'coach' : isPvp ? 'pvp' : 'bot';
+  const isMain = !isCoach && !isPvp;
+  if (isMain) appState.selectedBotId = 'custom';
 
   const bot = getBotById(appState.selectedBotId);
   if (bot && bot.isAdaptive) {
@@ -235,7 +238,7 @@ function renderSetupPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBody
   }
 
   elTitleIcon.innerHTML = isCoach ? UI_ICONS.coach : isPvp ? UI_ICONS.pvp : UI_ICONS.cpu;
-  elTitle.textContent = isCoach ? 'Play Coach' : isPvp ? '1v1 Pass & Play' : 'Play Bots';
+  elTitle.textContent = isCoach ? 'Play Coach' : isPvp ? '1v1 Pass & Play' : 'Play Chess';
 
   const tier = getEloTierLabel(appState.elo);
   const pct = (((appState.elo - 250) / (3200 - 250)) * 100).toFixed(1);
@@ -249,29 +252,42 @@ function renderSetupPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBody
 
   const pSet = appState.settings.pieceSet;
 
+  const friendSection = isMain
+    ? `
+      <section class="cc-play-section cc-play-friend">
+        <div class="cc-play-kicker">Play a friend</div>
+        <div class="cc-play-friend-title">1v1 Online</div>
+        <p class="cc-play-friend-sub">Share a 6-digit code and play anyone, anywhere. No account, no link to send.</p>
+        <button type="button" class="cc-btn-primary cc-play-online-btn" id="setup-online-primary">
+          ${UI_ICONS.pvp}<span>Play online with a code</span>
+        </button>
+        <button type="button" class="cc-text-link cc-play-local-link" id="setup-local-pvp">Or pass &amp; play on this device</button>
+      </section>
+      <div class="cc-play-divider" role="separator"></div>
+      <section class="cc-play-section cc-play-computer">
+        <div class="cc-play-kicker">Play the computer</div>
+    `
+    : '';
+  const friendClose = isMain ? '</section>' : '';
+  const backLink = isPvp
+    ? `<button type="button" class="cc-text-link" id="setup-back" style="align-self:flex-start;">&larr; Back</button>`
+    : '';
+
   elBody.innerHTML = `
-    <div class="cc-coach-row">
-      <div class="cc-coach-avatar">${isCoach ? AVATAR_COACH : bot ? bot.avatarSvg : AVATAR_ENGINE}</div>
+    ${
+      isCoach || isPvp
+        ? `<div class="cc-coach-row">
+      <div class="cc-coach-avatar">${isCoach ? AVATAR_COACH : AVATAR_ENGINE}</div>
       <div class="cc-speech-bubble">
         <div class="cc-coach-text">${escapeHtml(coachMsg)}</div>
       </div>
-    </div>
+    </div>`
+        : ''
+    }
 
     <div class="cc-panel-scroll">
-      <div class="cc-mode-tabs-3">
-        <button type="button" class="cc-mode-tab ${!isCoach && !isPvp ? 'is-active' : ''}" id="setup-tab-bots">
-          ${UI_ICONS.cpu}
-          <span>Bots</span>
-        </button>
-        <button type="button" class="cc-mode-tab ${isCoach ? 'is-active' : ''}" id="setup-tab-coach">
-          ${UI_ICONS.coach}
-          <span>Coach</span>
-        </button>
-        <button type="button" class="cc-mode-tab ${isPvp ? 'is-active' : ''}" id="setup-tab-pvp">
-          ${UI_ICONS.pvp}
-          <span>1v1</span>
-        </button>
-      </div>
+      ${backLink}
+      ${friendSection}
 
       ${
         !isPvp
@@ -296,44 +312,6 @@ function renderSetupPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBody
               .join('')}
           </div>
         </div>
-
-        ${
-          !isCoach
-            ? `
-          <div class="cc-bot-categories">
-            ${BOT_CATEGORIES.map((cat) => {
-              const isOpen = appState.expandedBotCategory === cat.id;
-              return `
-                <div class="cc-bot-cat ${isOpen ? 'is-open' : ''}">
-                  <button type="button" class="cc-bot-cat-head" data-toggle-cat="${cat.id}">
-                    <span>${escapeHtml(cat.label)}</span>
-                    <span class="cc-bot-cat-count">${cat.bots.length} bots ${isOpen ? UI_ICONS.chevronDown : UI_ICONS.chevronRight}</span>
-                  </button>
-                  ${
-                    isOpen
-                      ? `<div class="cc-bot-grid">
-                          ${cat.bots
-                            .map((b) => {
-                              const effElo = b.isAdaptive ? appState.stats.adaptiveElo : b.elo;
-                              return `
-                                <button type="button" class="cc-bot-tile ${appState.selectedBotId === b.id ? 'is-active' : ''}" data-pick-bot="${b.id}" title="${escapeHtml(b.name)} (${effElo})">
-                                  <div class="cc-bot-tile-avatar">${b.avatarSvg}</div>
-                                  <div class="cc-bot-tile-name">${escapeHtml(b.name)}</div>
-                                  <div class="cc-bot-tile-elo">${effElo}</div>
-                                </button>
-                              `;
-                            })
-                            .join('')}
-                        </div>`
-                      : ''
-                  }
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `
-            : ''
-        }
 
         <div>
           <div class="cc-section-label">I Play As</div>
@@ -453,16 +431,17 @@ function renderSetupPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBody
             : ''
         }
       </div>
+      ${friendClose}
     </div>
 
     <div class="cc-panel-footer">
-      <button type="button" class="cc-btn-primary" id="start-play-btn">Play</button>
+      <button type="button" class="cc-btn-primary" id="start-play-btn">${isMain ? 'Play Computer' : 'Play'}</button>
     </div>
   `;
 
-  document.getElementById('setup-tab-bots')?.addEventListener('click', () => hooks.navigateTo('play-bots'));
-  document.getElementById('setup-tab-coach')?.addEventListener('click', () => hooks.navigateTo('play-coach'));
-  document.getElementById('setup-tab-pvp')?.addEventListener('click', () => hooks.navigateTo('play-pvp'));
+  document.getElementById('setup-online-primary')?.addEventListener('click', openOnlineDialog);
+  document.getElementById('setup-local-pvp')?.addEventListener('click', () => hooks.navigateTo('play-pvp'));
+  document.getElementById('setup-back')?.addEventListener('click', () => hooks.navigateTo('play-bots'));
 
   document.getElementById('setup-play-online')?.addEventListener('click', openOnlineDialog);
 
@@ -493,25 +472,6 @@ function renderSetupPanel(elTitleIcon: HTMLElement, elTitle: HTMLElement, elBody
     btn.addEventListener('click', () => {
       appState.selectedBotId = 'custom';
       appState.elo = Number(btn.dataset.eloPreset);
-      hooks.syncPanel();
-      hooks.syncPlayerBars();
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-toggle-cat]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.toggleCat!;
-      appState.expandedBotCategory = appState.expandedBotCategory === id ? '' : id;
-      hooks.syncPanel();
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('[data-pick-bot]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const b = getBotById(btn.dataset.pickBot!);
-      if (!b) return;
-      appState.selectedBotId = b.id;
-      appState.elo = b.isAdaptive ? appState.stats.adaptiveElo : b.elo;
       hooks.syncPanel();
       hooks.syncPlayerBars();
     });
@@ -1185,7 +1145,7 @@ export function finishMatch(winner: Color | 'draw', reason: string): void {
     appState.mode === 'pvp'
       ? appState.pvpWhiteName || 'White'
       : appState.userColor === 'w'
-      ? appState.profile.name || 'You'
+      ? 'You'
       : appState.mode === 'coach'
       ? `Coach (${appState.elo})`
       : `${bot ? bot.name : 'Stockfish'} (${appState.elo})`;
@@ -1193,7 +1153,7 @@ export function finishMatch(winner: Color | 'draw', reason: string): void {
     appState.mode === 'pvp'
       ? appState.pvpBlackName || 'Black'
       : appState.userColor === 'b'
-      ? appState.profile.name || 'You'
+      ? 'You'
       : appState.mode === 'coach'
       ? `Coach (${appState.elo})`
       : `${bot ? bot.name : 'Stockfish'} (${appState.elo})`;
@@ -1267,6 +1227,7 @@ export function finishMatch(winner: Color | 'draw', reason: string): void {
   const scoreStr = winner === 'w' ? '1 - 0' : winner === 'b' ? '0 - 1' : '1/2 - 1/2';
   playersEl.innerHTML = `<span>${escapeHtml(wLabel)}</span><span>${scoreStr}</span><span>${escapeHtml(bLabel)}</span>`;
   overlay.classList.remove('is-hidden');
+  renderGameOverHighlights();
 }
 
 function startClockLoop(): void {

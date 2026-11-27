@@ -1,5 +1,4 @@
 import { UI_ICONS } from '../icons';
-import { AVATAR_BLACK, AVATAR_COACH, AVATAR_ENGINE, AVATAR_USER, AVATAR_WHITE } from '../pieces';
 import { appState, escapeHtml, hooks, persistSettings } from '../state';
 import type { NavSection, RouteId } from '../types';
 
@@ -65,7 +64,7 @@ const FLYOUT_MENUS: Record<Exclude<NavSection, 'home'>, NavFlyoutConfig> = {
     title: 'Archive & Tools',
     items: [
       { route: 'more-archive', label: 'Game Archive', desc: 'Review or export any of your saved games', icon: 'archive' },
-      { route: 'more-stats', label: 'Profile & Stats', desc: 'Accuracy trends, records & rating insights', icon: 'stats' },
+      { route: 'more-stats', label: 'Stats', desc: 'Accuracy trends, records & rating insights', icon: 'stats' },
       { route: 'more-solo', label: 'Solo Chess', desc: '20 capture-chain single-player puzzles', icon: 'solo' },
       { route: 'home', label: 'Home Dashboard', desc: 'Overview of activity and quick launch', icon: 'home' },
     ],
@@ -135,22 +134,6 @@ export function syncNavRail(): void {
   document.querySelectorAll<HTMLButtonElement>('.cc-nav-btn[data-nav]').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.nav === appState.nav);
   });
-
-  const profBtn = document.getElementById('rail-profile-btn');
-  if (profBtn) {
-    const avatars = {
-      user: AVATAR_USER,
-      white: AVATAR_WHITE,
-      black: AVATAR_BLACK,
-      coach: AVATAR_COACH,
-      engine: AVATAR_ENGINE,
-    };
-    const avatarHtml = avatars[appState.profile.avatar] || AVATAR_USER;
-    profBtn.innerHTML = `
-      <span class="cc-rail-profile-avatar">${avatarHtml}</span>
-      <span class="cc-meta-label">${escapeHtml(appState.profile.name || 'Guest')}</span>
-    `;
-  }
 }
 
 /** Rail layout (≥960px, chess.com's 60em breakpoint) vs the stacked mobile header. */
@@ -231,11 +214,6 @@ export function initNavigation(): void {
       });
       btn.addEventListener('mouseleave', scheduleHideFlyout);
     }
-  });
-
-  document.getElementById('rail-profile-btn')?.addEventListener('click', () => {
-    hideFlyoutImmediately();
-    hooks.navigateTo('more-stats');
   });
 
   document.getElementById('rail-focus-btn')?.addEventListener('click', () => {

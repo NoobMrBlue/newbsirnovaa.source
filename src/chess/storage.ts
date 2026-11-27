@@ -2,7 +2,6 @@ import type {
   BoardThemeId,
   ChessSettings,
   PieceSetId,
-  PlayerProfile,
   SavedGame,
   SoundThemeId,
   UserStats,
@@ -10,7 +9,13 @@ import type {
 
 const SETTINGS_KEY = 'chessnova_settings_v4';
 const LEGACY_SETTINGS_KEY = 'chessnova_settings_v3';
-const PROFILE_KEY = 'chessnova_profile_v1';
+/** Local player profiles were removed; drop any leftover saved profile. */
+const LEGACY_PROFILE_KEY = 'chessnova_profile_v1';
+try {
+  localStorage.removeItem(LEGACY_PROFILE_KEY);
+} catch {
+  // Ignore
+}
 const ARCHIVE_KEY = 'chessnova_archive_v1';
 const STATS_KEY = 'chessnova_stats_v1';
 
@@ -95,34 +100,6 @@ export function loadSettings(): ChessSettings {
 export function saveSettings(s: ChessSettings): void {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
-  } catch {
-    // Ignore
-  }
-}
-
-export function getDefaultProfile(): PlayerProfile {
-  return {
-    name: 'Guest',
-    avatar: 'user',
-    createdAt: new Date().toISOString().slice(0, 10),
-  };
-}
-
-export function loadProfile(): PlayerProfile {
-  try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw) {
-      return { ...getDefaultProfile(), ...JSON.parse(raw) };
-    }
-  } catch {
-    // Ignore
-  }
-  return getDefaultProfile();
-}
-
-export function saveProfile(p: PlayerProfile): void {
-  try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
   } catch {
     // Ignore
   }
@@ -353,7 +330,6 @@ export function exportAllBackupJson(): string {
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
-      profile: loadProfile(),
       settings: loadSettings(),
       stats: loadStats(),
       games: getGamesArchive(),

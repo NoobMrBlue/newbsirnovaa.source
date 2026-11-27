@@ -1,5 +1,4 @@
 import { UI_ICONS } from '../icons';
-import { getAvatarSvg } from '../pieces';
 import {
   clearGamesArchive,
   deleteArchivedGame,
@@ -11,12 +10,9 @@ import {
   appState,
   escapeHtml,
   hooks,
-  persistProfile,
   persistStats,
   showToast,
 } from '../state';
-import { syncNavRail } from './nav';
-import type { AvatarId } from '../types';
 
 let archiveFilter: 'all' | 'bot' | 'pvp' | 'variants' | 'wins' | 'losses' | 'draws' = 'all';
 
@@ -156,7 +152,6 @@ export function renderArchivePage(container: HTMLElement): void {
 
 export function renderStatsProfilePage(container: HTMLElement): void {
   const s = appState.stats;
-  const p = appState.profile;
   const games = getGamesArchive();
   const winPct = s.gamesPlayed ? Math.round((s.wins / s.gamesPlayed) * 100) : 0;
   const drawPct = s.gamesPlayed ? Math.round((s.draws / s.gamesPlayed) * 100) : 0;
@@ -175,30 +170,13 @@ export function renderStatsProfilePage(container: HTMLElement): void {
     .sort((a, b) => b.count - a.count)
     .slice(0, 6);
 
-  const avatars: AvatarId[] = ['user', 'white', 'black', 'coach', 'engine'];
-
   container.innerHTML = `
     <div class="cc-page-shell">
       <div class="cc-home-hero">
         <div class="cc-home-profile">
-          <div class="cc-home-avatar">${getAvatarSvg(p.avatar)}</div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div class="cc-section-label" style="margin:0;">Local Player Profile</div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input type="text" class="cc-input" id="prof-name-input" value="${escapeHtml(p.name)}" maxlength="24" style="max-width:210px;" />
-              <button type="button" class="cc-btn-primary cc-btn-sm" id="prof-save-btn">Save</button>
-            </div>
-            <div style="display:flex;gap:6px;">
-              ${avatars
-                .map(
-                  (av) => `
-                <button type="button" class="cc-avatar-pick ${p.avatar === av ? 'is-active' : ''}" data-pick-avatar="${av}">
-                  ${getAvatarSvg(av)}
-                </button>
-              `
-                )
-                .join('')}
-            </div>
+          <div>
+            <div class="cc-home-eyebrow">Your progress</div>
+            <h1 class="cc-home-name">Stats</h1>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -270,21 +248,6 @@ export function renderStatsProfilePage(container: HTMLElement): void {
       </div>
     </div>
   `;
-
-  document.getElementById('prof-save-btn')?.addEventListener('click', () => {
-    const val = (document.getElementById('prof-name-input') as HTMLInputElement).value.trim() || 'Guest';
-    persistProfile({ ...appState.profile, name: val });
-    syncNavRail();
-    showToast('Profile saved.');
-  });
-
-  container.querySelectorAll<HTMLButtonElement>('[data-pick-avatar]').forEach((b) => {
-    b.addEventListener('click', () => {
-      persistProfile({ ...appState.profile, avatar: b.dataset.pickAvatar as AvatarId });
-      syncNavRail();
-      renderStatsProfilePage(container);
-    });
-  });
 
   document.getElementById('stats-export-json')?.addEventListener('click', () => {
     const json = exportAllBackupJson();

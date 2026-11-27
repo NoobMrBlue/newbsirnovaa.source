@@ -2,10 +2,8 @@ import { ChessRules } from './chess-rules';
 import { botEngine, evalEngine } from './engine';
 import type { CandidateLine } from './engine';
 import {
-  loadProfile,
   loadSettings,
   loadStats,
-  saveProfile,
   saveSettings,
   saveStats,
 } from './storage';
@@ -21,7 +19,6 @@ import type {
   Move,
   NavSection,
   PieceCode,
-  PlayerProfile,
   PuzzleData,
   RouteId,
   Square,
@@ -238,7 +235,6 @@ export const appState = {
   },
 
   settings: loadSettings(),
-  profile: loadProfile(),
   stats: loadStats(),
 };
 
@@ -358,11 +354,6 @@ export function getTerminalEval(fen: string, variant: GameVariant = 'standard'):
 
 export function persistSettings(): void {
   saveSettings(appState.settings);
-}
-
-export function persistProfile(p: PlayerProfile): void {
-  appState.profile = p;
-  saveProfile(p);
 }
 
 export function persistStats(s: UserStats): void {

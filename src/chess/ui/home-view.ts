@@ -1,7 +1,6 @@
 import { UI_ICONS } from '../icons';
 import { getGamesArchive } from '../storage';
 import { getDailyPuzzle, getSyncPuzzles, loadPuzzlesLibrary } from '../data/puzzles-loader';
-import { getAvatarSvg } from '../pieces';
 import { appState, escapeHtml, hooks } from '../state';
 import type { RouteId } from '../types';
 
@@ -69,10 +68,9 @@ export function renderHomeDashboard(container: HTMLElement): void {
     <div class="cc-page-shell">
       <div class="cc-home-hero">
         <div class="cc-home-profile">
-          <div class="cc-home-avatar">${getAvatarSvg(appState.profile.avatar)}</div>
           <div>
             <div class="cc-home-eyebrow">Welcome back</div>
-            <h1 class="cc-home-name">${escapeHtml(appState.profile.name || 'Guest')}</h1>
+            <h1 class="cc-home-name">Chess.nova</h1>
             <div class="cc-home-stats-strip">
               <span><strong>${s.gamesPlayed}</strong> Games (${winPct}% Win)</span>
               <span><strong>${s.puzzleRating}</strong> Puzzle Rating</span>
@@ -83,7 +81,7 @@ export function renderHomeDashboard(container: HTMLElement): void {
         </div>
         <div class="cc-home-hero-actions">
           <button type="button" class="cc-btn-primary" id="home-quick-play" style="padding:0 22px;height:42px;font-size:15px;">Play Computer</button>
-          <button type="button" class="cc-btn-secondary" id="home-edit-profile" style="height:42px;">Profile &amp; Stats</button>
+          <button type="button" class="cc-btn-secondary" id="home-edit-profile" style="height:42px;">Stats</button>
         </div>
       </div>
 

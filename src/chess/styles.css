@@ -3627,3 +3627,86 @@ kbd {
 .cc-online-row .is-active { outline: 2px solid #81b64c; }
 .cc-online-code { font-size: 44px; font-weight: 800; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
 .cc-online-input { text-align: center; font-size: 24px; letter-spacing: 0.18em; }
+
+/* ---- Play panel: separated "friend" and "computer" sections ---- */
+.cc-play-section { display: flex; flex-direction: column; gap: 12px; }
+.cc-play-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9e9d9a;
+}
+.cc-play-friend {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(129, 182, 76, 0.55);
+  background: linear-gradient(160deg, rgba(129, 182, 76, 0.18), rgba(33, 32, 29, 0.9) 70%);
+  box-shadow: 0 0 0 3px rgba(129, 182, 76, 0.08);
+}
+.cc-play-friend .cc-play-kicker { color: #a7d26f; }
+.cc-play-friend-title { font-size: 22px; font-weight: 800; color: #fff; line-height: 1.1; }
+.cc-play-friend-sub { margin: 0; font-size: 13px; line-height: 1.4; color: #c3c2bf; }
+.cc-play-online-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; font-size: 16px; }
+.cc-play-online-btn svg { width: 22px; height: 22px; }
+.cc-play-local-link { align-self: center; font-size: 12.5px; opacity: 0.8; }
+.cc-play-divider { height: 1px; margin: 22px 4px; background: rgba(255, 255, 255, 0.1); }
+.cc-play-computer { padding: 0 2px; }
+
+/* ---- Game-over card: best move types + worst mistake ---- */
+.cc-hl {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: -10px 0; /* cancels the body gap while collapsed */
+  opacity: 0;
+  transition:
+    grid-template-rows 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.35s ease;
+}
+.cc-hl.is-open { grid-template-rows: 1fr; margin: 0; opacity: 1; }
+.cc-hl-inner { overflow: hidden; min-height: 0; }
+.cc-hl-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 2px 0; }
+.cc-hl-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px 9px;
+  border-radius: 8px;
+  background: #1f1e1b;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  animation: cc-hl-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.cc-hl-tile.is-negative { background: #241f1e; }
+.cc-hl-badge { width: 28px; height: 28px; display: flex; }
+.cc-hl-badge > * { width: 100%; height: 100%; }
+.cc-hl-count {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--hl, #fff);
+  font-variant-numeric: tabular-nums;
+}
+.cc-hl-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #9e9d9a; }
+.cc-hl-tile.is-skeleton {
+  height: 84px;
+  background: linear-gradient(100deg, #1f1e1b 30%, #2c2b28 50%, #1f1e1b 70%) 0 0 / 200% 100%;
+  animation: cc-hl-shimmer 1.2s linear infinite;
+}
+@keyframes cc-hl-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cc-hl-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-hl, .cc-hl-tile { transition: none; animation: none; }
+}
+.cc-online-name { font-size: 13px; opacity: 0.9; }
+.cc-online-name strong { color: #a7d26f; }
+.cc-online-name .cc-text-link { margin-left: 6px; font-size: 12px; }

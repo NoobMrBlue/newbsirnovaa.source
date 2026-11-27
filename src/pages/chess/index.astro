@@ -72,7 +72,6 @@ const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-im
 
       <div class="cc-rail-bottom">
         <div class="cc-rail-meta-links">
-          <button type="button" class="cc-meta-link cc-profile-link" id="rail-profile-btn" title="Profile &amp; Insights"></button>
           <a href="/" class="cc-meta-link" title="Return to Portfolio">
             <span data-icon="arrowLeft"></span>
             <span class="cc-meta-label">Portfolio</span>
@@ -200,6 +199,7 @@ const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-im
                     </div>
                     <div class="cc-gameover-body">
                       <div class="cc-gameover-players" id="gameover-players"></div>
+                      <div class="cc-hl" id="gameover-highlights" aria-hidden="true"><div class="cc-hl-inner"></div></div>
                       <button type="button" class="cc-btn-primary" id="gameover-review-btn" style="font-size:15px;height:44px;">
                         Game Review
                       </button>

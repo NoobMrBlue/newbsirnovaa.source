@@ -320,13 +320,13 @@ export function openShareModal(): void {
     white:
       appState.mode === 'bot' || appState.mode === 'coach'
         ? appState.userColor === 'w'
-          ? appState.profile.name || 'You'
+          ? 'You'
           : `Stockfish ${appState.elo}`
         : appState.pvpWhiteName,
     black:
       appState.mode === 'bot' || appState.mode === 'coach'
         ? appState.userColor === 'b'
-          ? appState.profile.name || 'You'
+          ? 'You'
           : `Stockfish ${appState.elo}`
         : appState.pvpBlackName,
   });

@@ -3,7 +3,7 @@ import { getBotById } from '../data/bots';
 import { getSoloBoardGrid, getSoloLegalCaptures } from '../data/solo-chess';
 import { evalToBarPercent, formatBarEvalLabel } from '../evaluator';
 import { CLASSIFICATION_META, UI_ICONS } from '../icons';
-import { AVATAR_BLACK, AVATAR_COACH, AVATAR_ENGINE, AVATAR_WHITE, getAvatarSvg, renderPieceImg } from '../pieces';
+import { AVATAR_BLACK, AVATAR_COACH, AVATAR_ENGINE, AVATAR_USER, AVATAR_WHITE, renderPieceImg } from '../pieces';
 import {
   appState,
   formatClock,
@@ -1071,27 +1071,27 @@ export function syncPlayerBars(): void {
 
   if (appState.editorMode || appState.mode === 'solo' || appState.mode === 'vision') {
     topAvatar.innerHTML = AVATAR_COACH;
-    bottomAvatar.innerHTML = getAvatarSvg(appState.profile.avatar);
+    bottomAvatar.innerHTML = AVATAR_USER;
     topName.textContent =
       appState.editorMode ? 'Board Editor' : appState.mode === 'vision' ? 'Vision Trainer' : 'Solo Chess';
     topElo.textContent = '';
-    bottomName.textContent = appState.profile.name || 'Guest';
+    bottomName.textContent = 'You';
     bottomElo.textContent = '';
     thinkingBadge.classList.add('is-hidden');
   } else if (appState.mode === 'puzzle' || appState.mode === 'rush' || appState.mode === 'daily') {
     topAvatar.innerHTML = AVATAR_ENGINE;
-    bottomAvatar.innerHTML = getAvatarSvg(appState.profile.avatar);
+    bottomAvatar.innerHTML = AVATAR_USER;
     topName.textContent = appState.mode === 'daily' ? 'Daily Puzzle' : appState.mode === 'rush' ? 'Puzzle Rush' : 'Puzzle Opponent';
     topElo.textContent = appState.currentPuzzle ? `(${appState.currentPuzzle.rating})` : '';
-    bottomName.textContent = appState.profile.name || 'Guest';
+    bottomName.textContent = 'You';
     bottomElo.textContent = `(${appState.stats.puzzleRating})`;
     thinkingBadge.classList.add('is-hidden');
   } else if (appState.mode === 'lesson') {
     topAvatar.innerHTML = AVATAR_COACH;
-    bottomAvatar.innerHTML = getAvatarSvg(appState.profile.avatar);
+    bottomAvatar.innerHTML = AVATAR_USER;
     topName.textContent = 'Coach Lesson';
     topElo.textContent = '';
-    bottomName.textContent = appState.profile.name || 'Guest';
+    bottomName.textContent = 'You';
     bottomElo.textContent = '';
     thinkingBadge.classList.add('is-hidden');
   } else if (appState.mode === 'pvp' || appState.mode === 'analysis') {
@@ -1114,11 +1114,11 @@ export function syncPlayerBars(): void {
     const botOnTop = topColor === botColor;
     const checksSuffix = (c: Color) => (appState.variant === 'threecheck' ? ` · ${appState.game.checksGiven[c]}/3+` : '');
 
-    topAvatar.innerHTML = botOnTop ? oppAvatar : getAvatarSvg(appState.profile.avatar);
-    bottomAvatar.innerHTML = botOnTop ? getAvatarSvg(appState.profile.avatar) : oppAvatar;
-    topName.textContent = botOnTop ? oppName : appState.profile.name || 'You';
+    topAvatar.innerHTML = botOnTop ? oppAvatar : AVATAR_USER;
+    bottomAvatar.innerHTML = botOnTop ? AVATAR_USER : oppAvatar;
+    topName.textContent = botOnTop ? oppName : 'You';
     topElo.textContent = (botOnTop ? `(${appState.elo})` : '') + checksSuffix(topColor);
-    bottomName.textContent = botOnTop ? appState.profile.name || 'You' : oppName;
+    bottomName.textContent = botOnTop ? 'You' : oppName;
     bottomElo.textContent = (botOnTop ? '' : `(${appState.elo})`) + checksSuffix(bottomColor);
     thinkingBadge.classList.toggle('is-hidden', !(appState.thinking && botOnTop));
   }

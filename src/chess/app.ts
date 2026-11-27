@@ -47,7 +47,7 @@ import {
   renderSoloPanel,
   renderVisionPanel,
 } from './ui/learn-view';
-import { leaveOnline, sendOnlineMove } from './online';
+import { leaveOnline, openOnlineDialog, sendOnlineMove } from './online';
 import { openCreditsModal, openSettingsModal, openShareModal } from './ui/modals';
 import { hideFlyoutImmediately, initNavigation, syncNavRail } from './ui/nav';
 import {
@@ -324,7 +324,15 @@ function bindGlobalEvents(): void {
   document.getElementById('gameover-close-btn')?.addEventListener('click', () => {
     document.getElementById('gameover-overlay')?.classList.add('is-hidden');
   });
-  document.getElementById('gameover-rematch-btn')?.addEventListener('click', () => startGameFromSetup());
+  document.getElementById('gameover-rematch-btn')?.addEventListener('click', () => {
+    document.getElementById('gameover-overlay')?.classList.add('is-hidden');
+    if (appState.online) {
+      leaveOnline();
+      openOnlineDialog();
+      return;
+    }
+    startGameFromSetup();
+  });
   document.getElementById('gameover-review-btn')?.addEventListener('click', () => {
     document.getElementById('gameover-overlay')?.classList.add('is-hidden');
     navigateTo('train-review');

@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { START_FEN } from './chess-rules';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './online-config';
 import { sound } from './sound';
-import { appState, hooks, showToast } from './state';
+import { appState, escapeHtml, hooks, showToast } from './state';
 import type { Color, Move } from './types';
 import { commitStandardMove, finishMatch, startGameFromSetup } from './ui/play-view';
 
@@ -22,12 +22,39 @@ interface RoomRow {
   result: 'w' | 'b' | 'draw' | null;
   reason: string | null;
   draw_offer: Color | null;
+  white_name: string | null;
+  black_name: string | null;
 }
 
 interface SavedSession {
   code: string;
   token: string;
   color: Color;
+  name: string;
+}
+
+const ADJECTIVES = ['Swift', 'Clever', 'Brave', 'Sneaky', 'Calm', 'Bold', 'Witty', 'Lucky', 'Sly', 'Mighty', 'Quiet', 'Fierce', 'Jolly', 'Nimble', 'Daring', 'Cosmic'];
+const CHESS_TITLES = ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King', 'Gambit', 'Castle', 'Grandmaster', 'Master'];
+const NAME_KEY = 'chessnova-online-name';
+
+/** A random display name like "Swift-Knight-4821": word, chess title, four digits. */
+export function randomPlayerName(): string {
+  const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+  const digits = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+  return `${pick(ADJECTIVES)}-${pick(CHESS_TITLES)}-${digits}`;
+}
+
+/** This tab's display name: generated once, kept for the session, or re-rolled on request. */
+export function getDisplayName(reroll = false): string {
+  try {
+    const existing = sessionStorage.getItem(NAME_KEY);
+    if (existing && !reroll) return existing;
+    const name = randomPlayerName();
+    sessionStorage.setItem(NAME_KEY, name);
+    return name;
+  } catch {
+    return randomPlayerName();
+  }
 }
 
 let client: SupabaseClient | null = null;
@@ -79,7 +106,7 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 
 async function fetchRoom(code: string): Promise<RoomRow | null> {
   const sb = await getClient();
-  const { data, error } = await sb.from('rooms').select('code,status,moves,result,reason,draw_offer').eq('code', code).maybeSingle();
+  const { data, error } = await sb.from('rooms').select('code,status,moves,result,reason,draw_offer,white_name,black_name').eq('code', code).maybeSingle();
   if (error) return null;
   return (data as RoomRow | null) ?? null;
 }
@@ -95,8 +122,9 @@ export function isOnlineGame(): boolean {
 export async function createOnlineRoom(color: Color | 'random'): Promise<void> {
   try {
     const token = crypto.randomUUID();
-    const res = await rpc<{ code: string; color: Color }>('create_room', { p_token: token, p_color: color });
-    save({ code: res.code, token, color: res.color });
+    const name = getDisplayName();
+    const res = await rpc<{ code: string; color: Color }>('create_room', { p_token: token, p_color: color, p_name: name });
+    save({ code: res.code, token, color: res.color, name });
     await beginSession(res.code, token, res.color);
   } catch (err) {
     showToast(`Could not create room: ${(err as Error).message}`);
@@ -112,12 +140,13 @@ export async function joinOnlineRoom(rawCode: string): Promise<void> {
   try {
     const saved = loadSaved();
     const token = saved && saved.code === code ? saved.token : crypto.randomUUID();
-    const res = await rpc<{ code: string; color: Color | 'spectator' }>('join_room', { p_code: code, p_token: token });
+    const name = saved && saved.code === code ? saved.name : getDisplayName();
+    const res = await rpc<{ code: string; color: Color | 'spectator' }>('join_room', { p_code: code, p_token: token, p_name: name });
     if (res.color === 'spectator') {
       showToast('That room is already full.');
       return;
     }
-    save({ code, token, color: res.color });
+    save({ code, token, color: res.color, name });
     await beginSession(code, token, res.color);
   } catch (err) {
     const msg = (err as Error).message;
@@ -133,9 +162,7 @@ async function beginSession(code: string, token: string, color: Color): Promise<
   appState.mode = 'pvp';
   appState.variant = 'standard';
   appState.timeControlId = 'untimed';
-  const me = appState.profile.name || 'You';
-  appState.pvpWhiteName = color === 'w' ? me : 'Opponent';
-  appState.pvpBlackName = color === 'b' ? me : 'Opponent';
+  setNames(row);
   startGameFromSetup();
   appState.userColor = color;
   appState.flipped = color === 'b';
@@ -200,6 +227,12 @@ function rebuildFromMoves(moves: string[]): void {
   hooks.syncPanel();
 }
 
+function setNames(row: RoomRow | null): void {
+  const waiting = 'Waiting for opponent…';
+  appState.pvpWhiteName = row?.white_name ?? waiting;
+  appState.pvpBlackName = row?.black_name ?? waiting;
+}
+
 function applyRow(row: RoomRow): void {
   const o = appState.online;
   if (!o || row.code !== o.code) return;
@@ -209,10 +242,14 @@ function applyRow(row: RoomRow): void {
   if (prevStatus !== 'over') o.status = row.status;
   o.drawOffer = row.draw_offer;
 
+  setNames(row);
+  hooks.syncPlayerBars();
+
   if (prevStatus === 'waiting' && row.status !== 'waiting') {
     hideWaiting();
     sound.gameStart();
-    showToast('Opponent joined. Good luck!');
+    const oppName = o.color === 'w' ? row.black_name : row.white_name;
+    showToast(`${oppName ?? 'Your opponent'} joined. Good luck!`);
   }
 
   // Don't compare moves while one of ours is still on its way to the server.
@@ -328,7 +365,7 @@ function showWaiting(): void {
       <div class="cc-online-title">Waiting for your opponent</div>
       <div class="cc-online-sub">Tell them to choose Play Online, then Join, and type this code:</div>
       <div class="cc-online-code" id="online-code-text">${o.code.slice(0, 3)} ${o.code.slice(3)}</div>
-      <div class="cc-online-sub">You are playing ${o.color === 'w' ? 'White' : 'Black'}.</div>
+      <div class="cc-online-sub">Your display name is: <strong>${escapeHtml(getDisplayName())}</strong><br />You are playing ${o.color === 'w' ? 'White' : 'Black'}.</div>
       <div class="cc-online-row">
         <button type="button" class="cc-btn-secondary" id="online-copy">Copy code</button>
         <button type="button" class="cc-btn-secondary" id="online-cancel">Cancel</button>
@@ -351,6 +388,8 @@ export function openOnlineDialog(): void {
   el.innerHTML = `
     <div class="cc-online-card" role="dialog" aria-label="Play online">
       <div class="cc-online-title">Play Online</div>
+      <div class="cc-online-name">Your display name is: <strong id="online-display-name">${escapeHtml(getDisplayName())}</strong>
+        <button type="button" class="cc-text-link" id="online-reroll">New name</button></div>
       ${
         saved
           ? `<button type="button" class="cc-btn-primary" id="online-resume">Resume game ${saved.code}</button>`
@@ -374,6 +413,10 @@ export function openOnlineDialog(): void {
       pick = b.dataset.oc as Color | 'random';
       el.querySelectorAll('[data-oc]').forEach((x) => x.classList.toggle('is-active', x === b));
     });
+  });
+  document.getElementById('online-reroll')?.addEventListener('click', () => {
+    const nameEl = document.getElementById('online-display-name');
+    if (nameEl) nameEl.textContent = getDisplayName(true);
   });
   document.getElementById('online-create')?.addEventListener('click', () => void createOnlineRoom(pick));
   const input = document.getElementById('online-code-input') as HTMLInputElement;
