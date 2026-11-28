@@ -1,0 +1,65 @@
+---
+import ToolIcon from './ToolIcon.astro';
+import { pinnedTools } from '../data/tools';
+---
+
+<section class="tools" id="tools" aria-labelledby="tools-title">
+  <div class="works-inner">
+    <header class="works-head">
+      <p class="works-eyebrow">In my kit</p>
+      <h2 class="works-title" id="tools-title">Creative tools</h2>
+      <p class="works-lead">
+        The websites and apps I reach for while editing and putting my projects together.
+      </p>
+    </header>
+
+    <p class="tools-pin-label" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M12 3v8.5M12 3l3.4 3.2M12 3 8.6 6.2M7.5 14.5 12 11.5l4.5 3"></path>
+        <path d="M12 14.5V21M8.5 21h7"></path>
+      </svg>
+      Pinned
+    </p>
+    <div class="tools-pinned">
+      {pinnedTools.map((tool) => (
+        <a
+          class="tool-card tool-card-pinned"
+          href={tool.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-tool={tool.id}
+        >
+          <span class="tool-pin" aria-hidden="true">Pinned</span>
+          <span class="tool-icon" aria-hidden="true">
+            <ToolIcon id={tool.id} />
+          </span>
+          <div class="tool-body">
+            <h3>{tool.name}</h3>
+            <p>{tool.description}</p>
+          </div>
+          <span class="tool-visit">
+            Visit
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M7 17 17 7M9 7h8v8"></path>
+            </svg>
+            <span class="sr-only"> (opens in a new tab)</span>
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <button
+      id="tools-full-trigger"
+      class="tools-full-btn"
+      type="button"
+      aria-haspopup="dialog"
+      aria-controls="tools-dialog"
+    >
+      View Full
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M12 5v14M6 13l6 6 6-6"></path>
+      </svg>
+      <span class="sr-only">— open the complete tools list</span>
+    </button>
+  </div>
+</section>

@@ -1,0 +1,57 @@
+---
+import RankBadge from './RankBadge.astro';
+import { posterFor, works } from '../data/works';
+---
+
+<dialog id="videos-dialog" class="videos-dialog" aria-labelledby="videos-dialog-title">
+  <div class="videos-sheet">
+    <button class="tools-close" type="button" data-close-videos aria-label="Close the video gallery">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+    </button>
+
+    <p class="tools-eyebrow">The complete gallery</p>
+    <h2 id="videos-dialog-title" class="videos-dialog-title">
+      <span class="videos-title-label">All videos on</span>
+      <a class="videos-tiktok" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path>
+        </svg>
+        @newbsirnova
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </h2>
+
+    <div class="videos-grid">
+      {works.map((work, index) => (
+        <figure class="videos-card" style={`--i: ${index}`}>
+          <div class="videos-thumb">
+            <RankBadge rank={work.rank} />
+            {/* preload="none": the gallery is closed on page load, so its
+                clips download only when someone hovers or taps a card. */}
+            <video
+              class="videos-video"
+              src={work.video}
+              poster={posterFor(work.video)}
+              muted
+              loop
+              playsinline
+              preload="none"
+              tabindex="-1"
+              aria-label={`Preview: ${work.description}`}
+            ></video>
+            <span class="videos-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                <path d="M8 5.5v13l11-6.5z"></path>
+              </svg>
+            </span>
+          </div>
+          <figcaption class="videos-card-body">
+            <p>{work.description}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</dialog>

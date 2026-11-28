@@ -1,0 +1,64 @@
+---
+import { posterFor, type Work } from '../data/works';
+
+interface Props {
+  work: Work;
+}
+
+// One custom player: big play button, play/pause, time, seek, mute and full
+// screen. Behaviour lives in src/scripts/players.ts (it finds [data-player]).
+const { work } = Astro.props;
+---
+
+<div class="player" data-player>
+  <video
+    class="player-video"
+    src={work.video}
+    poster={posterFor(work.video)}
+    preload="metadata"
+    playsinline
+    tabindex="-1"
+    aria-label={work.description}
+  ></video>
+  <button class="player-bigplay" type="button" data-action="toggle" aria-label="Play this showcase">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+      <path d="M8 5.5v13l11-6.5z"></path>
+    </svg>
+  </button>
+  <div class="player-bar">
+    <button class="player-btn" type="button" data-action="toggle" aria-label="Play or pause this showcase">
+      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+        <path d="M8 5.5v13l11-6.5z"></path>
+      </svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+        <path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"></path>
+      </svg>
+    </button>
+    <span class="player-time" data-time>0:00</span>
+    <input
+      class="player-progress"
+      type="range"
+      min="0"
+      max="100"
+      step="0.1"
+      value="0"
+      aria-label="Seek within this showcase"
+    />
+    <span class="player-time player-duration" data-duration>0:00</span>
+    <button class="player-btn" type="button" data-action="mute" aria-label="Mute">
+      <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M4 9.5h3.4L12 5.4v13.2l-4.6-4.1H4z" fill="currentColor" stroke="none"></path>
+        <path d="M15.4 9a4.4 4.4 0 0 1 0 6M17.8 6.8a7.6 7.6 0 0 1 0 10.4"></path>
+      </svg>
+      <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M4 9.5h3.4L12 5.4v13.2l-4.6-4.1H4z" fill="currentColor" stroke="none"></path>
+        <path d="M15.4 9.4l5 5.2M20.4 9.4l-5 5.2"></path>
+      </svg>
+    </button>
+    <button class="player-btn" type="button" data-action="fullscreen" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path>
+      </svg>
+    </button>
+  </div>
+</div>

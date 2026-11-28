@@ -1,0 +1,11 @@
+---
+import { rankLabel, type Work } from '../data/works';
+
+interface Props {
+  rank: Work['rank'];
+}
+
+const { rank } = Astro.props;
+---
+
+{rank && <span class={`work-rank work-rank-${rank}`}>{rankLabel[rank]}</span>}

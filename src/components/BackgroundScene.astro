@@ -1,0 +1,119 @@
+---
+import { buildTree } from '../lib/tree';
+
+// Three deliberately different habits: an upright tree, a broad spreading
+// crown and a leaning one, so the tree line doesn't read as three copies.
+// The <g id="tree-*"> defs below are also reused by AboutDialog via <use>.
+const treeA = buildTree({ seed: 7, spread: 0.42, curl: 0.1 });
+const treeB = buildTree({ seed: 23, spread: 0.85, curl: 0.16 });
+const treeC = buildTree({ seed: 41, spread: 0.6, lean: 0.16, curl: 0.13 });
+const trees = [
+  ['tree-a', treeA],
+  ['tree-b', treeB],
+  ['tree-c', treeC],
+] as const;
+const foliageShades = [
+  ['f-canopy', 9],
+  ['f-0', 0],
+  ['f-1', 1],
+  ['f-2', 2],
+] as const;
+---
+
+<!-- Diagonal waves, kept faint behind the tree line. -->
+<div class="wave-scene" aria-hidden="true">
+  <svg class="wave-art" viewBox="0 0 1600 1000" preserveAspectRatio="none" focusable="false">
+    <defs>
+      <linearGradient id="wave-a-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="wave-stop-a-top"></stop>
+        <stop offset="1" class="wave-stop-a-bottom"></stop>
+      </linearGradient>
+      <linearGradient id="wave-b-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="wave-stop-b-top"></stop>
+        <stop offset="1" class="wave-stop-b-bottom"></stop>
+      </linearGradient>
+    </defs>
+    <path
+      fill="url(#wave-a-fill)"
+      d="M0 90C300 120 620 360 900 480S1350 690 1600 740V930C1300 870 1050 760 780 640S260 400 0 340Z"
+    ></path>
+    <path
+      fill="url(#wave-b-fill)"
+      d="M0 300C300 330 600 500 900 610S1350 790 1600 830V900C1330 860 1080 800 820 700S320 470 0 440Z"
+    ></path>
+  </svg>
+</div>
+
+<!-- Generated tree line; its colours come from the active theme. -->
+<div class="tree-scene" aria-hidden="true">
+  <svg class="tree-scene-art" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <defs>
+      {trees.map(([id, tree]) => (
+        <g id={id} class={`tree ${id}`}>
+          <g class="tree-branches">
+            {tree.branches.map((path) => (
+              <path d={path.d} stroke-width={path.w}></path>
+            ))}
+          </g>
+          <g class="tree-foliage">
+            {foliageShades.map(([shadeClass, shade]) => (
+              <g class={`foliage ${shadeClass}`}>
+                {tree.foliage
+                  .filter((f) => f.shade === shade)
+                  .map((f) => (
+                    <ellipse
+                      cx={Math.round(f.cx)}
+                      cy={Math.round(f.cy)}
+                      rx={Math.round(f.rx)}
+                      ry={Math.round(f.ry)}
+                      transform={`rotate(${Math.round(f.rot)} ${Math.round(f.cx)} ${Math.round(f.cy)})`}
+                    ></ellipse>
+                  ))}
+              </g>
+            ))}
+          </g>
+        </g>
+      ))}
+    </defs>
+
+    <g class="tree-layer tree-layer-back">
+      <use href="#tree-c" transform="translate(20 1000) scale(0.58)"></use>
+      <use href="#tree-a" transform="translate(190 1000) scale(0.64)"></use>
+      <use href="#tree-b" transform="translate(370 1000) scale(0.6)"></use>
+      <use href="#tree-c" transform="translate(560 1000) scale(0.68)"></use>
+      <use href="#tree-a" transform="translate(760 1000) scale(0.62)"></use>
+      <use href="#tree-b" transform="translate(950 1000) scale(0.66)"></use>
+      <use href="#tree-c" transform="translate(1140 1000) scale(0.6)"></use>
+      <use href="#tree-a" transform="translate(1330 1000) scale(0.64)"></use>
+      <use href="#tree-b" transform="translate(1510 1000) scale(0.58)"></use>
+    </g>
+
+    <g class="tree-layer tree-layer-front">
+      <use href="#tree-b" transform="translate(100 1010) scale(0.82)"></use>
+      <use href="#tree-c" transform="translate(330 1010) scale(0.76)"></use>
+      <use href="#tree-a" transform="translate(570 1010) scale(0.88)"></use>
+      <use href="#tree-b" transform="translate(830 1010) scale(0.78)"></use>
+      <use href="#tree-c" transform="translate(1080 1010) scale(0.86)"></use>
+      <use href="#tree-a" transform="translate(1320 1010) scale(0.8)"></use>
+      <use href="#tree-b" transform="translate(1510 1010) scale(0.72)"></use>
+    </g>
+  </svg>
+</div>
+
+<!-- Subtle code fragments in the background; animated by script below. -->
+<div class="code-rain" aria-hidden="true">
+  {Array.from({ length: 22 }).map(() => <span class="code-frag"></span>)}
+</div>
+
+<!-- Midnight: this theme's whole environment. The canvas draws the
+  slow waterfall of keyboard symbols; the N0V@ sign is decorative (it never
+  falls) and shakes when poked — it unlocks nothing. -->
+<div class="midnight-scene" aria-hidden="true">
+  <canvas id="midnight-rain" class="midnight-rain"></canvas>
+  <span class="midnight-sign">N0V@</span>
+</div>
+
+<!-- Falling leaves, revealed by the name easter egg. -->
+<div class="autumn-leaves" aria-hidden="true">
+  {Array.from({ length: 12 }).map(() => <span class="leaf"></span>)}
+</div>

@@ -1,0 +1,55 @@
+<section class="landing" id="top" aria-labelledby="site-name">
+  <h1 id="site-name" class="name-heading">
+    <!--
+    Clicking the name toggles the seasonal easter egg theme. To use the
+    image you attach, replace the <svg> block with:
+    <img class="name-image" src="/name-image.png" alt="" ... />
+  -->
+    <button
+      id="name-easter"
+      class="name-button"
+      type="button"
+      aria-pressed="false"
+      aria-label="NewbSirNovaa — toggle the autumn theme"
+    >
+      <svg
+        class="name-image"
+        viewBox="0 0 1400 360"
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient id="name-gradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="name-stop"></stop>
+            <stop offset="0.58" class="name-stop-mid"></stop>
+            <stop offset="1" class="name-stop-fade"></stop>
+          </linearGradient>
+        </defs>
+        <text
+          x="700"
+          y="196"
+          text-anchor="middle"
+          dominant-baseline="middle"
+          textLength="1280"
+          lengthAdjust="spacingAndGlyphs"
+          fill="url(#name-gradient)"
+          class="name-text">NewbSirNovaa</text>
+      </svg>
+    </button>
+  </h1>
+
+  <a class="scroll-cue" href="#work" aria-label="Scroll to showcases">
+    <span>Showcases</span>
+    <span class="scroll-arrows light-arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M12 4v15M6 13l6 6 6-6"></path>
+      </svg>
+      <span class="bulb b1"></span><span class="bulb b2"></span><span class="bulb b3"></span><span class="bulb b4"></span><span class="bulb b5"></span>
+    </span>
+  </a>
+
+  <footer class="credit">
+    <p>Thanks to <a href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Mason Mau<span class="sr-only"> (opens in a new tab)</span></a></p>
+  </footer>
+</section>
