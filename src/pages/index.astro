@@ -476,6 +476,12 @@ import SymbolBackground from '../components/SymbolBackground.astro';
       font-size: clamp(28px, 10.6vw, 40px);
     }
   }
+
+  /* Stylesheet revision marker: bumps the content hash when the deploy cache needs busting. */
+  ::selection {
+    background: rgba(59, 130, 246, 0.35);
+    color: var(--fg);
+  }
 </style>
 </head>
 <body>
