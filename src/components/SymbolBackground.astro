@@ -1,0 +1,168 @@
+---
+// Dense shoulder-to-shoulder symbol grid background that swaps symbols every 200ms.
+// Lightweight: fixed cell grid with contain: strict, paused when tab is hidden or reduced-motion is set.
+
+const CODE_SYMBOLS = [
+  '!', '"', '#', '$', '%', '&', "'", '(', ')',
+  '{', '}', '[', ']', '<', '>', '/', '\\', ';',
+  ':', '+', '=', '?', '@', '^', '*', '~', '_', '|',
+];
+
+// 336 cells (24x14) sit tightly shoulder-to-shoulder across desktop viewports.
+const CELL_COUNT = 336;
+const initialCells = Array.from({ length: CELL_COUNT }, (_, i) => ({
+  sym: CODE_SYMBOLS[i % CODE_SYMBOLS.length],
+  accent: i % 9 === 0 || i % 13 === 0,
+  desktopOnly: i >= 168,
+}));
+---
+
+<div class="symbol-bg" id="symbolBg" aria-hidden="true">
+  {
+    initialCells.map((cell) => (
+      <span class:list={['sym-cell', { 'is-accent': cell.accent, 'desktop-only': cell.desktopOnly }]}>
+        {cell.sym}
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .symbol-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    grid-template-rows: repeat(14, 1fr);
+    place-items: center;
+    padding: 4px;
+    gap: 0;
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+    contain: strict;
+  }
+
+  .sym-cell {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-family: var(--mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: clamp(0.75rem, 0.95vw, 0.92rem);
+    font-weight: 500;
+    line-height: 1;
+    color: rgba(238, 242, 247, 0.085);
+    pointer-events: auto;
+    transition: color 0.16s ease, transform 0.16s ease;
+  }
+
+  .sym-cell.is-accent {
+    color: rgba(59, 130, 246, 0.22);
+  }
+
+  .sym-cell:hover {
+    color: var(--accent-hi, #60a5fa);
+    transform: scale(1.22);
+  }
+
+  :global(html[data-theme='chandol']) .sym-cell {
+    color: rgba(245, 232, 215, 0.09);
+  }
+
+  :global(html[data-theme='chandol']) .sym-cell.is-accent {
+    color: rgba(224, 159, 103, 0.25);
+  }
+
+  :global(html[data-theme='chandol']) .sym-cell:hover {
+    color: #f3b882;
+  }
+
+  :global(html[data-theme='mason']) .sym-cell {
+    color: rgba(23, 23, 21, 0.08);
+  }
+
+  :global(html[data-theme='mason']) .sym-cell.is-accent {
+    color: rgba(31, 111, 229, 0.22);
+  }
+
+  :global(html[data-theme='mason']) .sym-cell:hover {
+    color: #1f6fe5;
+  }
+
+  @media (max-width: 768px) {
+    .symbol-bg {
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(14, 1fr);
+    }
+
+    .sym-cell.desktop-only {
+      display: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const bg = document.getElementById('symbolBg');
+    if (!bg) return;
+
+    const CODE_SET = [
+      '!', '"', '#', '$', '%', '&', "'", '(', ')',
+      '{', '}', '[', ']', '<', '>', '/', '\\', ';',
+      ':', '+', '=', '?', '@', '^', '*', '~', '_', '|',
+    ];
+    const CHANDOL_SET = ['♪', '♫', '♩', '♬', '~', '•', '|', '/', ':', '.', '∗'];
+    const MASON_SET = ['+', '·', '—', '/', '[', ']', '<', '>', '┌', '┐', '└', '┘', ':'];
+
+    const cells = Array.from(bg.querySelectorAll('.sym-cell'));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = 0;
+
+    const getPool = () => {
+      const theme = document.documentElement.dataset.theme;
+      if (theme === 'chandol') return CHANDOL_SET;
+      if (theme === 'mason') return MASON_SET;
+      return CODE_SET;
+    };
+
+    const stepSymbols = () => {
+      const pool = getPool();
+      const len = pool.length;
+      for (let i = 0; i < cells.length; i++) {
+        const next = pool[Math.floor(Math.random() * len)];
+        if (cells[i].textContent !== next) {
+          cells[i].textContent = next;
+        }
+        cells[i].classList.toggle('is-accent', Math.random() > 0.82);
+      }
+    };
+
+    const start = () => {
+      if (reduce || document.hidden || timer) return;
+      timer = window.setInterval(stepSymbols, 200);
+    };
+
+    const stop = () => {
+      if (!timer) return;
+      window.clearInterval(timer);
+      timer = 0;
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stop();
+      } else {
+        start();
+      }
+    });
+
+    window.addEventListener('theme-mode-change', () => {
+      stepSymbols();
+    });
+
+    stepSymbols();
+    start();
+  })();
+</script>

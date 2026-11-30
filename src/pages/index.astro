@@ -1,737 +1,693 @@
+---
+import QuickLinksBar from '../components/QuickLinksBar.astro';
+import SymbolBackground from '../components/SymbolBackground.astro';
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="nova">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>NewbSirNovaa — Roblox animator</title>
-<meta name="description" content="NewbSirNovaa: first-person Roblox animations built in Eclipse Animator and cut in CapCut." />
-<meta name="theme-color" content="#0d1117" />
+<title>NewbSirNovaa</title>
+<meta name="description" content="NewbSirNovaa — Computer Science Student, Content Creator." />
+<meta name="theme-color" content="#05070b" id="metaThemeColor" />
 <link rel="canonical" href="https://newbsirnovaa.com/" />
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="NewbSirNovaa - Roblox animator" />
-<meta property="og:description" content="NewbSirNovaa: first-person Roblox animations built in Eclipse Animator and cut in CapCut." />
+<meta property="og:title" content="NewbSirNovaa" />
+<meta property="og:description" content="NewbSirNovaa — Computer Science Student, Content Creator." />
 <meta property="og:url" content="https://newbsirnovaa.com/" />
 <meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="NewbSirNovaa - Roblox animator" />
-<meta name="twitter:description" content="NewbSirNovaa: first-person Roblox animations built in Eclipse Animator and cut in CapCut." />
+<meta name="twitter:title" content="NewbSirNovaa" />
+<meta name="twitter:description" content="NewbSirNovaa — Computer Science Student, Content Creator." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <style is:global>
   :root {
-    --canvas: #0d1117;
-    --inset: #010409;
-    --surface: #161b22;
-    --overlay: #1c2128;
-    --border: #30363d;
-    --border-muted: #21262d;
-    --fg: #e6edf3;
-    --muted: #8b949e;
-    --link: #4493f8;
-    --green: #238636;
-    --green-hi: #2ea043;
-    --nova: #a371f7;
-    --nova-deep: #6e40c9;
-    --tab: #f78166;
-    --radius: 6px;
-    --rail: 60px;
+    --canvas: #05070b;
+    --surface: #0b1018;
+    --overlay: #121925;
+    --border: #1d2636;
+    --fg: #eef2f7;
+    --muted: #8b95a5;
+    --accent: #3b82f6;
+    --accent-hi: #60a5fa;
+    --accent-dim: rgba(59, 130, 246, 0.14);
+    --accent-border: rgba(59, 130, 246, 0.38);
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; background: var(--canvas); }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  html[data-theme="chandol"] {
+    --canvas: #0b090d;
+    --surface: #141018;
+    --overlay: #1e1724;
+    --border: #2c2234;
+    --fg: #f5ece0;
+    --muted: #a6959f;
+    --accent: #e09f67;
+    --accent-hi: #f3b882;
+    --accent-dim: rgba(224, 159, 103, 0.14);
+    --accent-border: rgba(224, 159, 103, 0.4);
+  }
+
+  html[data-theme="mason"] {
+    --canvas: #f7f6f2;
+    --surface: #ffffff;
+    --overlay: #efede7;
+    --border: #dcd9d0;
+    --fg: #171715;
+    --muted: #6b6a64;
+    --accent: #1f6fe5;
+    --accent-hi: #1558bd;
+    --accent-dim: rgba(31, 111, 229, 0.1);
+    --accent-border: rgba(31, 111, 229, 0.32);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
   body {
+    height: 100%;
+    background: var(--canvas);
+    color: var(--fg);
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+
+  body {
+    position: relative;
     font-family: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    color: var(--fg); background: var(--canvas);
-    line-height: 1.5; padding-bottom: var(--rail);
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--link); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  img, video { display: block; max-width: 100%; }
-  .mono { font-family: var(--mono); }
-  .wrap { width: min(1216px, 100% - 32px); margin-inline: auto; }
-  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: var(--radius); }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* ---------- header: GitHub top bar + repo tabs ---------- */
-  .top { position: sticky; top: 0; z-index: 30; background: var(--inset); border-bottom: 1px solid var(--border-muted); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0 10px; }
-  .crumb { display: flex; align-items: center; gap: 10px; font-size: 15px; min-width: 0; }
-  .crumb .mark { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); overflow: hidden; flex: none; }
-  .crumb .mark img { width: 100%; height: 100%; object-fit: cover; }
-  .crumb a { color: var(--fg); }
-  .crumb .sep { color: var(--muted); }
-  .crumb b { font-weight: 600; }
-  .crumb .vis { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; line-height: 20px; }
-  .toggle {
-    display: inline-flex; align-items: center; gap: 8px; flex: none;
-    background: var(--surface); border: 1px solid var(--border); color: var(--fg);
-    font: 500 12px/1 inherit; font-family: inherit; padding: 7px 12px; border-radius: var(--radius); cursor: pointer;
-  }
-  .toggle:hover { background: var(--overlay); border-color: #8b949e; }
-  .toggle svg { width: 14px; height: 14px; color: var(--nova); }
-  .toggle[aria-pressed="false"] svg { color: var(--muted); }
-  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-  .tabs a {
-    position: relative; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-    color: var(--fg); font-size: 14px; padding: 8px 10px 12px; border-radius: var(--radius);
-  }
-  .tabs a:hover { text-decoration: none; }
-  .tabs a:hover span { background: var(--overlay); }
-  .tabs a span { padding: 4px 8px; border-radius: var(--radius); margin: -4px -8px; }
-  .tabs a svg { width: 16px; height: 16px; color: var(--muted); }
-  .tabs a[aria-current="true"] { font-weight: 600; }
-  .tabs a[aria-current="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 2px; border-radius: 2px; background: var(--tab); }
-  .tabs .count { font-size: 12px; font-weight: 500; background: rgba(110,118,129,.4); color: var(--fg); border-radius: 999px; padding: 0 6px; line-height: 18px; }
+  /* Rounded custom cursors for Nova, Chandol, and MasonMau themes on fine-pointer devices */
+  @media (pointer: fine) {
+    html[data-theme="nova"],
+    html[data-theme="nova"] body {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 4.2C5 3.1 6.2 2.5 7.1 3.2L17.2 10.7C18.2 11.4 17.7 13 16.5 13L11.5 13C10.9 13 10.4 13.3 10.1 13.8L7.6 18.4C7 19.5 5 19.1 5 17.8Z' fill='%23070a10' stroke='%23eef2f7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8.4' cy='9.2' r='1.3' fill='%233b82f6'/%3E%3C/svg%3E") 5 3, default;
+    }
 
-  /* ---------- hero ---------- */
-  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--border-muted); }
-  #stars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .hero::before {
-    content: ""; position: absolute; inset: auto -20% -60% auto; width: 70vw; aspect-ratio: 1; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(110,64,201,.22), transparent 70%);
-  }
-  .hero-grid { position: relative; display: grid; gap: 40px; padding: 72px 0 80px; align-items: center; }
-  .hero-grid > * { min-width: 0; }
-  @media (min-width: 960px) { .hero-grid { grid-template-columns: 1.25fr 1fr; gap: 56px; padding: 96px 0 104px; } }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); border: 1px solid var(--border); background: rgba(22,27,34,.7); border-radius: 999px; padding: 4px 12px 4px 8px; }
-  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--green-hi); box-shadow: 0 0 0 3px rgba(46,160,67,.2); }
+    html[data-theme="nova"] a,
+    html[data-theme="nova"] button,
+    html[data-theme="nova"] [role="button"],
+    html[data-theme="nova"] input[type="range"] {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 4.2C5 3.1 6.2 2.5 7.1 3.2L17.2 10.7C18.2 11.4 17.7 13 16.5 13L11.5 13C10.9 13 10.4 13.3 10.1 13.8L7.6 18.4C7 19.5 5 19.1 5 17.8Z' fill='%231d4ed8' stroke='%23eef2f7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8.4' cy='9.2' r='1.3' fill='%2393c5fd'/%3E%3C/svg%3E") 5 3, pointer;
+    }
 
-  /* the name: black -> dark nova, sinking into the canvas */
-  .name {
-    margin-top: 20px;
-    font-weight: 900; font-size: clamp(52px, 6vw, 88px); line-height: .9; letter-spacing: -0.045em;
-    background: linear-gradient(100deg, #010409 0%, #0d1117 18%, #2a1d52 48%, var(--nova-deep) 74%, #8f63e8 92%, #2a1d52 100%);
-    background-size: 220% 100%;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    -webkit-text-stroke: 1px rgba(163,113,247,.14);
-    filter: drop-shadow(0 0 28px rgba(110,64,201,.28));
-    animation: drift 14s ease-in-out infinite alternate;
-  }
-  @keyframes drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
-  .lede { margin-top: 22px; max-width: 40ch; font-size: 18px; color: var(--muted); text-wrap: pretty; }
-  .lede strong { color: var(--fg); font-weight: 600; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
-    font: 500 14px/20px inherit; font-family: inherit; padding: 7px 16px; border-radius: var(--radius);
-    border: 1px solid var(--border); background: var(--surface); color: var(--fg); transition: background .15s, border-color .15s;
-  }
-  .btn:hover { text-decoration: none; background: var(--overlay); border-color: #8b949e; }
-  .btn.primary { background: var(--green); border-color: rgba(240,246,252,.1); color: #fff; }
-  .btn.primary:hover { background: var(--green-hi); }
-  .btn svg { width: 16px; height: 16px; }
-  .stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 24px; font-size: 13px; color: var(--muted); }
-  .stats span { display: inline-flex; align-items: center; gap: 6px; }
-  .stats b { color: var(--fg); font-weight: 600; }
-  .stats svg { width: 16px; height: 16px; }
+    html[data-theme="chandol"],
+    html[data-theme="chandol"] body {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 4.2C5 3.1 6.2 2.5 7.1 3.2L17.2 10.7C18.2 11.4 17.7 13 16.5 13L11.5 13C10.9 13 10.4 13.3 10.1 13.8L7.6 18.4C7 19.5 5 19.1 5 17.8Z' fill='%23141018' stroke='%23f5ece0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8.4' cy='9.2' r='1.4' fill='%23e09f67'/%3E%3C/svg%3E") 5 3, default;
+    }
 
-  /* the viewport frame — styled like a GitHub file view */
-  .viewport { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: 0 24px 64px -24px rgba(1,4,9,.9), 0 0 0 1px rgba(110,64,201,.08); }
-  .vp-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); }
-  .vp-head .file { display: flex; align-items: center; gap: 8px; color: var(--fg); font-family: var(--mono); font-size: 12px; min-width: 0; }
-  .vp-head .file svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
-  .rec { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; }
-  .rec::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #f85149; animation: blink 1.6s infinite; }
-  @keyframes blink { 50% { opacity: .25; } }
-  .viewport video { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #000; }
-  .viewport figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); }
-  .viewport figcaption b { color: var(--fg); font-weight: 600; }
+    html[data-theme="chandol"] a,
+    html[data-theme="chandol"] button,
+    html[data-theme="chandol"] [role="button"],
+    html[data-theme="chandol"] input[type="range"] {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 4.2C5 3.1 6.2 2.5 7.1 3.2L17.2 10.7C18.2 11.4 17.7 13 16.5 13L11.5 13C10.9 13 10.4 13.3 10.1 13.8L7.6 18.4C7 19.5 5 19.1 5 17.8Z' fill='%23e09f67' stroke='%23f5ece0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, pointer;
+    }
 
-  /* ---------- sections ---------- */
-  section.block { padding: 88px 0; border-bottom: 1px solid var(--border-muted); }
-  .head { display: grid; gap: 12px; margin-bottom: 32px; }
-  @media (min-width: 820px) { .head { grid-template-columns: 1fr 1fr; align-items: end; } }
-  .kicker { font-family: var(--mono); font-size: 12px; color: var(--nova); }
-  .head h2 { font-weight: 800; font-size: clamp(36px, 5.5vw, 60px); line-height: 1; letter-spacing: -0.03em; margin-top: 8px; }
-  .head p { color: var(--muted); max-width: 46ch; font-size: 16px; text-wrap: pretty; }
+    html[data-theme="mason"],
+    html[data-theme="mason"] body {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 4.2C5 3.1 6.2 2.5 7.1 3.2L17.2 10.7C18.2 11.4 17.7 13 16.5 13L11.5 13C10.9 13 10.4 13.3 10.1 13.8L7.6 18.4C7 19.5 5 19.1 5 17.8Z' fill='%23f7f6f2' stroke='%23171715' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8.4' cy='9.2' r='1.3' fill='%231f6fe5'/%3E%3C/svg%3E") 5 3, default;
+    }
 
-  /* podium */
-  .podium { display: grid; gap: 16px; }
-  @media (min-width: 820px) {
-    .podium { grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; }
-    .podium .clip:first-child { grid-row: span 2; }
-  }
-  .clip {
-    position: relative; display: flex; flex-direction: column; text-align: left; width: 100%;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    overflow: hidden; cursor: pointer; color: inherit; font: inherit; padding: 0;
-    transition: border-color .2s, box-shadow .2s;
-  }
-  .clip:hover { border-color: #8b949e; }
-  .clip:first-child { border-color: rgba(163,113,247,.45); box-shadow: 0 0 0 1px rgba(163,113,247,.15), 0 16px 48px -20px rgba(110,64,201,.5); }
-  .clip:first-child:hover { border-color: var(--nova); }
-  .clip .media { position: relative; flex: 1; min-height: 0; background: #000; border-bottom: 1px solid var(--border); }
-  .clip .media img, .clip .media video { width: 100%; height: 100%; aspect-ratio: 16/9; object-fit: cover; }
-  .clip .media video { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
-  .clip:hover .media video.ready, .clip:focus-visible .media video.ready { opacity: 1; }
-  .clip .play {
-    position: absolute; inset: 0; margin: auto; z-index: 2; width: 52px; height: 52px; border-radius: 50%;
-    display: grid; place-items: center; background: rgba(13,17,23,.75); border: 1px solid rgba(240,246,252,.2); color: var(--fg);
-    backdrop-filter: blur(6px); transition: transform .2s, opacity .2s;
-  }
-  .clip:hover .play { transform: scale(1.08); opacity: 0; }
-  .clip .dur { position: absolute; bottom: 10px; right: 10px; z-index: 2; font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 4px; background: rgba(1,4,9,.8); }
-  .clip .meta { padding: 14px 16px 16px; display: grid; gap: 6px; }
-  .clip .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .clip .meta h3 { font-size: 16px; font-weight: 600; color: var(--link); }
-  .clip:first-child .meta h3 { font-size: 20px; }
-  .clip .meta p { color: var(--muted); font-size: 14px; }
-  .pill { font-size: 12px; font-weight: 500; line-height: 18px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
-  .pill.gold { color: #e3b341; border-color: rgba(227,179,65,.4); }
-  .pill.silver { color: #c9d1d9; border-color: rgba(201,209,217,.35); }
-  .pill.bronze { color: #db8b5a; border-color: rgba(219,139,90,.4); }
-  .lang { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-  .lang i { width: 10px; height: 10px; border-radius: 50%; background: var(--nova); }
+    html[data-theme="mason"] a,
+    html[data-theme="mason"] button,
+    html[data-theme="mason"] [role="button"] {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 4.2C5 3.1 6.2 2.5 7.1 3.2L17.2 10.7C18.2 11.4 17.7 13 16.5 13L11.5 13C10.9 13 10.4 13.3 10.1 13.8L7.6 18.4C7 19.5 5 19.1 5 17.8Z' fill='%231f6fe5' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, pointer;
+    }
 
-  .reel-title { display: flex; align-items: baseline; justify-content: space-between; margin: 48px 0 16px; gap: 16px; }
-  .reel-title h3 { font-size: 20px; font-weight: 700; }
-  .reel-title span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  .reel { display: grid; gap: 16px; }
-  @media (min-width: 640px) { .reel { grid-template-columns: repeat(3, 1fr); } }
-
-  /* tools — a repo file browser */
-  .files { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; list-style: none; }
-  .files-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 14px; color: var(--muted); }
-  .files-head .av { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex: none; }
-  .files-head .av img { width: 100%; height: 100%; object-fit: cover; }
-  .files-head b { color: var(--fg); font-weight: 600; }
-  .files-head .sha { margin-left: auto; font-family: var(--mono); font-size: 12px; }
-  .files li + li { border-top: 1px solid var(--border-muted); }
-  .files a {
-    display: grid; grid-template-columns: 20px 1fr auto; gap: 4px 14px; align-items: center;
-    padding: 12px 16px; color: var(--fg); transition: background .12s;
-  }
-  .files a:hover { background: var(--surface); text-decoration: none; }
-  .files a:hover .fname { color: var(--link); text-decoration: underline; }
-  @media (min-width: 820px) { .files a { grid-template-columns: 20px 240px 1fr auto; } }
-  .files svg.ico { width: 16px; height: 16px; color: var(--muted); }
-  .files .pinned svg.ico { color: var(--nova); }
-  .fname { font-size: 14px; display: flex; align-items: center; gap: 8px; }
-  .use { color: var(--muted); font-size: 14px; grid-column: 2 / -1; }
-  @media (min-width: 820px) { .use { grid-column: auto; } }
-  .files .go { color: var(--muted); font-family: var(--mono); font-size: 12px; display: none; }
-  @media (min-width: 820px) { .files .go { display: block; } }
-
-  /* about */
-  .about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
-  .about > * { min-width: 0; }
-  @media (min-width: 900px) { .about { grid-template-columns: 296px minmax(0, 1fr); gap: 56px; } }
-  .profile .avatar { width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 0 0 6px var(--canvas), 0 0 0 7px rgba(163,113,247,.35); }
-  .profile .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .profile h3 { margin-top: 18px; font-size: 24px; font-weight: 700; line-height: 1.25; }
-  .profile .handle { font-size: 18px; color: var(--muted); font-weight: 300; }
-  .profile .status { margin-top: 14px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; font-size: 13px; color: var(--muted); }
-  .profile ul { list-style: none; margin-top: 16px; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
-  .profile li { display: flex; align-items: center; gap: 8px; }
-  .profile li svg { width: 16px; height: 16px; flex: none; }
-  .readme { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .readme-head { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  .readme-body { padding: 28px 28px 32px; }
-  .readme-body h2 { font-weight: 800; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; padding-bottom: 12px; margin-bottom: 18px; border-bottom: 1px solid var(--border-muted); text-wrap: balance; }
-  .readme-body p { font-size: 16px; color: var(--fg); opacity: .86; max-width: 64ch; margin-bottom: 14px; text-wrap: pretty; }
-  .readme-body code { font-family: var(--mono); font-size: 85%; background: rgba(110,118,129,.4); padding: .15em .4em; border-radius: 6px; }
-  .contrib { margin-top: 24px; }
-  .contrib-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; font-size: 14px; }
-  .contrib-head span { color: var(--muted); font-size: 12px; }
-  .graph { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; overflow-x: auto; }
-  .cells { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); gap: 3px; width: max-content; }
-  .cells i { width: 11px; height: 11px; border-radius: 2px; background: #161b22; outline: 1px solid rgba(27,31,35,.06); outline-offset: -1px; }
-  .cells i[data-l="1"] { background: #2a1d52; }
-  .cells i[data-l="2"] { background: #4b2c9a; }
-  .cells i[data-l="3"] { background: #6e40c9; }
-  .cells i[data-l="4"] { background: #a371f7; }
-  .legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 10px; font-size: 12px; color: var(--muted); }
-  .legend i { width: 11px; height: 11px; border-radius: 2px; }
-
-  /* links — pinned repos */
-  .pins { display: grid; gap: 16px; }
-  @media (min-width: 640px) { .pins { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 960px) { .pins { grid-template-columns: repeat(3, 1fr); } }
-  .pin {
-    display: flex; flex-direction: column; gap: 8px; padding: 16px; color: var(--fg);
-    border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); transition: border-color .15s, background .15s;
-  }
-  .pin:hover { text-decoration: none; border-color: #8b949e; background: var(--surface); }
-  .pin .top-row { display: flex; align-items: center; gap: 8px; }
-  .pin .top-row svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
-  .pin b { color: var(--link); font-weight: 600; font-size: 14px; }
-  .pin:hover b { text-decoration: underline; }
-  .pin p { color: var(--muted); font-size: 13px; flex: 1; }
-  footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border-muted); color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-
-  /* ---------- timeline rail (signature) ---------- */
-  .rail {
-    position: fixed; inset: auto 0 0 0; z-index: 40; height: var(--rail);
-    background: rgba(1,4,9,.9); backdrop-filter: blur(10px); border-top: 1px solid var(--border-muted);
-    display: flex; align-items: stretch;
-  }
-  .rail .counter { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 16px; border-right: 1px solid var(--border-muted); min-width: 116px; font-family: var(--mono); }
-  .rail .counter span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .14em; }
-  .rail .counter b { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .track { position: relative; flex: 1; margin: 0 18px; }
-  .ruler {
-    position: absolute; left: 0; right: 0; top: 9px; height: 10px;
-    background:
-      repeating-linear-gradient(90deg, rgba(139,148,158,.45) 0 1px, transparent 1px 40px),
-      repeating-linear-gradient(90deg, rgba(139,148,158,.18) 0 1px, transparent 1px 8px);
-    background-size: 100% 10px, 100% 5px; background-repeat: no-repeat; background-position: 0 0, 0 100%;
-  }
-  .lane { position: absolute; left: 0; right: 0; top: 35px; height: 1px; background: var(--border); }
-  .key { position: absolute; top: 28px; transform: translateX(-50%); background: none; border: 0; cursor: pointer; padding: 0; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .key i { width: 12px; height: 12px; transform: rotate(45deg); border: 1.5px solid currentColor; background: var(--inset); transition: background .2s, color .2s; }
-  .key span { font: 500 10px/1 var(--mono); white-space: nowrap; display: none; }
-  @media (min-width: 720px) { .key span { display: block; } }
-  .key:hover, .key.on { color: var(--nova); }
-  .key.on i { background: var(--nova); box-shadow: 0 0 10px rgba(163,113,247,.7); }
-  .playhead { position: absolute; top: 3px; bottom: 3px; width: 2px; background: var(--nova); transform: translateX(-1px); pointer-events: none; box-shadow: 0 0 8px rgba(163,113,247,.6); }
-  .playhead::before { content: ""; position: absolute; top: -2px; left: 50%; width: 12px; height: 10px; transform: translateX(-50%); background: var(--nova); clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
-
-  /* lightbox */
-  dialog { margin: auto; border: 1px solid var(--border); border-radius: 12px; padding: 0; background: var(--surface); width: min(1100px, 94vw); color: var(--fg); overflow: hidden; }
-  dialog::backdrop { background: rgba(1,4,9,.85); backdrop-filter: blur(4px); }
-  dialog video { width: 100%; background: #000; }
-  .dlg-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px; border-top: 1px solid var(--border); }
-  .dlg-bar h3 { font-size: 18px; font-weight: 700; }
-  .dlg-bar p { color: var(--muted); font-size: 14px; }
-  .close { flex: none; width: 34px; height: 34px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--overlay); color: var(--fg); cursor: pointer; display: grid; place-items: center; }
-  .close:hover { border-color: #8b949e; }
-
-  /* entrance */
-  .rise { opacity: 0; transform: translateY(14px); animation: rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
-  .rise:nth-child(2) { animation-delay: .1s; } .rise:nth-child(3) { animation-delay: .2s; } .rise:nth-child(4) { animation-delay: .3s; } .rise:nth-child(5) { animation-delay: .4s; }
-  @keyframes rise { to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    .rise { animation: none; opacity: 1; transform: none; }
-    .rec::before, .name { animation: none; }
+    [contenteditable="true"] {
+      cursor: text;
+    }
   }
 
-  /* ---------- small screens ---------- */
-  @media (max-width: 600px) {
-    .bar { gap: 10px; padding: 12px 0 8px; }
-    .crumb { gap: 8px; font-size: 14px; overflow: hidden; }
-    .crumb .mark { width: 28px; height: 28px; }
-    .crumb .vis { display: none; }
-    .crumb a, .crumb b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .crumb .sep { flex: none; }
-    .toggle { padding: 6px 10px; }
-    .tabs a { padding: 8px 8px 12px; font-size: 13px; gap: 6px; }
-    .hero-grid { padding: 48px 0 56px; gap: 32px; }
-    .name { font-size: clamp(40px, 12vw, 60px); }
-    .lede { margin-top: 18px; font-size: 16px; }
-    .ctas .btn { flex: 1 1 auto; justify-content: center; }
-    .stats { gap: 6px 14px; font-size: 12px; }
-    .vp-head { font-size: 12px; }
-    .vp-head .file { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .viewport figcaption { flex-direction: column; gap: 2px; padding: 10px 12px; font-size: 12px; }
-    section.block { padding: 56px 0; }
-    .head { margin-bottom: 24px; }
-    .head h2 { font-size: clamp(30px, 9vw, 40px); }
-    .head p { font-size: 15px; }
-    .reel-title { flex-wrap: wrap; gap: 4px 16px; margin-top: 36px; }
-    .files-head { padding: 10px 12px; font-size: 13px; }
-    .files-head .sha { display: none; }
-    .files a { padding: 12px; gap: 4px 10px; }
-    .readme-body { padding: 18px 16px 22px; }
-    .profile .avatar { width: min(200px, 55%); }
-    .readme-body h2 { font-size: clamp(24px, 7.5vw, 32px); }
-    .readme-body p { font-size: 15px; }
-    .contrib-head { flex-wrap: wrap; }
-    .graph { padding: 10px; }
-    .cells { grid-template-rows: repeat(7, 9px); gap: 2px; }
-    .cells i, .legend i { width: 9px; height: 9px; }
-    .legend { font-size: 11px; }
-    .rail .counter { min-width: 90px; padding: 0 10px; }
-    .rail .counter b { font-size: 12px; }
-    .track { margin: 0 10px; }
-    .dlg-bar { flex-wrap: wrap; gap: 8px; padding: 12px; }
-    .dlg-bar h3 { font-size: 16px; }
-    .dlg-bar p { font-size: 13px; }
-    footer { margin-top: 40px; font-size: 11px; }
+  a {
+    color: var(--accent-hi);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .page-shell {
+    position: relative;
+    z-index: 1;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(1100px, 100% - 40px);
+    margin-inline: auto;
+    padding: 36px 0;
+    pointer-events: none;
+  }
+
+  .identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 100%;
+    pointer-events: auto;
+  }
+
+  .title-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* NSN plain monogram badge */
+  .nsn-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    user-select: none;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .nsn-mark .mid {
+    color: var(--accent);
+  }
+
+  .hero-name {
+    font-weight: 800;
+    font-size: clamp(42px, 7.2vw, 92px);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: var(--fg);
+    word-break: break-word;
+  }
+
+  .name-field {
+    display: inline-block;
+    min-width: 2ch;
+    outline: none;
+    border-radius: 6px;
+    transition: color 0.25s ease;
+  }
+
+  .name-field:focus {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-border);
+    text-underline-offset: 8px;
+    text-decoration-thickness: 2px;
+  }
+
+  .name-dot {
+    color: var(--accent);
+    transition: color 0.35s ease;
+  }
+
+  .hero-sub {
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+  }
+
+  /* Chandol Music Player */
+  .chandol-player {
+    display: none;
+    margin-top: 24px;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 12.5px;
+    max-width: 100%;
+  }
+
+  html[data-theme="chandol"] .chandol-player {
+    display: inline-flex;
+  }
+
+  .cp-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .cp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 6px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-dim);
+    color: var(--accent-hi);
+    font: 600 12px/1 inherit;
+    font-family: inherit;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  .cp-btn:hover {
+    background: var(--accent);
+    color: #0b090d;
+  }
+
+  .cp-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .cp-meta b {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .cp-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+
+  .cp-bars i {
+    width: 2px;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 1px;
+    transition: height 0.15s ease;
+  }
+
+  .chandol-player.is-playing .cp-bars i:nth-child(1) { animation: eq 0.55s ease-in-out infinite alternate; }
+  .chandol-player.is-playing .cp-bars i:nth-child(2) { animation: eq 0.42s ease-in-out 0.14s infinite alternate; }
+  .chandol-player.is-playing .cp-bars i:nth-child(3) { animation: eq 0.52s ease-in-out 0.28s infinite alternate; }
+
+  @keyframes eq {
+    from { height: 3px; }
+    to { height: 12px; }
+  }
+
+  .cp-vol {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .cp-vol input[type="range"] {
+    width: 82px;
+    accent-color: var(--accent);
+    height: 4px;
+  }
+
+  .cp-credit {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .cp-reset {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+
+  .cp-reset:hover {
+    color: var(--fg);
+    border-color: var(--accent-border);
+    background: var(--overlay);
+  }
+
+  /* MasonMau Appreciation Card */
+  .mason-card {
+    display: none;
+    margin-top: 24px;
+    max-width: 500px;
+    padding: 18px 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(23, 23, 21, 0.06);
+  }
+
+  html[data-theme="mason"] .mason-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mason-card p {
+    font-size: 14px;
+    color: var(--fg);
+    line-height: 1.6;
+  }
+
+  .mason-card .mc-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .mc-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .mc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .mc-link:hover {
+    background: var(--accent-hi);
+    text-decoration: none;
+  }
+
+  /* Minimal plain footer */
+  .site-foot {
+    width: min(1100px, 100% - 40px);
+    margin-inline: auto;
+    padding: 0 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .site-foot a {
+    pointer-events: auto;
+    color: var(--muted);
+  }
+
+  .site-foot a:hover {
+    color: var(--accent-hi);
+  }
+
+  .foot-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    pointer-events: auto;
+  }
+
+  @media (max-width: 720px) {
+    .stage {
+      width: calc(100% - 32px);
+    }
+
+    .title-row {
+      gap: 10px;
+    }
+
+    .site-foot {
+      width: calc(100% - 32px);
+      flex-direction: column;
+      gap: 6px;
+      text-align: center;
+    }
   }
 </style>
 </head>
 <body>
 
-<header class="top">
-  <div class="wrap">
-    <div class="bar">
-      <div class="crumb">
-        <span class="mark"><img src="/media/about-me.jpg" alt="" /></span>
-        <a href="https://github.com/NoobMrBlue" target="_blank" rel="noopener">NoobMrBlue<span class="sr-only"> on GitHub (opens in a new tab)</span></a>
-        <span class="sep" aria-hidden="true">/</span>
-        <a href="#intro"><b>newbsirnovaa</b></a>
-        <span class="vis">Public</span>
+<SymbolBackground />
+
+<div class="page-shell">
+  <QuickLinksBar />
+
+  <main class="stage">
+    <div class="identity">
+      <div class="title-row">
+        <span class="nsn-mark" id="nsnMark" aria-hidden="true">N<span class="mid">S</span>N</span>
+        <h1 class="hero-name">
+          <span
+            id="nameField"
+            class="name-field"
+            contenteditable="true"
+            spellcheck="false"
+            role="textbox"
+            aria-label="NewbSirNovaa"
+          >NewbSirNovaa</span><span class="name-dot" aria-hidden="true">.</span>
+        </h1>
       </div>
-      <button class="toggle" id="starsToggle" aria-pressed="true">
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
-        Stars
-      </button>
-    </div>
-    <nav class="tabs" aria-label="Sections">
-      <a href="#intro"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m4.72 3.22-4.25 4.25a.75.75 0 0 0 0 1.06l4.25 4.25a.749.749 0 0 0 1.275-.326.749.749 0 0 0-.215-.734L2.06 8l3.72-3.72a.749.749 0 0 0-.326-1.275.749.749 0 0 0-.734.215Zm6.56 0a.751.751 0 0 0-1.042.018.751.751 0 0 0-.018 1.042L13.94 8l-3.72 3.72a.749.749 0 0 0 .326 1.275.749.749 0 0 0 .734-.215l4.25-4.25a.75.75 0 0 0 0-1.06Z"/></svg><span>Overview</span></a>
-      <a href="#work"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 3.75C0 2.784.784 2 1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25Zm6.5 1.97v4.56a.5.5 0 0 0 .77.42l3.5-2.28a.5.5 0 0 0 0-.84l-3.5-2.28a.5.5 0 0 0-.77.42Z"/></svg><span>Showcases</span><em class="count" style="font-style:normal">6</em></a>
-      <a href="#tools"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5.433 2.304A4.494 4.494 0 0 0 3.5 6c0 1.598.832 3.002 2.09 3.802.518.328.929.923.902 1.64v.008l-.164 3.337a.75.75 0 1 1-1.498-.073l.163-3.33c.002-.085-.05-.216-.207-.316A5.996 5.996 0 0 1 2 6a5.993 5.993 0 0 1 2.567-4.92 1.482 1.482 0 0 1 1.673-.04c.462.296.76.827.76 1.423v2.82c0 .082.041.16.11.206l.75.51a.25.25 0 0 0 .28 0l.75-.51A.249.249 0 0 0 9 5.282V2.463c0-.596.298-1.127.76-1.423a1.482 1.482 0 0 1 1.673.04A5.993 5.993 0 0 1 14 6a5.996 5.996 0 0 1-2.786 5.068c-.157.1-.209.23-.207.315l.163 3.33a.752.752 0 0 1-1.094.714.75.75 0 0 1-.404-.64l-.164-3.345c-.027-.717.384-1.312.902-1.64A4.495 4.495 0 0 0 12.5 6a4.494 4.494 0 0 0-1.933-3.696c-.024.017-.067.067-.067.16v2.818a1.75 1.75 0 0 1-.767 1.448l-.75.51a1.75 1.75 0 0 1-1.966 0l-.75-.51A1.75 1.75 0 0 1 5.5 5.282V2.463c0-.092-.043-.142-.067-.159Z"/></svg><span>Tools</span><em class="count" style="font-style:normal">6</em></a>
-      <a href="#about"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.561 8.073a6.005 6.005 0 0 1 3.432 5.142.75.75 0 1 1-1.498.07 4.5 4.5 0 0 0-8.99 0 .75.75 0 0 1-1.498-.07 6.004 6.004 0 0 1 3.431-5.142 3.999 3.999 0 1 1 5.123 0ZM10.5 5a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"/></svg><span>About</span></a>
-      <a href="#links"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"/></svg><span>Links</span></a>
-    </nav>
-  </div>
-</header>
+      <p class="hero-sub" id="heroSub">Computer Science Student, Content Creator</p>
 
-<main>
-  <section class="hero" id="intro" data-key="Intro">
-    <canvas id="stars" aria-hidden="true"></canvas>
-    <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow rise"><i aria-hidden="true"></i>Roblox animator · short-form video</p>
-        <h1 class="name rise">NewbSirNovaa</h1>
-        <p class="lede rise">I make <strong>first-person weapon inspects</strong> and character animations in Roblox Studio, then cut them together until every frame feels right.</p>
-        <div class="ctas rise">
-          <a class="btn primary" href="#work">
-            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5Z"/></svg>
-            Watch the showcases
-          </a>
-          <a class="btn" href="https://www.tiktok.com/@newbsirnova" target="_blank" rel="noopener">@newbsirnova on TikTok<span class="sr-only"> (opens in a new tab)</span></a>
-        </div>
-        <div class="stats rise">
-          <span><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><b>6</b> showcases</span>
-          <span><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm7-3.25v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5a.75.75 0 0 1 1.5 0Z"/></svg><b>~1 year</b> making content</span>
-          <span><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354Z"/></svg>main: <b>Eclipse Animator</b></span>
-        </div>
-      </div>
-
-      <figure class="viewport rise">
-        <div class="vp-head">
-          <span class="file">
-            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"/></svg>
-            showcases/rifle-inspection.mp4
-          </span>
-          <span class="rec">24fps · loop</span>
-        </div>
-        <video id="heroVideo" src="/videos/showcase-02.mp4" poster="/media/poster-02.jpg" autoplay muted loop playsinline aria-label="Rifle inspection animation, playing on loop"></video>
-        <figcaption><span><b>1st place</b> — rifle inspection</span><span>the one I&rsquo;m proudest of</span></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="block" id="work" data-key="Showcases">
-    <div class="wrap">
-      <div class="head">
-        <div>
-          <p class="kicker">// portfolio</p>
-          <h2>Showcases</h2>
-        </div>
-        <p>New videos, animations, and creations from games and updates. Hover to preview, click to watch with sound.</p>
-      </div>
-      <div class="podium" id="podium"></div>
-      <div class="reel-title">
-        <h3>The rest of the reel</h3>
-        <span>more coming soon</span>
-      </div>
-      <div class="reel" id="reel"></div>
-    </div>
-  </section>
-
-  <section class="block" id="tools" data-key="Tools">
-    <div class="wrap">
-      <div class="head">
-        <div>
-          <p class="kicker">// in my kit</p>
-          <h2>Creative tools</h2>
-        </div>
-        <p>The apps I reach for while animating, recording, editing, and putting projects together.</p>
-      </div>
-      <ul class="files" id="toolList">
-        <li class="files-head" aria-hidden="true">
-          <span class="av"><img src="/media/about-me.jpg" alt="" /></span>
-          <b>NewbSirNovaa</b> pinned Eclipse Animator, OBS and CapCut
-          <span class="sha">a1b2c3d</span>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="block" id="about" data-key="About">
-    <div class="wrap about">
-      <aside class="profile">
-        <div class="avatar"><img src="/media/about-me.jpg" alt="NewbSirNova in a black hood and ski goggles" width="545" height="566" loading="lazy" /></div>
-        <h3>NewbSirNovaa<br /><span class="handle">NoobMrBlue</span></h3>
-        <p class="status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="color:var(--nova)"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5Z"/></svg>Animating something new</p>
-        <ul>
-          <li><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 3.75C0 2.784.784 2 1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25Zm1.75-.25a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25Z"/></svg>Roblox Studio + Eclipse Animator</li>
-          <li><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm7-3.25v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5a.75.75 0 0 1 1.5 0Z"/></svg>Making content for ~1 year</li>
-          <li><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.75 0a.75.75 0 0 1 .75.75V2h5V.75a.75.75 0 0 1 1.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 0 1 4.75 0ZM2.5 7.5v6.75c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V7.5Zm10.75-4H2.75a.25.25 0 0 0-.25.25V6h11V3.75a.25.25 0 0 0-.25-.25Z"/></svg>Site launched 08 / 11 / 2026</li>
-        </ul>
-      </aside>
-
-      <div>
-        <article class="readme">
-          <div class="readme-head">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"/></svg>
-            README.md
+      <!-- Chandol Easter Egg Player -->
+      <div class="chandol-player" id="chandolPlayer" aria-live="polite">
+        <audio id="chandolAudio" src="/audio/check-up.mp3" preload="metadata" loop></audio>
+        <div class="cp-row">
+          <button type="button" class="cp-btn" id="chandolPlayBtn" aria-pressed="false">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" id="cpIcon">
+              <path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5Z" />
+            </svg>
+            <span id="cpLabel">Play</span>
+          </button>
+          <div class="cp-meta">
+            <span class="cp-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span><b>Check Up</b> · chandol</span>
           </div>
-          <div class="readme-body">
-            <p class="kicker" style="margin-bottom:10px">// about me</p>
-            <h2>NewbSirNova — or NoobSirNova, depending on where you found me.</h2>
-            <p>I&rsquo;ve been making content for <strong>around a year</strong>, mostly short videos and animations, and it has quietly become the thing I look forward to sitting down and doing.</p>
-            <p>Animation is where most of that energy goes. I build and animate inside <code>Roblox Studio</code> with <code>Eclipse Animator</code>, then record and cut everything together in <code>CapCut</code> until a clip finally feels right.</p>
-            <p>This site is a proper home for all of it: my work, the tools I use, and the people around me. My friend <a href="https://masonmau.com/" target="_blank" rel="noopener">Mason Mau<span class="sr-only"> (opens in a new tab)</span></a> built his own portfolio too. Go give it a visit; he spent weeks getting it working.</p>
-          </div>
-        </article>
+          <label class="cp-vol" aria-label="Volume">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M9.717.55A.5.5 0 0 1 10 1v14a.5.5 0 0 1-.82.384L5.118 12H2.5A1.5 1.5 0 0 1 1 10.5v-5A1.5 1.5 0 0 1 2.5 4h2.618L9.18.616a.5.5 0 0 1 .537-.066Z" />
+            </svg>
+            <input type="range" id="chandolVol" min="0" max="1" step="0.01" value="0.7" />
+            <span id="chandolVolPct">70%</span>
+          </label>
+        </div>
+        <div class="cp-credit">
+          <span>Music: &ldquo;Check Up&rdquo; by <b>chandol</b> (EP: <i>and uh</i>)</span>
+          <a href="https://music.youtube.com/search?q=chandol+check+up" target="_blank" rel="noopener noreferrer">YT Music</a>
+          <a href="https://open.spotify.com/search/chandol%20check%20up" target="_blank" rel="noopener noreferrer">Spotify</a>
+          <button type="button" class="cp-reset" id="chandolReset" title="Return to NewbSirNovaa">reset</button>
+        </div>
+      </div>
 
-        <div class="contrib">
-          <div class="contrib-head"><b>Frames animated this year</b><span>illustrative</span></div>
-          <div class="graph"><div class="cells" id="cells" role="img" aria-label="Activity graph showing animation work across the year"></div>
-            <div class="legend" aria-hidden="true">Less <i style="background:#161b22"></i><i style="background:#2a1d52"></i><i style="background:#4b2c9a"></i><i style="background:#6e40c9"></i><i style="background:#a371f7"></i> More</div>
-          </div>
+      <!-- MasonMau Easter Egg Appreciation Card -->
+      <div class="mason-card" id="masonCard" aria-live="polite">
+        <p>Huge appreciation to <strong>Mason Mau</strong> for inspiring this clean, bold direction and helping me push my website to be something genuinely personal and well-crafted.</p>
+        <p class="mc-sub">Clean paper, sharp type, zero clutter — his style through and through.</p>
+        <div class="mc-actions">
+          <a class="mc-link" href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Visit masonmau.com ↗</a>
+          <button type="button" class="cp-reset" id="masonReset" title="Return to NewbSirNovaa">reset</button>
         </div>
       </div>
     </div>
-  </section>
+  </main>
 
-  <section class="block" id="links" data-key="Links" style="border-bottom:0">
-    <div class="wrap">
-      <div class="head">
-        <div>
-          <p class="kicker">// elsewhere</p>
-          <h2>Find me around</h2>
-        </div>
-        <p>Follow along for new drops, or check out what my friends are building.</p>
-      </div>
-      <div class="pins" id="linkList"></div>
-      <footer>
-        <span>Created by NewbSirNovaa. Videos, artwork and branding &copy; 2026 NewbSirNovaa, all rights reserved.</span>
-        <span>Thanks to <a href="https://masonmau.com/" target="_blank" rel="noopener">Mason Mau</a></span>
-      </footer>
-    </div>
-  </section>
-</main>
-
-<div class="rail" role="navigation" aria-label="Page timeline">
-  <div class="counter">
-    <span>Frame</span>
-    <b id="frame">000 / 240</b>
-  </div>
-  <div class="track" id="track">
-    <div class="ruler" aria-hidden="true"></div>
-    <div class="lane" aria-hidden="true"></div>
-    <div class="playhead" id="playhead" aria-hidden="true"></div>
-  </div>
+  <footer class="site-foot">
+    <span>&copy; 2026 <span id="footBrand">NewbSirNovaa</span></span>
+    <span class="foot-right">
+      <a href="/chess/">Chess.nova</a>
+      <a href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Thanks to Mason Mau</a>
+    </span>
+  </footer>
 </div>
 
-<dialog id="player" aria-labelledby="dlgTitle">
-  <video id="dlgVideo" controls playsinline></video>
-  <div class="dlg-bar">
-    <div><h3 id="dlgTitle"></h3><p id="dlgDesc"></p></div>
-    <button class="close" id="dlgClose" aria-label="Close video">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-  </div>
-</dialog>
-
 <script is:inline>
-  const clips = [
-    { id: "02", place: "1st place", tier: "gold", title: "rifle-inspection", desc: "A first-person rifle inspection animation — the one I am proudest of.", dur: "0:14" },
-    { id: "06", place: "2nd place", tier: "silver", title: "inside-eclipse-animator", desc: "A screen capture from inside Eclipse Animator — a rig mid-swing with fiery effects.", dur: "0:04" },
-    { id: "05", place: "3rd place", tier: "bronze", title: "machine-gun-inspection", desc: "A first-person machine-gun inspection, ammo belt and all.", dur: "0:14" },
-  ];
-  const reel = [
-    { id: "01", title: "character-slide", desc: "A quick character movement test.", dur: "0:04" },
-    { id: "04", title: "sniper-inspection", desc: "A scoped rifle, turned over and checked.", dur: "0:13" },
-    { id: "03", title: "scene-test", desc: "A longer first-person scene with a flyover.", dur: "0:18" },
-  ];
-  const tools = [
-    { name: "Eclipse Animator", use: "Animation creation and Roblox animation development — my primary animation tool.", url: "https://create.roblox.com/store/asset/86116556258301/Eclipse-Animator", pin: true },
-    { name: "OBS Studio", use: "Screen recording, streaming and content capture.", url: "https://obsproject.com/", pin: true },
-    { name: "CapCut", use: "Video editing, content creation and polishing videos.", url: "https://www.capcut.com/", pin: true },
-    { name: "Roblox Studio", use: "The engine I use to create and animate everything.", url: "https://create.roblox.com/" },
-    { name: "Picsart", use: "Photo editing and graphic design.", url: "https://picsart.com/" },
-    { name: "Canva", use: "Graphic design, presentations and thumbnails.", url: "https://www.canva.com/" },
-  ];
-  const links = [
-    { name: "tiktok/@newbsirnova", sub: "Where the animations drop first.", tag: "Animating", url: "https://www.tiktok.com/@newbsirnova" },
-    { name: "tiktok/@noobmrblue", sub: "My other TikTok account.", tag: "Videos", url: "https://www.tiktok.com/@noobmrblue" },
-    { name: "github/NoobMrBlue", sub: "Code, experiments and this site.", tag: "Code", url: "https://github.com/NoobMrBlue" },
-    { name: "chess.nova", sub: "Play a game of chess right on my site.", tag: "Game", url: "https://newbsirnovaa.com/chess/" },
-    { name: "aim-trainer", sub: "A reflex game built into this site — hit the dots, build a combo, chase your best.", tag: "Game", url: "/aim-trainer/" },
-    { name: "linkcuration", sub: "A curated link collection.", tag: "Links", url: "https://links.cachefish.com/" },
-    { name: "masonmau.com", sub: "My friend's portfolio — go say hi.", tag: "Friend", url: "https://masonmau.com/" },
-  ];
-
-  const repoIcon = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></svg>';
-  const folderIcon = '<svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 2.75C0 1.784.784 1 1.75 1H5c.55 0 1.07.26 1.4.7l.9 1.2a.25.25 0 0 0 .2.1h6.75c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25Z"/></svg>';
-  const playIcon = '<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5Z"/></svg>';
-
-  function clipCard(c) {
-    const b = document.createElement("button");
-    b.className = "clip";
-    b.setAttribute("aria-label", `Play ${c.title.replace(/-/g, " ")}${c.place ? ", " + c.place : ""}`);
-    b.innerHTML = `
-      <div class="media">
-        <img src="/media/poster-${c.id}.jpg" alt="" loading="lazy" />
-        <video muted loop playsinline preload="none" src="/videos/showcase-${c.id}.mp4"></video>
-        <span class="play">${playIcon}</span>
-        <span class="dur">${c.dur}</span>
-      </div>
-      <div class="meta">
-        <div class="row"><h3>${c.title}</h3>${c.place ? `<span class="pill ${c.tier}">${c.place}</span>` : '<span class="pill">Public</span>'}</div>
-        <p>${c.desc}</p>
-        <span class="lang"><i aria-hidden="true"></i>Eclipse Animator</span>
-      </div>`;
-    const v = b.querySelector("video");
-    b.addEventListener("mouseenter", () => { if (matchMedia("(hover: hover)").matches) v.play().then(() => v.classList.add("ready")).catch(() => {}); });
-    b.addEventListener("mouseleave", () => v.pause());
-    b.addEventListener("click", () => openPlayer(c));
-    return b;
-  }
-  clips.forEach(c => document.getElementById("podium").append(clipCard(c)));
-  reel.forEach(c => document.getElementById("reel").append(clipCard(c)));
-
-  document.getElementById("toolList").insertAdjacentHTML("beforeend", tools.map(t => `
-    <li class="${t.pin ? "pinned" : ""}"><a href="${t.url}" target="_blank" rel="noopener">
-      ${folderIcon}
-      <span class="fname">${t.name}${t.pin ? '<span class="pill" style="color:var(--nova);border-color:rgba(163,113,247,.4)">Pinned</span>' : ""}</span>
-      <span class="use">${t.use}</span>
-      <span class="go" aria-hidden="true">open ↗</span>
-      <span class="sr-only">(opens in a new tab)</span>
-    </a></li>`).join(""));
-
-  document.getElementById("linkList").innerHTML = links.map(l => {
-    const ext = /^https?:/.test(l.url);
-    return `
-    <a class="pin" href="${l.url}"${ext ? ' target="_blank" rel="noopener"' : ""}>
-      <div class="top-row">${repoIcon}<b>${l.name}</b><span class="pill" style="margin-left:auto">Public</span></div>
-      <p>${l.sub}</p>
-      <span class="lang"><i aria-hidden="true"></i>${l.tag}</span>
-      ${ext ? '<span class="sr-only">(opens in a new tab)</span>' : ""}
-    </a>`;
-  }).join("");
-
-  /* contribution-style graph, deterministic so it looks the same every load */
   (() => {
-    let seed = 7;
-    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const cells = [];
-    for (let w = 0; w < 52; w++) {
-      const heat = Math.max(0, Math.sin(w / 6) * .5 + w / 70);
-      for (let d = 0; d < 7; d++) {
-        const r = rand() * (0.5 + heat);
-        const l = r > .95 ? 4 : r > .75 ? 3 : r > .5 ? 2 : r > .3 ? 1 : 0;
-        cells.push(`<i data-l="${l}"></i>`);
+    const root = document.documentElement;
+    const nameField = document.getElementById('nameField');
+    const nsnMark = document.getElementById('nsnMark');
+    const heroSub = document.getElementById('heroSub');
+    const footBrand = document.getElementById('footBrand');
+    const metaTheme = document.getElementById('metaThemeColor');
+    const player = document.getElementById('chandolPlayer');
+    const audio = document.getElementById('chandolAudio');
+    const playBtn = document.getElementById('chandolPlayBtn');
+    const cpLabel = document.getElementById('cpLabel');
+    const cpIcon = document.getElementById('cpIcon');
+    const volSlider = document.getElementById('chandolVol');
+    const volPct = document.getElementById('chandolVolPct');
+    const resetBtn = document.getElementById('chandolReset');
+    const masonReset = document.getElementById('masonReset');
+
+    if (
+      !nameField ||
+      !nsnMark ||
+      !heroSub ||
+      !footBrand ||
+      !player ||
+      !audio ||
+      !playBtn ||
+      !cpLabel ||
+      !cpIcon ||
+      !volSlider ||
+      !volPct ||
+      !resetBtn ||
+      !masonReset
+    ) {
+      return;
+    }
+
+    const PLAY_SVG = '<path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5Z" />';
+    const PAUSE_SVG = '<path d="M3.5 2.5h3v11h-3zm6 0h3v11h-3z" />';
+
+    audio.volume = 0.7;
+
+    const syncPlayUI = (playing) => {
+      player.classList.toggle('is-playing', playing);
+      playBtn.setAttribute('aria-pressed', String(playing));
+      cpLabel.textContent = playing ? 'Pause' : 'Play';
+      cpIcon.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+    };
+
+    const setMark = (mode) => {
+      if (mode === 'chandol') {
+        nsnMark.innerHTML = 'C<span class="mid">H</span>D';
+      } else if (mode === 'mason') {
+        nsnMark.innerHTML = 'M<span class="mid">·</span>M';
+      } else {
+        nsnMark.innerHTML = 'N<span class="mid">S</span>N';
       }
-    }
-    document.getElementById("cells").innerHTML = cells.join("");
+    };
+
+    const applyMode = (mode) => {
+      root.dataset.theme = mode;
+      setMark(mode);
+
+      if (mode === 'chandol') {
+        document.title = 'Chandol — Check Up';
+        heroSub.textContent = 'chandol · Check Up (and uh)';
+        footBrand.textContent = 'Chandol';
+        if (metaTheme) metaTheme.setAttribute('content', '#0b090d');
+      } else if (mode === 'mason') {
+        document.title = 'Mason Mau — Appreciation';
+        heroSub.textContent = 'Offline-first builder · Friend & Inspiration';
+        footBrand.textContent = 'Mason Mau';
+        if (metaTheme) metaTheme.setAttribute('content', '#f7f6f2');
+        audio.pause();
+        syncPlayUI(false);
+      } else {
+        document.title = 'NewbSirNovaa';
+        heroSub.textContent = 'Computer Science Student, Content Creator';
+        footBrand.textContent = 'NewbSirNovaa';
+        if (metaTheme) metaTheme.setAttribute('content', '#05070b');
+        audio.pause();
+        syncPlayUI(false);
+      }
+
+      window.dispatchEvent(new CustomEvent('theme-mode-change', { detail: { mode } }));
+    };
+
+    const checkName = () => {
+      const val = (nameField.textContent || '').trim().toLowerCase().replace(/\s+/g, '');
+      if (val === 'chandol') {
+        if (root.dataset.theme !== 'chandol') applyMode('chandol');
+      } else if (val === 'masonmau') {
+        if (root.dataset.theme !== 'mason') applyMode('mason');
+      } else if (val === 'newbsirnovaa') {
+        if (root.dataset.theme !== 'nova') applyMode('nova');
+      }
+    };
+
+    nameField.addEventListener('input', checkName);
+    nameField.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        nameField.blur();
+        checkName();
+      }
+    });
+
+    nameField.addEventListener('blur', () => {
+      const val = (nameField.textContent || '').trim();
+      if (!val) {
+        if (root.dataset.theme === 'chandol') {
+          nameField.textContent = 'Chandol';
+        } else if (root.dataset.theme === 'mason') {
+          nameField.textContent = 'MasonMau';
+        } else {
+          nameField.textContent = 'NewbSirNovaa';
+        }
+      }
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play().then(() => syncPlayUI(true)).catch(() => {});
+      } else {
+        audio.pause();
+        syncPlayUI(false);
+      }
+    });
+
+    volSlider.addEventListener('input', () => {
+      const v = Number(volSlider.value);
+      audio.volume = v;
+      volPct.textContent = Math.round(v * 100) + '%';
+    });
+
+    const resetToNova = () => {
+      nameField.textContent = 'NewbSirNovaa';
+      applyMode('nova');
+    };
+
+    resetBtn.addEventListener('click', resetToNova);
+    masonReset.addEventListener('click', resetToNova);
   })();
-
-  /* lightbox */
-  const dlg = document.getElementById("player");
-  const dv = document.getElementById("dlgVideo");
-  const hero = document.getElementById("heroVideo");
-  function openPlayer(c) {
-    const name = c.title.replace(/-/g, " ");
-    document.getElementById("dlgTitle").textContent = c.place ? `${c.place} — ${name}` : name;
-    document.getElementById("dlgDesc").textContent = c.desc;
-    dv.poster = `/media/poster-${c.id}.jpg`;
-    dv.src = `/videos/showcase-${c.id}.mp4`;
-    hero.pause();
-    dlg.showModal();
-    dv.play().catch(() => {});
-  }
-  dlg.addEventListener("close", () => { dv.pause(); dv.removeAttribute("src"); dv.load(); if (starsOn) hero.play().catch(() => {}); });
-  document.getElementById("dlgClose").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-
-  /* timeline rail */
-  const track = document.getElementById("track");
-  const playhead = document.getElementById("playhead");
-  const frameEl = document.getElementById("frame");
-  const sections = [...document.querySelectorAll("[data-key]")];
-  const TOTAL = 240;
-  const keys = sections.map(s => {
-    const k = document.createElement("button");
-    k.className = "key";
-    k.innerHTML = `<i aria-hidden="true"></i><span>${s.dataset.key}</span>`;
-    k.setAttribute("aria-label", `Jump to ${s.dataset.key}`);
-    k.addEventListener("click", () => s.scrollIntoView());
-    track.append(k);
-    return k;
-  });
-  const navLinks = [...document.querySelectorAll(".tabs a")];
-  function layoutKeys() {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    sections.forEach((s, i) => { keys[i].style.left = (Math.min(1, s.offsetTop / max) * 100) + "%"; });
-  }
-  function tick() {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    playhead.style.left = (p * 100) + "%";
-    frameEl.textContent = String(Math.round(p * TOTAL)).padStart(3, "0") + " / " + TOTAL;
-    let active = 0;
-    sections.forEach((s, i) => { if (scrollY + innerHeight * 0.4 >= s.offsetTop) active = i; });
-    keys.forEach((k, i) => k.classList.toggle("on", i === active));
-    navLinks.forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + sections[active].id ? "true" : "false"));
-  }
-  addEventListener("scroll", () => requestAnimationFrame(tick), { passive: true });
-  addEventListener("resize", () => { layoutKeys(); tick(); });
-  addEventListener("load", () => { layoutKeys(); tick(); });
-  layoutKeys(); tick();
-
-  /* starfield with the occasional nova flare */
-  const canvas = document.getElementById("stars");
-  const ctx = canvas.getContext("2d");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let starsOn = true, stars = [], flares = [], raf, t = 0;
-  function size() {
-    const r = canvas.getBoundingClientRect(), d = devicePixelRatio || 1;
-    canvas.width = r.width * d; canvas.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-  }
-  function spawnStar() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    return { x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.2 + .2, tw: Math.random() * Math.PI * 2, sp: .01 + Math.random() * .03, vx: (Math.random() - .5) * .04, nova: Math.random() > .82 };
-  }
-  function drawFrame() {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    ctx.clearRect(0, 0, w, h);
-    for (const s of stars) {
-      s.tw += s.sp; s.x += s.vx;
-      if (s.x < 0) s.x = w; if (s.x > w) s.x = 0;
-      ctx.globalAlpha = .25 + (Math.sin(s.tw) + 1) * .3;
-      ctx.fillStyle = s.nova ? "#a371f7" : "#c9d1d9";
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
-    }
-    if (!reduce && Math.random() < .006) flares.push({ x: Math.random() * w, y: Math.random() * h * .8, life: 0 });
-    flares = flares.filter(f => f.life < 1);
-    for (const f of flares) {
-      f.life += .012;
-      const a = Math.sin(f.life * Math.PI);
-      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 40 * a + 4);
-      g.addColorStop(0, `rgba(230,220,255,${.9 * a})`);
-      g.addColorStop(.25, `rgba(163,113,247,${.45 * a})`);
-      g.addColorStop(1, "rgba(110,64,201,0)");
-      ctx.globalAlpha = 1; ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(f.x, f.y, 40 * a + 4, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-  function loop() { drawFrame(); raf = requestAnimationFrame(loop); }
-  function startStars() {
-    size(); stars = Array.from({ length: innerWidth < 700 ? 70 : 160 }, spawnStar);
-    cancelAnimationFrame(raf);
-    reduce ? drawFrame() : loop();
-  }
-  function stopStars() { cancelAnimationFrame(raf); ctx.clearRect(0, 0, canvas.width, canvas.height); }
-  addEventListener("resize", () => starsOn && startStars());
-  startStars();
-  const toggle = document.getElementById("starsToggle");
-  toggle.addEventListener("click", () => {
-    starsOn = !starsOn;
-    toggle.setAttribute("aria-pressed", starsOn);
-    starsOn ? (startStars(), hero.play().catch(() => {})) : (stopStars(), hero.pause());
-  });
-  if (reduce) hero.pause();
 </script>
 </body>
 </html>
