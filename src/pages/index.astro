@@ -469,6 +469,13 @@ import SymbolBackground from '../components/SymbolBackground.astro';
       text-align: center;
     }
   }
+
+  /* Keep the wordmark on one line on the narrowest phones. */
+  @media (max-width: 360px) {
+    .hero-name {
+      font-size: clamp(28px, 10.6vw, 40px);
+    }
+  }
 </style>
 </head>
 <body>
@@ -541,6 +548,7 @@ import SymbolBackground from '../components/SymbolBackground.astro';
     <span>&copy; 2026 <span id="footBrand">NewbSirNovaa</span></span>
     <span class="foot-right">
       <a href="/chess/">Chess.nova</a>
+      <a href="/aim-trainer/">Aim Trainer</a>
       <a href="https://masonmau.com/" target="_blank" rel="noopener noreferrer">Thanks to Mason Mau</a>
     </span>
   </footer>

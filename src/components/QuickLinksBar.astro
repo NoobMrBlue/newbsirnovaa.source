@@ -8,6 +8,7 @@ interface QuickLink {
   url: string;
   domain: string;
   internal?: boolean;
+  icon?: string;
 }
 
 const quickLinks: QuickLink[] = [
@@ -15,6 +16,7 @@ const quickLinks: QuickLink[] = [
   { label: 'TikTok · @noobmrblue', tag: 'Videos', url: 'https://www.tiktok.com/@noobmrblue', domain: 'tiktok.com' },
   { label: 'GitHub · NoobMrBlue', tag: 'Code', url: 'https://github.com/NoobMrBlue', domain: 'github.com' },
   { label: 'Chess.nova', tag: 'Play', url: '/chess/', domain: 'newbsirnovaa.com', internal: true },
+  { label: 'Aim Trainer', tag: 'Play', url: '/aim-trainer/', domain: 'newbsirnovaa.com', internal: true, icon: '/aim-trainer-icon.svg' },
   { label: 'LinkCuration', tag: 'Links', url: 'https://links.cachefish.com/', domain: 'links.cachefish.com' },
   { label: 'masonmau.com', tag: 'Friend', url: 'https://masonmau.com/', domain: 'masonmau.com' },
 ];
@@ -41,7 +43,7 @@ const quickLinks: QuickLink[] = [
               >
                 <span class="ql-ico">
                   <img
-                    src={item.internal ? '/chess-favicon.png' : `https://www.google.com/s2/favicons?domain=${item.domain}&sz=32`}
+                    src={item.icon ?? (item.internal ? '/chess-favicon.png' : `https://www.google.com/s2/favicons?domain=${item.domain}&sz=32`)}
                     alt=""
                     width="14"
                     height="14"
