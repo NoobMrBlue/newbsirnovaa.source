@@ -556,6 +556,7 @@
     { name: "tiktok/@noobmrblue", sub: "My other TikTok account.", tag: "Videos", url: "https://www.tiktok.com/@noobmrblue" },
     { name: "github/NoobMrBlue", sub: "Code, experiments and this site.", tag: "Code", url: "https://github.com/NoobMrBlue" },
     { name: "chess.nova", sub: "Play a game of chess right on my site.", tag: "Game", url: "https://newbsirnovaa.com/chess/" },
+    { name: "aim-trainer", sub: "A reflex game built into this site — hit the dots, build a combo, chase your best.", tag: "Game", url: "/aim-trainer/" },
     { name: "linkcuration", sub: "A curated link collection.", tag: "Links", url: "https://links.cachefish.com/" },
     { name: "masonmau.com", sub: "My friend's portfolio — go say hi.", tag: "Friend", url: "https://masonmau.com/" },
   ];
@@ -598,13 +599,16 @@
       <span class="sr-only">(opens in a new tab)</span>
     </a></li>`).join(""));
 
-  document.getElementById("linkList").innerHTML = links.map(l => `
-    <a class="pin" href="${l.url}" target="_blank" rel="noopener">
+  document.getElementById("linkList").innerHTML = links.map(l => {
+    const ext = /^https?:/.test(l.url);
+    return `
+    <a class="pin" href="${l.url}"${ext ? ' target="_blank" rel="noopener"' : ""}>
       <div class="top-row">${repoIcon}<b>${l.name}</b><span class="pill" style="margin-left:auto">Public</span></div>
       <p>${l.sub}</p>
       <span class="lang"><i aria-hidden="true"></i>${l.tag}</span>
-      <span class="sr-only">(opens in a new tab)</span>
-    </a>`).join("");
+      ${ext ? '<span class="sr-only">(opens in a new tab)</span>' : ""}
+    </a>`;
+  }).join("");
 
   /* contribution-style graph, deterministic so it looks the same every load */
   (() => {

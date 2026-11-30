@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A GitHub-styled aim trainer by NewbSirNovaa. Tap the targets, build a combo and chase your best reaction time.">
+<link rel="canonical" href="https://newbsirnovaa.com/aim-trainer/">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aim Trainer - NewbSirNovaa">
+<meta property="og:description" content="A GitHub-styled aim trainer by NewbSirNovaa. Tap the targets, build a combo and chase your best reaction time.">
+<meta property="og:url" content="https://newbsirnovaa.com/aim-trainer/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>Aim Trainer - NewbSirNovaa</title>
+<style is:global>
+  :root {
+    --canvas: #0d1117;
+    --inset: #010409;
+    --surface: #161b22;
+    --overlay: #1c2128;
+    --border: #30363d;
+    --border-muted: #21262d;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --link: #4493f8;
+    --green: #238636;
+    --green-hi: #2ea043;
+    --nova: #a371f7;
+    --nova-deep: #6e40c9;
+    --tab: #f78166;
+    --radius: 6px;
+
+    /* trainer aliases */
+    --bg: var(--canvas);
+    --bg-subtle: var(--surface);
+    --bg-inset: var(--inset);
+    --bg-muted: #21262d;
+    --fg-muted: var(--muted);
+    --accent: #a371f7;
+    --accent-fg: #c297ff;
+    --accent-subtle: rgba(163,113,247,0.12);
+    --accent-muted: rgba(163,113,247,0.4);
+    --success: var(--green);
+    --success-hover: var(--green-hi);
+    --success-fg: #3fb950;
+    --success-subtle: rgba(46,160,67,0.15);
+    --success-muted: rgba(46,160,67,0.4);
+    --danger: #da3633;
+    --danger-fg: #f85149;
+    --attention-fg: #d29922;
+    --done-fg: var(--nova);
+    --severe: var(--tab);
+    --counter: rgba(110,118,129,0.4);
+    --g0: #161b22; --g1: #2a1d52; --g2: #4b2c9a; --g3: #6e40c9; --g4: #a371f7;
+    --font: "Mona Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+  body { min-height: 100vh; min-height: 100dvh; }
+  svg.oct { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: text-bottom; }
+  a { color: var(--accent-fg); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ===== Global header ===== */
+  .gh-header { background: var(--bg-inset); padding: 16px 16px 8px; display: flex; align-items: center; gap: 12px; }
+  .logo { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); display: grid; place-items: center; flex-shrink: 0; }
+  .logo span { width: 8px; height: 8px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 4px var(--bg-inset), 0 0 0 5.5px var(--fg); }
+  .crumb { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .crumb a { color: var(--fg); }
+  .crumb .sep { color: var(--fg-muted); margin: 0 6px; }
+  .crumb strong { font-weight: 600; }
+  .gh-header .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--fg-muted); cursor: pointer; }
+  .icon-btn:hover { background: var(--bg-muted); color: var(--fg); }
+  .icon-btn[aria-pressed="true"] { color: var(--fg); }
+
+  /* ===== Underline nav ===== */
+  .repo-nav { background: var(--bg-inset); border-bottom: 1px solid var(--border-muted); padding: 0 8px; display: flex; overflow-x: auto; scrollbar-width: none; }
+  .repo-nav::-webkit-scrollbar { display: none; }
+  .tab { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 8px; height: 48px; color: var(--fg); background: none; border: 0; cursor: pointer; white-space: nowrap; }
+  .tab > span.inner { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; }
+  .tab:hover > span.inner { background: rgba(177,186,196,0.12); }
+  .tab svg { color: var(--fg-muted); }
+  .tab[aria-selected="true"] { font-weight: 600; }
+  .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 6px; background: var(--severe); }
+  .tab:disabled { cursor: not-allowed; opacity: .6; }
+  .counter { display: inline-block; min-width: 20px; padding: 0 6px; font-size: 12px; font-weight: 500; line-height: 18px; text-align: center; border-radius: 2em; background: var(--counter); color: var(--fg); }
+
+  .container { max-width: 1280px; margin: 0 auto; padding: 24px 32px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: 24px; align-items: start; }
+
+  /* ===== Toolbar / segmented ===== */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .segmented { display: inline-flex; background: var(--bg-muted); border: 1px solid var(--border); border-radius: 6px; padding: 2px; gap: 2px; }
+  .segmented button { font-size: 13px; color: var(--fg); background: transparent; border: 1px solid transparent; padding: 3px 12px; border-radius: 5px; cursor: pointer; line-height: 20px; }
+  .segmented button:hover:not(:disabled):not([aria-pressed="true"]) { background: rgba(177,186,196,0.12); }
+  .segmented button[aria-pressed="true"] { background: var(--bg); border-color: var(--border); font-weight: 600; }
+  .segmented button:disabled { color: var(--fg-muted); cursor: not-allowed; }
+  .seg-label { font-size: 12px; color: var(--fg-muted); margin-right: 2px; }
+  .seg-group { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* ===== Buttons ===== */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500; line-height: 20px; padding: 5px 16px; border-radius: 6px; border: 1px solid rgba(240,246,252,0.1); cursor: pointer; color: var(--fg); background: var(--bg-muted); transition: background .12s, border-color .12s; white-space: nowrap; }
+  .btn:hover { background: #30363d; border-color: #8b949e; }
+  .btn-primary { background: var(--success); color: #fff; }
+  .btn-primary:hover { background: var(--success-hover); border-color: rgba(240,246,252,0.1); }
+  .btn-danger { color: var(--danger-fg); }
+  .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger-fg); }
+  .btn-sm { padding: 3px 12px; font-size: 12px; }
+  .btn:focus-visible, .segmented button:focus-visible, .tab:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  /* ===== Flash ===== */
+  .flash { display: flex; gap: 8px; align-items: flex-start; padding: 12px 16px; border: 1px solid var(--accent-muted); background: var(--accent-subtle); border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+  .flash svg { color: var(--accent-fg); margin-top: 2px; }
+  .flash.success { border-color: var(--success-muted); background: var(--success-subtle); }
+  .flash.success svg { color: var(--success-fg); }
+
+  /* ===== Stats ===== */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); border-radius: 6px; background: var(--bg-subtle); margin-bottom: 16px; overflow: hidden; }
+  .stat { padding: 10px 14px; border-right: 1px solid var(--border); min-width: 0; }
+  .stat:last-child { border-right: 0; }
+  .stat .k { font-size: 12px; color: var(--fg-muted); white-space: nowrap; display: flex; justify-content: space-between; gap: 6px; }
+  .stat .v { font-family: var(--mono); font-size: 22px; font-weight: 600; white-space: nowrap; line-height: 1.3; }
+  .stat .v.low { color: var(--danger-fg); }
+  .meter { height: 6px; border-radius: 6px; background: var(--bg-muted); overflow: hidden; margin-top: 6px; }
+  .meter > div { height: 100%; width: 0; border-radius: 6px; transition: width .15s ease, background .2s; }
+  .mult.bump { animation: bump .25s ease-out; }
+  @keyframes bump { 50% { transform: scale(1.25); } }
+
+  /* ===== Box ===== */
+  .box { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--bg); }
+  .box + .box { margin-top: 16px; }
+  .box-header { background: var(--bg-subtle); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 48px; }
+  .box-header .file { font-family: var(--mono); font-size: 13px; display: flex; align-items: center; gap: 8px; color: var(--fg); }
+  .box-header .meta { color: var(--fg-muted); font-size: 12px; font-family: var(--mono); margin-left: auto; }
+  .box-header h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  .box-body { padding: 16px; }
+  .progress { height: 4px; background: var(--border-muted); }
+  .progress > div { height: 100%; width: 100%; background: var(--accent); }
+
+  /* ===== Arena ===== */
+  .arena { position: relative; height: min(62vh, 540px); min-height: 360px; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: crosshair; background-color: var(--bg);
+    background-image: linear-gradient(var(--border-muted) 1px, transparent 1px), linear-gradient(90deg, var(--border-muted) 1px, transparent 1px);
+    background-size: 32px 32px; background-position: -1px -1px; }
+  .dot { position: absolute; border-radius: 50%; border: 0; padding: 0; outline: none; cursor: pointer; background: var(--accent); transform: translate(-50%, -50%) scale(0);
+    box-shadow: 0 0 0 4px var(--glow, var(--accent-muted)), 0 0 22px var(--glow, rgba(47,129,247,0.45)); animation: pop .12s ease-out forwards; touch-action: manipulation; }
+  .dot::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: var(--fg); }
+  .dot.shrinking { animation: shrink var(--life) linear forwards; }
+  @keyframes pop { to { transform: translate(-50%, -50%) scale(1); } }
+  @keyframes shrink { 0% { transform: translate(-50%, -50%) scale(0); } 8% { transform: translate(-50%, -50%) scale(1); } 100% { transform: translate(-50%, -50%) scale(.12); } }
+
+  .fx { position: absolute; pointer-events: none; font-family: var(--mono); font-size: 13px; font-weight: 700; transform: translate(-50%, -50%); animation: rise .6s ease-out forwards; text-shadow: 0 1px 2px #010409; }
+  .ring { position: absolute; pointer-events: none; border-radius: 50%; border: 2px solid; transform: translate(-50%, -50%); animation: ring .35s ease-out forwards; }
+  @keyframes rise { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -30px; } }
+  @keyframes ring { from { opacity: .9; } to { width: 64px; height: 64px; opacity: 0; } }
+  .toast { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); pointer-events: none; font-family: var(--mono); font-size: 13px; font-weight: 600; padding: 2px 12px; border-radius: 2em; border: 1px solid; background: rgba(1,4,9,0.85); animation: toast 1s ease-out forwards; white-space: nowrap; }
+  @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -6px); } 15% { opacity: 1; transform: translate(-50%, 0); } 75% { opacity: 1; } 100% { opacity: 0; } }
+
+  .overlay { position: absolute; inset: 0; display: flex; padding: 16px; background: rgba(1,4,9,0.75); overflow-y: auto; -webkit-overflow-scrolling: touch; cursor: default; }
+  .panel { margin: auto; width: 100%; max-width: 460px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(1,4,9,0.8); overflow: hidden; }
+  .panel-head { padding: 16px; border-bottom: 1px solid var(--border); }
+  .panel-head h2 { margin: 0; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .panel-head p { margin: 4px 0 0; color: var(--fg-muted); font-size: 13px; }
+  .panel-body { padding: 16px; }
+  .panel-foot { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .countdown { margin: auto; font-family: var(--mono); font-size: 72px; font-weight: 600; animation: bump .6s ease-out infinite; }
+
+  .rules { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--fg-muted); }
+  .rules li { display: flex; gap: 8px; padding: 4px 0; }
+  .rules b { color: var(--fg); font-weight: 600; }
+
+  .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+  .result-grid div { padding: 8px 10px; border-right: 1px solid var(--border-muted); border-bottom: 1px solid var(--border-muted); }
+  .result-grid div:nth-child(3n) { border-right: 0; }
+  .result-grid div:nth-last-child(-n+3) { border-bottom: 0; }
+  .result-grid .k { font-size: 12px; color: var(--fg-muted); }
+  .result-grid .v { font-family: var(--mono); font-weight: 600; font-size: 15px; }
+  .cmp { font-size: 12px; color: var(--fg-muted); margin: -4px 0 12px; }
+  .cmp .up { color: var(--success-fg); } .cmp .down { color: var(--danger-fg); }
+
+  .Label { display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; line-height: 18px; padding: 0 7px; border-radius: 2em; border: 1px solid var(--border); color: var(--fg-muted); white-space: nowrap; }
+  .Label.success { color: var(--success-fg); border-color: var(--success-muted); }
+  .Label.danger { color: var(--danger-fg); border-color: rgba(248,81,73,0.4); }
+  .Label.done { color: var(--done-fg); border-color: rgba(163,113,247,0.4); }
+  .topic { display: inline-block; font-size: 12px; font-weight: 500; line-height: 22px; padding: 0 10px; border-radius: 2em; background: var(--accent-subtle); color: var(--accent-fg); margin: 0 4px 6px 0; }
+
+  /* Hit log / contribution graph */
+  .graph-title { font-size: 12px; color: var(--fg-muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .hitlog { display: grid; grid-template-columns: repeat(auto-fill, 11px); gap: 3px; }
+  .hitlog i, .activity i { width: 11px; height: 11px; border-radius: 2px; background: var(--g0); box-shadow: inset 0 0 0 1px rgba(240,246,252,0.04); }
+  .l1 { background: var(--g1) !important; } .l2 { background: var(--g2) !important; } .l3 { background: var(--g3) !important; } .l4 { background: var(--g4) !important; }
+  .hitlog i.x { background: transparent; box-shadow: inset 0 0 0 1.5px var(--danger-fg); }
+  .hitlog i.e { background: transparent; box-shadow: inset 0 0 0 1.5px var(--attention-fg); }
+  .legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 11px; color: var(--fg-muted); margin-top: 8px; flex-wrap: wrap; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; background: var(--g0); }
+  .activity-wrap { overflow-x: auto; padding-bottom: 4px; }
+  .activity { display: grid; grid-template-rows: repeat(7, 11px); grid-auto-flow: column; grid-auto-columns: 11px; gap: 3px; width: max-content; }
+
+  .unlock { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--success-muted); background: var(--success-subtle); border-radius: 6px; margin-top: 8px; font-size: 13px; }
+
+  /* ===== Sidebar ===== */
+  .side h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; }
+  .side section { padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--border-muted); }
+  .side section:last-child { border-bottom: 0; margin-bottom: 0; }
+  .side p { margin: 0 0 12px; font-size: 15px; }
+  .side-row { display: flex; align-items: center; gap: 8px; color: var(--fg-muted); font-size: 14px; margin-top: 8px; }
+  .side-row b { color: var(--fg); }
+  .best-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 14px; }
+  .best-row .n { font-family: var(--mono); font-weight: 600; }
+  .best-row .n.none { color: var(--fg-muted); font-weight: 400; }
+  .tier-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; color: var(--fg-muted); }
+  .tier-chip { font-family: var(--mono); font-weight: 700; font-size: 12px; width: 34px; text-align: center; border-radius: 2em; border: 1px solid; line-height: 20px; }
+
+  /* ===== History list ===== */
+  .runs { list-style: none; margin: 0; padding: 0; }
+  .runs li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--border-muted); }
+  .runs li:first-child { border-top: 0; }
+  .runs li:hover { background: var(--bg-subtle); }
+  .run-main { min-width: 0; flex: 1; }
+  .run-title { font-weight: 600; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .run-sub { font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sha { font-family: var(--mono); font-size: 12px; color: var(--fg-muted); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; flex-shrink: 0; }
+  .day-head { padding: 8px 16px; font-size: 13px; color: var(--fg-muted); background: var(--bg-subtle); border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; }
+  .runs li.day-head:first-child { border-top: 0; }
+  .runs li.day-head:hover { background: var(--bg-subtle); }
+  .blank { padding: 40px 16px; text-align: center; color: var(--fg-muted); }
+  .blank h3 { color: var(--fg); margin: 8px 0 4px; font-size: 20px; font-weight: 600; }
+
+  /* ===== Achievements ===== */
+  .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .ach { border: 1px solid var(--border); border-radius: 6px; padding: 16px; display: flex; gap: 14px; align-items: center; background: var(--bg); }
+  .badge-art { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-family: var(--mono); font-weight: 800; font-size: 16px; color: #fff;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 45%), var(--c); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 0 0 3px var(--bg), 0 0 0 4px var(--c); }
+  .badge-art.sm { width: 32px; height: 32px; font-size: 11px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+  .ach.locked .badge-art { --c: #30363d !important; color: var(--fg-muted); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 0 0 3px var(--bg), 0 0 0 4px var(--border); }
+  .ach.locked .ach-name { color: var(--fg-muted); }
+  .ach-name { font-weight: 600; }
+  .ach-desc { font-size: 12px; color: var(--fg-muted); }
+
+  .footer { color: var(--fg-muted); font-size: 12px; text-align: center; padding: 24px 16px 40px; border-top: 1px solid var(--border-muted); margin-top: 24px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  kbd { font-family: var(--mono); font-size: 11px; padding: 2px 5px; border: 1px solid var(--border); border-radius: 6px; box-shadow: inset 0 -1px 0 var(--border-muted); background: var(--bg-subtle); color: var(--fg); }
+
+  @media (max-width: 1011px) { .container { padding: 24px 16px; } }
+  @media (max-width: 767px) {
+    .layout { grid-template-columns: 1fr; }
+    .side { border-top: 1px solid var(--border-muted); padding-top: 24px; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 16px 12px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: 0; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .seg-group { display: flex; }
+    .seg-label { width: 64px; flex-shrink: 0; }
+    .segmented { display: flex; flex: 1; }
+    .segmented button { flex: 1; padding: 5px 4px; }
+    .result-grid { grid-template-columns: repeat(2, 1fr); }
+    .result-grid div:nth-child(3n) { border-right: 1px solid var(--border-muted); }
+    .result-grid div:nth-child(2n) { border-right: 0; }
+    .result-grid div:nth-last-child(3) { border-bottom: 1px solid var(--border-muted); }
+    .box-header { padding: 8px 12px; }
+    .runs li { padding: 10px 12px; }
+    .flash { font-size: 13px; }
+  }
+  /* ===== Site chrome ===== */
+  .wrap { width: min(1216px, 100% - 32px); margin-inline: auto; }
+  .top { position: sticky; top: 0; z-index: 30; background: var(--inset); border-bottom: 1px solid var(--border-muted); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0 10px; }
+  .crumb { display: flex; align-items: center; gap: 10px; font-size: 15px; min-width: 0; }
+  .crumb .mark { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); overflow: hidden; flex: none; }
+  .crumb .mark img { width: 100%; height: 100%; object-fit: cover; }
+  .crumb a { color: var(--fg); }
+  .crumb b { font-weight: 600; }
+  .crumb .sep { color: var(--muted); }
+  .crumb .vis { font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; line-height: 20px; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px; flex: none; text-decoration: none;
+    font-size: 12px; font-weight: 500; color: var(--fg); background: var(--surface); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: var(--radius); transition: background .15s, border-color .15s;
+  }
+  .back-btn:hover { background: var(--overlay); border-color: #8b949e; text-decoration: none; }
+  .back-btn svg { width: 14px; height: 14px; }
+  .head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .back-short { display: none; }
+
+  .repo-nav { background: transparent; border: 0; padding: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .repo-nav::-webkit-scrollbar { display: none; }
+  .tab { position: relative; display: inline-flex; align-items: center; gap: 8px; height: auto; padding: 8px 10px 12px; border-radius: var(--radius); background: none; border: 0; cursor: pointer; white-space: nowrap; color: var(--fg); font-size: 14px; font-family: inherit; }
+  .tab:hover > span.inner { background: var(--overlay); }
+  .tab > span.inner { display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: var(--radius); margin: -4px -8px; }
+  .tab[aria-selected="true"] { font-weight: 600; }
+  .tab[aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 2px; border-radius: 2px; background: var(--tab); }
+  .tab svg { color: var(--muted); }
+
+  .container { max-width: 1216px; padding: 56px 0 72px; }
+
+  .page-head { display: grid; gap: 12px; margin-bottom: 32px; }
+  @media (min-width: 820px) { .page-head { grid-template-columns: 1fr 1fr; align-items: end; } }
+  .kicker { font-family: var(--mono); font-size: 12px; color: var(--nova); }
+  .page-head h1 { font-weight: 800; font-size: clamp(36px, 5.5vw, 60px); line-height: 1; letter-spacing: -0.03em; margin-top: 8px; }
+  .page-head p.sub { color: var(--muted); max-width: 46ch; font-size: 16px; text-wrap: pretty; }
+
+  @media (max-width: 1011px) { .container { padding: 40px 16px 56px; } }
+  @media (max-width: 600px) {
+    .container { padding: 32px 12px 48px; }
+    .bar { gap: 10px; padding: 12px 0 8px; }
+    .crumb { gap: 8px; font-size: 14px; overflow: hidden; }
+    .crumb .mark { width: 28px; height: 28px; }
+    .crumb .vis { display: none; }
+    .crumb a, .crumb b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .crumb .sep { flex: none; }
+    .back-btn span { display: none; }
+    .back-btn .back-short { display: inline; }
+    .back-btn { padding: 7px 9px; gap: 5px; }
+    .tab { font-size: 13px; padding: 8px 8px 12px; gap: 6px; }
+    .page-head h1 { font-size: clamp(30px, 9vw, 40px); }
+    .page-head p.sub { font-size: 15px; }
+  }</style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="bar">
+        <div class="crumb">
+          <span class="mark"><img src="/media/about-me.jpg" alt="" /></span>
+          <a href="/">NoobMrBlue</a><span class="sep">/</span><a href="/">newbsirnovaa</a><span class="sep">/</span><b>aim-trainer</b>
+          <span class="vis">Public</span>
+        </div>
+        <div class="head-actions">
+          <button class="icon-btn" id="soundBtn" aria-label="Toggle sound" aria-pressed="true"></button>
+          <a class="back-btn" href="/">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7.78 12.53a.75.75 0 0 1-1.06 0L2.47 8.28a.75.75 0 0 1 0-1.06l4.25-4.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L4.81 7h8.44a.75.75 0 0 1 0 1.5H4.81l3.97 3.97a.75.75 0 0 1 0 1.06Z"/></svg>
+            <span class="back-full">Back to site</span><span class="back-short">Home</span>
+          </a>
+        </div>
+      </div>
+
+      <nav class="repo-nav" role="tablist">
+        <button class="tab" role="tab" data-tab="play" aria-selected="true"><span class="inner">
+          <svg class="oct" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><circle cx="8" cy="8" r="2.25"/></svg>Play</span></button>
+        <button class="tab" role="tab" data-tab="history" aria-selected="false"><span class="inner">
+          <svg class="oct" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg>History <span class="counter" id="histCount">0</span></span></button>
+        <button class="tab" role="tab" data-tab="achievements" aria-selected="false"><span class="inner">
+          <svg class="oct" viewBox="0 0 16 16"><path d="M4.75 2.75h6.5v3a3.25 3.25 0 0 1-6.5 0v-3ZM4.75 4H2.75v.75A2.25 2.25 0 0 0 5 7M11.25 4h2v.75A2.25 2.25 0 0 1 11 7M8 9v3M5.5 13.25h5"/></svg>Achievements <span class="counter" id="achCount">0</span></span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <p class="kicker">// reflex training</p>
+        <h1>Aim Trainer</h1>
+      </div>
+      <p class="sub">Tap the targets, build a combo and chase your best reaction time. Every run is saved in this browser only.</p>
+    </div>
+    <!-- ===== PLAY ===== -->
+    <div id="view-play" class="layout">
+      <div>
+        <div class="toolbar">
+          <div class="seg-group"><span class="seg-label">Mode</span><div class="segmented" id="modeSeg" role="group" aria-label="Mode"></div></div>
+          <div class="seg-group"><span class="seg-label">Difficulty</span><div class="segmented" id="diffSeg" role="group" aria-label="Difficulty"></div></div>
+          <div class="seg-group"><span class="seg-label">Length</span><div class="segmented" id="lenSeg" role="group" aria-label="Length"></div></div>
+        </div>
+
+        <div class="flash" id="modeFlash">
+          <svg class="oct" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v4M8 4.75v.01"/></svg>
+          <div id="modeDesc"></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+          <div class="stat"><div class="k" id="timeLabel">Time left</div><div class="v" id="time">30.0</div></div>
+          <div class="stat"><div class="k">Accuracy</div><div class="v" id="acc">—</div></div>
+          <div class="stat"><div class="k"><span>Combo</span><span id="streak">0</span></div><div class="v mult" id="mult">x1</div><div class="meter"><div id="meter"></div></div></div>
+        </div>
+
+        <div class="box">
+          <div class="box-header">
+            <span class="file"><svg class="oct" viewBox="0 0 16 16"><path d="M3.75 1.75h5.5l3 3v9.5h-8.5ZM9.25 1.75v3h3"/></svg>arena.js</span>
+            <span class="meta" id="avgMeta"></span>
+            <button class="btn btn-danger btn-sm" id="stopBtn" hidden>Stop</button>
+          </div>
+          <div class="progress"><div id="bar"></div></div>
+          <div class="arena" id="arena">
+            <div class="overlay" id="startOverlay">
+              <div class="panel">
+                <div class="panel-head">
+                  <h2 id="startTitle">Timed</h2>
+                  <p id="startSub"></p>
+                </div>
+                <div class="panel-body">
+                  <ul class="rules">
+                    <li><span class="Label success">+100–200</span><span>per hit, <b>faster = more</b></span></li>
+                    <li><span class="Label done">x1 → x5</span><span>combo multiplier as your <b>streak</b> grows</span></li>
+                    <li><span class="Label danger">−50</span><span>per miss, and your <b>streak resets</b></span></li>
+                  </ul>
+                </div>
+                <div class="panel-foot">
+                  <span style="margin-right:auto;font-size:12px;color:var(--fg-muted);align-self:center" class="kbd-hint"><kbd>Space</kbd> to start</span>
+                  <button class="btn btn-primary" id="startBtn">Start training</button>
+                </div>
+              </div>
+            </div>
+            <div class="overlay" id="countOverlay" hidden><div class="countdown" id="count">3</div></div>
+            <div class="overlay" id="resultOverlay" hidden>
+              <div class="panel">
+                <div class="panel-head">
+                  <h2 id="resultTitle">Run complete</h2>
+                  <p id="resultSub"></p>
+                </div>
+                <div class="panel-body">
+                  <div id="resultFlash"></div>
+                  <div class="result-grid" id="resultGrid"></div>
+                  <div class="cmp" id="resultCmp"></div>
+                  <div class="graph-title"><span>Hit log</span><span id="hitCount"></span></div>
+                  <div class="hitlog" id="hitlog"></div>
+                  <div class="legend">Slow <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Fast
+                    <i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--danger-fg);margin-left:8px"></i> Miss
+                    <i class="mode-expire" style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--attention-fg);margin-left:8px"></i><span class="mode-expire">Escaped</span></div>
+                  <div id="unlocks"></div>
+                </div>
+                <div class="panel-foot">
+                  <button class="btn" id="copyBtn">Copy result</button>
+                  <button class="btn" id="menuBtn">Settings</button>
+                  <button class="btn btn-primary" id="againBtn">Play again</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <section>
+          <h2>About</h2>
+          <p>Mobile-friendly reflex trainer. Tap the dot, build your streak, chase your best.</p>
+          <div class="side-row"><svg class="oct" viewBox="0 0 16 16"><path d="M6.75 9.25l2.5-2.5M7.25 4.75l1-1a2.47 2.47 0 0 1 3.5 3.5l-1 1M8.75 11.25l-1 1a2.47 2.47 0 0 1-3.5-3.5l1-1"/></svg><a href="/"><b style="color:var(--accent-fg)">newbsirnovaa.com</b></a></div>
+          <div style="margin-top:12px"><span class="topic">aim-trainer</span><span class="topic">reflexes</span><span class="topic">mobile</span><span class="topic">game</span></div>
+          <div class="side-row"><svg class="oct" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg><b id="sideRuns">0</b> runs</div>
+          <div class="side-row"><svg class="oct" viewBox="0 0 16 16"><path d="M8 1.75l1.9 3.9 4.3.6-3.1 3 .75 4.25L8 11.5l-3.85 2 .75-4.25-3.1-3 4.3-.6Z"/></svg><b id="sideCombo">0</b> best streak</div>
+          <div class="side-row"><svg class="oct" viewBox="0 0 16 16"><path d="M4.75 2.75h6.5v3a3.25 3.25 0 0 1-6.5 0v-3ZM8 9v3M5.5 13.25h5"/></svg><b id="sideAch">0</b> achievements</div>
+        </section>
+        <section>
+          <h2>Personal bests <span class="counter" id="bestCtx" style="font-weight:400;vertical-align:middle"></span></h2>
+          <div id="bestList"></div>
+        </section>
+        <section>
+          <h2>Combo multiplier</h2>
+          <div id="tierList"></div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- ===== HISTORY ===== -->
+    <div id="view-history" hidden>
+      <div class="box">
+        <div class="box-header"><h3 id="activityTotal">0 runs in the last 20 weeks</h3></div>
+        <div class="box-body">
+          <div class="activity-wrap"><div class="activity" id="activity"></div></div>
+          <div class="legend">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-header"><h3>Runs</h3><button class="btn btn-danger btn-sm" id="clearBtn" style="margin-left:auto">Clear history</button></div>
+        <ul class="runs" id="runList"></ul>
+      </div>
+    </div>
+
+    <!-- ===== ACHIEVEMENTS ===== -->
+    <div id="view-achievements" hidden>
+      <div class="ach-grid" id="achGrid"></div>
+    </div>
+  </main>
+
+  <footer class="footer"><span>© 2026 newbsirnovaa</span><a href="/">← Back to the homepage</a><a href="#" id="footPlay">Play again</a></footer>
+
+<script is:inline>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  // ---------- Config ----------
+  const DIFF = {
+    easy:   { label: 'Easy',   size: 60, life: 1900 },
+    normal: { label: 'Normal', size: 44, life: 1350 },
+    hard:   { label: 'Hard',   size: 30, life: 950 }
+  };
+  const MODES = {
+    timed:  { label: 'Timed',  lens: [15, 30, 60], desc: '<b>Timed</b> — hit as many dots as you can before the clock runs out.' },
+    sprint: { label: 'Sprint', lens: [20, 30, 50], desc: '<b>Sprint</b> — clear every target as fast as possible. Lowest time wins.' },
+    shrink: { label: 'Shrink', lens: [15, 30, 60], desc: '<b>Shrink</b> — dots shrink and vanish. Let one escape and you lose your streak.' }
+  };
+  const TIERS = [0, 5, 10, 20, 35];
+  const TIER_COLORS = ['#8b949e', '#a371f7', '#3fb950', '#d29922', '#f778ba'];
+  const FLOAT_COLORS = ['#e6edf3', '#c297ff', '#3fb950', '#d29922', '#f778ba'];
+  const ACH = [
+    { id: 'first',  name: 'First commit',   desc: 'Finish a run with at least one hit', glyph: '1',  c: '#238636', test: r => r.hits > 0 },
+    { id: 'streak', name: 'On a roll',      desc: 'Reach a x3 multiplier (10 streak)',  glyph: 'x3', c: '#1f6feb', test: r => r.maxCombo >= 10 },
+    { id: 'max',    name: 'Max multiplier', desc: 'Reach x5 (35 streak)',               glyph: 'x5', c: '#8957e5', test: r => r.maxCombo >= 35 },
+    { id: 'quick',  name: 'Quickdraw',      desc: 'Land a hit in under 250ms',          glyph: '⚡', c: '#bb8009', test: r => r.fastest > 0 && r.fastest < 250 },
+    { id: 'clean',  name: 'Clean merge',    desc: '100% accuracy with 20+ hits',        glyph: '✓',  c: '#2ea043', test: r => r.acc === 100 && r.hits >= 20 },
+    { id: 'hard',   name: 'Hard mode',      desc: 'Hit 25+ targets on Hard',            glyph: 'H',  c: '#da3633', test: r => r.diff === 'hard' && r.hits >= 25 },
+    { id: 'speed',  name: 'Speedrunner',    desc: 'Clear a 30+ target Sprint in under 20s', glyph: '»', c: '#db61a2', test: r => r.mode === 'sprint' && r.len >= 30 && r.ms < 20000 },
+    { id: 'marathon', name: 'Marathon',     desc: 'Finish a full 60 second run',         glyph: '60', c: '#9e6a03', test: r => r.mode !== 'sprint' && r.len === 60 },
+    { id: 'contrib', name: 'Contributor',   desc: 'Complete 25 runs',                    glyph: '25', c: '#1a7f37', test: (r, h) => h.length >= 25 }
+  ];
+
+  const ICON_SOUND_ON = '<svg class="oct" viewBox="0 0 16 16"><path d="M2.75 6v4h2.5L8.5 12.75V3.25L5.25 6Z"/><path d="M10.75 5.75a3 3 0 0 1 0 4.5M12.5 4a5.5 5.5 0 0 1 0 8"/></svg>';
+  const ICON_SOUND_OFF = '<svg class="oct" viewBox="0 0 16 16"><path d="M2.75 6v4h2.5L8.5 12.75V3.25L5.25 6Z"/><path d="M11 6.25l3.25 3.5M14.25 6.25 11 9.75"/></svg>';
+
+  // ---------- State ----------
+  let settings = Object.assign({ mode: 'timed', diff: 'normal', lenIdx: 1, sound: true }, store.get('aim-settings') || {});
+  if (!MODES[settings.mode]) settings.mode = 'timed';
+  if (!DIFF[settings.diff]) settings.diff = 'normal';
+  let history = store.get('aim-history') || [];
+  let bests = store.get('aim-bests') || {};
+  let unlocked = store.get('aim-ach') || [];
+  const saveSettings = () => store.set('aim-settings', settings);
+
+  const arena = $('arena');
+  let state = 'idle', run = null, dot = null, spawnAt = 0, raf = 0, countTimer = 0, expireTimer = 0, lastPos = null;
+
+  const len = () => MODES[settings.mode].lens[settings.lenIdx] || MODES[settings.mode].lens[1];
+  const bestKey = (m = settings.mode, d = settings.diff, l = len()) => `${m}-${d}-${l}`;
+  const lenLabel = (m, l) => m === 'sprint' ? `${l} targets` : `${l}s`;
+  const busy = () => state === 'playing' || state === 'countdown';
+  const avgOf = a => a.length ? Math.round(a.reduce((s, x) => s + x, 0) / a.length) : 0;
+  const tierIndex = c => { let i = 0; TIERS.forEach((t, k) => { if (c >= t) i = k; }); return i; };
+  const fmt = n => n.toLocaleString('en-GB');
+  const newRun = () => ({ score: 0, hits: 0, misses: 0, combo: 0, maxCombo: 0, times: [], log: [], startAt: 0, endAt: 0 });
+
+  // ---------- Sound ----------
+  let actx = null;
+  function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch {} }
+  function beep(freq, dur = .06, type = 'sine', vol = .07) {
+    if (!settings.sound || !actx) return;
+    try {
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .02);
+    } catch {}
+  }
+  function renderSound() {
+    $('soundBtn').innerHTML = settings.sound ? ICON_SOUND_ON : ICON_SOUND_OFF;
+    $('soundBtn').setAttribute('aria-pressed', settings.sound);
+  }
+  $('soundBtn').addEventListener('click', () => { settings.sound = !settings.sound; saveSettings(); renderSound(); unlockAudio(); beep(660); });
+
+  // ---------- Controls ----------
+  function seg(el, items, active, onPick) {
+    el.innerHTML = items.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(active)}"${busy() ? ' disabled' : ''}>${l}</button>`).join('');
+    el.onclick = e => { const b = e.target.closest('button'); if (!b || busy()) return; onPick(b.dataset.v); };
+  }
+  function renderControls() {
+    seg($('modeSeg'), Object.entries(MODES).map(([k, m]) => [k, m.label]), settings.mode, v => { settings.mode = v; saveSettings(); refresh(); });
+    seg($('diffSeg'), Object.entries(DIFF).map(([k, d]) => [k, d.label]), settings.diff, v => { settings.diff = v; saveSettings(); refresh(); });
+    seg($('lenSeg'), MODES[settings.mode].lens.map((l, i) => [i, settings.mode === 'sprint' ? l : l + 's']), settings.lenIdx, v => { settings.lenIdx = +v; saveSettings(); refresh(); });
+    document.querySelectorAll('.tab').forEach(t => t.disabled = busy() && t.dataset.tab !== 'play');
+  }
+
+  function refresh() {
+    renderControls();
+    const m = MODES[settings.mode];
+    $('modeDesc').innerHTML = m.desc;
+    $('startTitle').textContent = m.label;
+    $('startSub').textContent = `${DIFF[settings.diff].label} · ${lenLabel(settings.mode, len())}`;
+    if (state === 'done') { $('resultOverlay').hidden = true; $('startOverlay').hidden = false; state = 'idle'; }
+    run = newRun(); updateHud(); setTimeDisplay(); $('avgMeta').textContent = '';
+    renderSide();
+  }
+
+  function setTimeDisplay() {
+    const t = $('time');
+    t.classList.remove('low');
+    if (settings.mode === 'sprint') { $('timeLabel').textContent = 'Time'; t.textContent = '0.0'; $('bar').style.width = '0%'; }
+    else { $('timeLabel').textContent = 'Time left'; t.textContent = len().toFixed(1); $('bar').style.width = '100%'; }
+  }
+
+  // ---------- HUD ----------
+  function updateHud() {
+    $('score').textContent = fmt(run.score);
+    const tot = run.hits + run.misses;
+    $('acc').textContent = tot ? Math.round(run.hits / tot * 100) + '%' : '—';
+    const ti = tierIndex(run.combo), next = TIERS[ti + 1];
+    $('mult').textContent = 'x' + (ti + 1);
+    $('mult').style.color = ti === 0 ? 'var(--fg)' : TIER_COLORS[ti];
+    $('streak').textContent = run.combo + (next !== undefined ? ` / ${next}` : ' · max');
+    $('meter').style.width = (next === undefined ? 100 : (run.combo - TIERS[ti]) / (next - TIERS[ti]) * 100) + '%';
+    $('meter').style.background = TIER_COLORS[Math.min(ti + 1, TIER_COLORS.length - 1)];
+    $('avgMeta').textContent = run.times.length ? `avg ${avgOf(run.times)}ms` : '';
+  }
+  function bumpMult() { const m = $('mult'); m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+
+  // ---------- Effects ----------
+  function floatText(x, y, text, color) {
+    const el = document.createElement('div');
+    el.className = 'fx'; el.textContent = text; el.style.color = color;
+    el.style.left = x + 'px'; el.style.top = (y - DIFF[settings.diff].size / 2 - 6) + 'px';
+    arena.appendChild(el); setTimeout(() => el.remove(), 650);
+  }
+  function ring(x, y, color, start = 10) {
+    const el = document.createElement('div');
+    el.className = 'ring'; el.style.cssText = `left:${x}px;top:${y}px;width:${start}px;height:${start}px;border-color:${color}`;
+    arena.appendChild(el); setTimeout(() => el.remove(), 400);
+  }
+  function toast(text, color) {
+    arena.querySelectorAll('.toast').forEach(t => t.remove());
+    const el = document.createElement('div');
+    el.className = 'toast'; el.textContent = text; el.style.color = color; el.style.borderColor = color;
+    arena.appendChild(el); setTimeout(() => el.remove(), 1050);
+  }
+
+  // ---------- Game loop ----------
+  function startCountdown() {
+    if (busy()) return;
+    unlockAudio();
+    $('startOverlay').hidden = $('resultOverlay').hidden = true;
+    state = 'countdown'; renderControls();
+    run = newRun(); updateHud(); setTimeDisplay();
+    $('countOverlay').hidden = false;
+    let n = 3; $('count').textContent = n; beep(440, .08);
+    countTimer = setInterval(() => {
+      n--;
+      if (n > 0) { $('count').textContent = n; beep(440, .08); }
+      else { clearInterval(countTimer); $('countOverlay').hidden = true; beep(880, .12); begin(); }
+    }, 600);
+  }
+
+  function begin() {
+    state = 'playing'; $('stopBtn').hidden = false;
+    run.startAt = performance.now();
+    run.endAt = run.startAt + len() * 1000;
+    lastPos = null; spawnDot(); tick();
+  }
+
+  function spawnDot() {
+    removeDot();
+    const r = arena.getBoundingClientRect(), d = DIFF[settings.diff], s = d.size, pad = s / 2 + 8;
+    let x, y, tries = 0;
+    do {
+      x = pad + Math.random() * Math.max(1, r.width - pad * 2);
+      y = pad + Math.random() * Math.max(1, r.height - pad * 2);
+      tries++;
+    } while (lastPos && Math.hypot(x - lastPos.x, y - lastPos.y) < s * 2.2 && tries < 25);
+    lastPos = { x, y };
+    dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot' + (settings.mode === 'shrink' ? ' shrinking' : '');
+    dot.setAttribute('aria-label', 'Target');
+    const ti = tierIndex(run.combo);
+    dot.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;--life:${d.life}ms;` + (ti > 0 ? `--glow:${TIER_COLORS[ti]}66` : '');
+    dot.addEventListener('pointerdown', onHit);
+    arena.appendChild(dot);
+    spawnAt = performance.now();
+    if (settings.mode === 'shrink') expireTimer = setTimeout(onExpire, d.life);
+  }
+  function removeDot() { clearTimeout(expireTimer); if (dot) { dot.remove(); dot = null; } }
+
+  function onHit(e) {
+    e.preventDefault(); e.stopPropagation();
+    if (state !== 'playing' || e.currentTarget !== dot) return;
+    const rt = Math.round(performance.now() - spawnAt);
+    const prevTier = tierIndex(run.combo);
+    run.hits++; run.combo++; run.maxCombo = Math.max(run.maxCombo, run.combo);
+    run.times.push(rt); run.log.push(rt);
+    const ti = tierIndex(run.combo), mult = ti + 1;
+    const pts = (100 + Math.max(0, Math.min(100, Math.round((800 - rt) / 6)))) * mult;
+    run.score += pts;
+    const x = parseFloat(dot.style.left), y = parseFloat(dot.style.top);
+    floatText(x, y, '+' + pts, FLOAT_COLORS[ti]);
+    ring(x, y, ti ? TIER_COLORS[ti] : '#a371f7', DIFF[settings.diff].size);
+    if (ti > prevTier) { toast(`x${mult} combo`, TIER_COLORS[ti]); bumpMult(); beep(1046, .12, 'triangle', .08); }
+    beep(Math.min(520 + run.combo * 14, 1200), .05);
+    if (navigator.vibrate) navigator.vibrate(ti > prevTier ? [10, 30, 10] : 8);
+    updateHud();
+    if (settings.mode === 'sprint' && run.hits >= len()) { removeDot(); finish(false); return; }
+    spawnDot();
+  }
+
+  function registerMiss(x, y, kind) {
+    run.misses++; run.log.push(kind === 'expire' ? -2 : -1);
+    run.score = Math.max(0, run.score - 50);
+    const lost = run.combo;
+    run.combo = 0;
+    floatText(x, y, kind === 'expire' ? 'escaped' : '−50', kind === 'expire' ? '#d29922' : '#f85149');
+    ring(x, y, kind === 'expire' ? '#d29922' : '#f85149');
+    if (lost >= 5) toast(`Streak of ${lost} lost`, '#f85149');
+    beep(160, .1, 'square', .04);
+    if (navigator.vibrate) navigator.vibrate(30);
+    updateHud();
+  }
+
+  function onExpire() {
+    if (state !== 'playing' || !dot) return;
+    registerMiss(parseFloat(dot.style.left), parseFloat(dot.style.top), 'expire');
+    spawnDot();
+  }
+
+  arena.addEventListener('pointerdown', e => {
+    if (state !== 'playing' || e.target !== arena) return;
+    const r = arena.getBoundingClientRect();
+    registerMiss(e.clientX - r.left, e.clientY - r.top, 'miss');
+  });
+
+  function tick() {
+    if (state !== 'playing') return;
+    const now = performance.now(), t = $('time');
+    if (settings.mode === 'sprint') {
+      const el = now - run.startAt;
+      t.textContent = (el / 1000).toFixed(1);
+      $('bar').style.width = (run.hits / len() * 100) + '%';
+      if (el > 180000) return finish(true);
+    } else {
+      const left = Math.max(0, run.endAt - now);
+      t.textContent = (left / 1000).toFixed(1);
+      t.classList.toggle('low', left < 5000);
+      $('bar').style.width = (left / (len() * 1000) * 100) + '%';
+      if (left <= 0) return finish(false);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  // ---------- Finish ----------
+  function finish(aborted) {
+    if (state !== 'playing') return;
+    cancelAnimationFrame(raf); removeDot();
+    state = 'done'; $('stopBtn').hidden = true;
+    const tot = run.hits + run.misses;
+    const res = {
+      id: Math.random().toString(16).slice(2, 9).padEnd(7, '0'),
+      mode: settings.mode, diff: settings.diff, len: len(),
+      score: run.score, hits: run.hits, misses: run.misses,
+      acc: tot ? Math.round(run.hits / tot * 100) : 0,
+      avg: avgOf(run.times), fastest: run.times.length ? Math.min(...run.times) : 0,
+      maxCombo: run.maxCombo, ms: Math.round(performance.now() - run.startAt),
+      completed: !aborted, at: Date.now()
+    };
+    const k = bestKey(), prev = bests[k] || null;
+    let isBest = false;
+    if (res.completed && res.hits > 0) {
+      isBest = !prev || (res.mode === 'sprint' ? res.ms < prev.ms : res.score > prev.score);
+      if (isBest) { bests[k] = { score: res.score, ms: res.ms, avg: res.avg, maxCombo: res.maxCombo }; store.set('aim-bests', bests); }
+    }
+    if (tot > 0) { history.unshift(res); history = history.slice(0, 500); store.set('aim-history', history); }
+    const fresh = res.completed ? ACH.filter(a => !unlocked.includes(a.id) && a.test(res, history)) : [];
+    if (fresh.length) { fresh.forEach(a => unlocked.push(a.id)); store.set('aim-ach', unlocked); }
+    if (isBest || fresh.length) beep(1318, .18, 'triangle', .08);
+
+    showResult(res, prev, isBest, fresh);
+    renderControls(); renderSide(); renderHistory(); renderAch();
+  }
+
+  function showResult(r, prev, isBest, fresh) {
+    lastResult = r;
+    $('resultTitle').innerHTML = r.completed
+      ? `Run complete ${isBest ? '<span class="Label success">New best</span>' : ''}`
+      : 'Run stopped <span class="Label">Not ranked</span>';
+    $('resultSub').textContent = `${MODES[r.mode].label} · ${DIFF[r.diff].label} · ${lenLabel(r.mode, r.len)}`;
+    $('resultFlash').innerHTML = isBest && prev
+      ? `<div class="flash success" style="margin-bottom:12px"><svg class="oct" viewBox="0 0 16 16"><path d="M3.25 8.5l3 3 6.5-7"/></svg><div>You beat your previous best of <b>${r.mode === 'sprint' ? (prev.ms / 1000).toFixed(2) + 's' : fmt(prev.score)}</b>.</div></div>` : '';
+    const cells = [
+      ['Score', fmt(r.score)],
+      r.mode === 'sprint' ? ['Time', (r.ms / 1000).toFixed(2) + 's'] : ['Hits', r.hits],
+      ['Accuracy', (r.hits + r.misses) ? r.acc + '%' : '—'],
+      ['Avg reaction', r.avg ? r.avg + 'ms' : '—'],
+      ['Fastest', r.fastest ? r.fastest + 'ms' : '—'],
+      ['Max streak', `${r.maxCombo} <span style="color:${TIER_COLORS[tierIndex(r.maxCombo)]}">x${tierIndex(r.maxCombo) + 1}</span>`]
+    ];
+    $('resultGrid').innerHTML = cells.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    if (prev && r.completed && !isBest) {
+      const diff = r.mode === 'sprint' ? ((r.ms - prev.ms) / 1000).toFixed(2) + 's slower than' : fmt(prev.score - r.score) + ' pts behind';
+      $('resultCmp').innerHTML = `<span class="down">${diff}</span> your best (${r.mode === 'sprint' ? (prev.ms / 1000).toFixed(2) + 's' : fmt(prev.score)})`;
+    } else $('resultCmp').innerHTML = '';
+    $('hitCount').textContent = `${r.hits} hits · ${r.misses} ${r.mode === 'shrink' ? 'misses/escapes' : 'misses'}`;
+    $('hitlog').innerHTML = run.log.length
+      ? run.log.map(t => t === -1 ? '<i class="x" title="Miss"></i>' : t === -2 ? '<i class="e" title="Escaped"></i>'
+          : `<i class="${t < 350 ? 'l4' : t < 500 ? 'l3' : t < 750 ? 'l2' : 'l1'}" title="${t}ms"></i>`).join('')
+      : '<span style="color:var(--fg-muted);font-size:12px">No taps recorded.</span>';
+    document.querySelectorAll('.mode-expire').forEach(el => el.hidden = r.mode !== 'shrink');
+    $('unlocks').innerHTML = fresh.map(a => `<div class="unlock"><div class="badge-art sm" style="--c:${a.c}">${a.glyph}</div><div><b>Achievement unlocked:</b> ${a.name}<div style="font-size:12px;color:var(--fg-muted)">${a.desc}</div></div></div>`).join('');
+    $('copyBtn').textContent = 'Copy result';
+    $('resultOverlay').hidden = false;
+    $('resultOverlay').scrollTop = 0;
+  }
+
+  let lastResult = null;
+  $('copyBtn').addEventListener('click', () => {
+    if (!lastResult) return;
+    const r = lastResult;
+    const text = `🎯 aim-trainer · ${MODES[r.mode].label} · ${DIFF[r.diff].label} · ${lenLabel(r.mode, r.len)}\n` +
+      (r.mode === 'sprint' ? `Time ${(r.ms / 1000).toFixed(2)}s · ` : '') +
+      `Score ${fmt(r.score)} · ${r.acc}% acc · ${r.avg}ms avg · ${r.maxCombo} streak (x${tierIndex(r.maxCombo) + 1})\nnewbsirnovaa.com`;
+    const done = ok => { $('copyBtn').textContent = ok ? 'Copied!' : 'Copy failed'; };
+    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch { done(false); }
+  });
+
+  // ---------- Sidebar ----------
+  function renderSide() {
+    $('sideRuns').textContent = history.length;
+    $('sideCombo').textContent = history.reduce((m, r) => Math.max(m, r.maxCombo || 0), 0);
+    $('sideAch').textContent = `${unlocked.length}/${ACH.length}`;
+    $('bestCtx').textContent = `${MODES[settings.mode].label} · ${lenLabel(settings.mode, len())}`;
+    $('bestList').innerHTML = Object.entries(DIFF).map(([dk, d]) => {
+      const b = bests[bestKey(settings.mode, dk, len())];
+      const val = b ? (settings.mode === 'sprint' ? (b.ms / 1000).toFixed(2) + 's' : fmt(b.score)) : 'No runs yet';
+      return `<div class="best-row"><span>${d.label}${dk === settings.diff ? ' <span class="Label" style="margin-left:4px">selected</span>' : ''}</span><span class="n${b ? '' : ' none'}">${val}</span></div>`;
+    }).join('');
+    $('tierList').innerHTML = TIERS.map((t, i) => {
+      const next = TIERS[i + 1];
+      return `<div class="tier-row"><span class="tier-chip" style="color:${TIER_COLORS[i]};border-color:${TIER_COLORS[i]}66">x${i + 1}</span><span>${next !== undefined ? `${t}–${next - 1} streak` : `${t}+ streak`}</span></div>`;
+    }).join('');
+    $('histCount').textContent = history.length;
+    $('achCount').textContent = `${unlocked.length}/${ACH.length}`;
+  }
+
+  // ---------- History ----------
+  const WEEKS = 20;
+  const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  function ago(ts) {
+    const s = Math.round((Date.now() - ts) / 1000);
+    if (s < 60) return 'just now';
+    const m = Math.round(s / 60); if (m < 60) return `${m} minute${m === 1 ? '' : 's'} ago`;
+    const h = Math.round(m / 60); if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
+    const d = Math.round(h / 24); if (d < 30) return `${d} day${d === 1 ? '' : 's'} ago`;
+    return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function renderHistory() {
+    const counts = {};
+    history.forEach(r => { const k = dayKey(new Date(r.at)); counts[k] = (counts[k] || 0) + 1; });
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const start = new Date(today); start.setDate(start.getDate() - today.getDay() - (WEEKS - 1) * 7);
+    let html = '', total = 0;
+    for (const d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+      const c = counts[dayKey(d)] || 0; total += c;
+      const l = c === 0 ? '' : c < 2 ? 'l1' : c < 4 ? 'l2' : c < 7 ? 'l3' : 'l4';
+      html += `<i class="${l}" title="${c} run${c === 1 ? '' : 's'} on ${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}"></i>`;
+    }
+    $('activity').innerHTML = html;
+    $('activityTotal').textContent = `${total} run${total === 1 ? '' : 's'} in the last ${WEEKS} weeks`;
+    const wrap = document.querySelector('.activity-wrap'); wrap.scrollLeft = wrap.scrollWidth;
+
+    if (!history.length) {
+      $('runList').innerHTML = `<li class="blank" style="display:block"><svg class="oct" viewBox="0 0 16 16" style="width:24px;height:24px"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg><h3>No runs yet</h3>Finish a run and it'll show up here.</li>`;
+      $('clearBtn').hidden = true; return;
+    }
+    $('clearBtn').hidden = false;
+    let lastDay = '', out = '';
+    history.slice(0, 40).forEach(r => {
+      const d = new Date(r.at), dk = dayKey(d);
+      if (dk !== lastDay) {
+        lastDay = dk;
+        out += `<li class="day-head"><svg class="oct" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v4.5M8 10.5V15"/></svg>Runs on ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</li>`;
+      }
+      const title = r.mode === 'sprint' && r.completed ? `${(r.ms / 1000).toFixed(2)}s sprint` : `${fmt(r.score)} pts`;
+      const k = bestKey(r.mode, r.diff, r.len), b = bests[k];
+      const isTop = b && r.completed && (r.mode === 'sprint' ? b.ms === r.ms : b.score === r.score);
+      out += `<li><div class="run-main"><div class="run-title">${title} <span style="font-weight:400;color:var(--fg-muted)">in ${MODES[r.mode].label} on ${DIFF[r.diff].label}</span>${isTop ? '<span class="Label success">best</span>' : ''}${r.completed ? '' : '<span class="Label">stopped</span>'}</div>
+        <div class="run-sub">${r.acc}% accuracy · ${r.avg ? r.avg + 'ms avg' : 'no hits'} · x${tierIndex(r.maxCombo) + 1} max · ${ago(r.at)}</div></div>
+        <span class="sha">${r.id}</span></li>`;
+    });
+    $('runList').innerHTML = out;
+  }
+  $('clearBtn').addEventListener('click', () => {
+    if (!confirm('Clear all run history and personal bests? Achievements are kept.')) return;
+    history = []; bests = {}; store.set('aim-history', history); store.set('aim-bests', bests);
+    renderHistory(); renderSide();
+  });
+
+  // ---------- Achievements ----------
+  function renderAch() {
+    $('achGrid').innerHTML = ACH.map(a => {
+      const got = unlocked.includes(a.id);
+      return `<div class="ach${got ? '' : ' locked'}"><div class="badge-art" style="--c:${a.c}">${a.glyph}</div><div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>${got ? '<span class="Label success" style="margin-top:6px">Unlocked</span>' : '<span class="Label" style="margin-top:6px">Locked</span>'}</div></div>`;
+    }).join('');
+  }
+
+  // ---------- Tabs ----------
+  function showTab(name) {
+    if (busy() && name !== 'play') return;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === name));
+    ['play', 'history', 'achievements'].forEach(v => $('view-' + v).hidden = v !== name);
+    if (name === 'history') renderHistory();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+  $('footPlay').addEventListener('click', e => { e.preventDefault(); showTab('play'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  // ---------- Wiring ----------
+  $('startBtn').addEventListener('click', startCountdown);
+  $('againBtn').addEventListener('click', startCountdown);
+  $('menuBtn').addEventListener('click', () => { $('resultOverlay').hidden = true; $('startOverlay').hidden = false; state = 'idle'; refresh(); });
+  $('stopBtn').addEventListener('click', () => finish(true));
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !busy() && !$('view-play').hidden) { e.preventDefault(); startCountdown(); }
+    if (e.code === 'Escape' && state === 'playing') finish(true);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') finish(true); });
+  if (matchMedia('(pointer: coarse)').matches) document.querySelectorAll('.kbd-hint').forEach(el => el.style.visibility = 'hidden');
+
+  renderSound(); refresh(); renderHistory(); renderAch();
+})();
+</script>
+</body>
+</html>
