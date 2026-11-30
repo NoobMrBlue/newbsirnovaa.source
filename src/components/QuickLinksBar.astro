@@ -2,6 +2,16 @@
 // Compact, plain & bold quick-links menu at the top of the page.
 // Includes Chess.nova and previous site links, plus subtle detail tags when opened.
 
+interface Props {
+  hint?: string;
+  hintTitle?: string;
+}
+
+const {
+  hint = '2 secrets hidden in the name',
+  hintTitle = 'Try typing Chandol or MasonMau in the title',
+} = Astro.props;
+
 interface QuickLink {
   label: string;
   tag: string;
@@ -29,7 +39,7 @@ const quickLinks: QuickLink[] = [
         <div class="ql-meta">
           <span class="ql-badge">NSN</span>
           <span>Computer Science Student · Content Creator</span>
-          <span class="ql-hint" title="Try typing Chandol or MasonMau in the title">2 secrets hidden in the name</span>
+          <span class="ql-hint" title={hintTitle}>{hint}</span>
         </div>
         <nav class="ql-bar" aria-label="Quick links">
           {
