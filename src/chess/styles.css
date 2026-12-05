@@ -4051,3 +4051,385 @@ kbd {
   .cc-st-arc, .cc-st-bar > span { animation: none; }
   .cc-st-tile:hover { transform: none; }
 }
+
+/* =========================================================
+   SAFECHESS LAUNCH ANNOUNCEMENT MODAL
+   ========================================================= */
+.cc-launch-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-width: 560px;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(163, 209, 96, 0.28);
+  border-radius: 16px;
+  background: #23221f;
+  color: var(--text-primary);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 12px 40px rgba(129, 182, 76, 0.12);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.cc-launch-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: cc-launch-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Prevent scroll chaining to the page underneath without mutating html/body overflow */
+.cc-launch-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.cc-launch-dialog::backdrop {
+  background: rgba(11, 11, 10, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@keyframes cc-launch-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cc-launch-hero {
+  position: relative;
+  padding: 28px 30px 24px;
+  background:
+    radial-gradient(110% 140% at 12% 0%, rgba(129, 182, 76, 0.28) 0%, rgba(129, 182, 76, 0.06) 46%, rgba(30, 29, 26, 0) 76%),
+    repeating-conic-gradient(rgba(255, 255, 255, 0.024) 0% 25%, transparent 0% 50%) 0 0 / 28px 28px,
+    linear-gradient(180deg, #1d1c19 0%, #23221f 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cc-launch-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.cc-launch-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.cc-launch-mark {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(129, 182, 76, 0.35));
+}
+
+.cc-launch-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cc-launch-wordmark {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.cc-launch-wordmark span {
+  color: #a3d160;
+}
+
+.cc-launch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(129, 182, 76, 0.16);
+  border: 1px solid rgba(163, 209, 96, 0.38);
+  color: #c7ee8e;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cc-launch-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a3d160;
+  box-shadow: 0 0 0 3px rgba(163, 209, 96, 0.25);
+  animation: cc-launch-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes cc-launch-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}
+
+.cc-launch-title {
+  margin: 0;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(24px, 4.6vw, 31px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.cc-launch-body {
+  padding: 24px 30px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cc-launch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.cc-launch-lead {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: #ecebe8;
+}
+
+.cc-launch-sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b2b0ac;
+}
+
+.cc-launch-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cc-launch-features li {
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #d6d5d1;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.cc-launch-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.cc-launch-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #92c854 0%, #7db345 100%);
+  color: #ffffff;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 2px rgba(20, 42, 10, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 244, 168, 0.55),
+    inset 0 -3px 0 #4d7e32,
+    0 10px 24px rgba(129, 182, 76, 0.28);
+  transition: transform 0.1s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+.cc-launch-cta:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 250, 185, 0.65),
+    inset 0 -3px 0 #4d7e32,
+    0 12px 28px rgba(129, 182, 76, 0.38);
+}
+
+.cc-launch-cta:active {
+  transform: translateY(1px);
+}
+
+.cc-launch-cta:focus-visible,
+.cc-launch-stay:focus-visible {
+  outline: 2px solid #c7ee8e;
+  outline-offset: 2px;
+}
+
+.cc-launch-cta-arrow {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.cc-launch-cta:hover .cc-launch-cta-arrow {
+  transform: translateX(3px);
+}
+
+.cc-launch-stay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: #34322f;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #e6e5e2;
+  font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.18s ease;
+}
+
+.cc-launch-stay:hover:not(:disabled) {
+  background: #403e3a;
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.cc-launch-stay:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cc-launch-stay:disabled {
+  background: #2b2926;
+  border-color: rgba(255, 255, 255, 0.06);
+  color: #84827e;
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.cc-launch-lock-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.cc-launch-progress {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: opacity 0.2s ease;
+}
+
+.cc-launch-lock-meta.is-unlocked .cc-launch-progress {
+  opacity: 0.35;
+}
+
+.cc-launch-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #81b64c, #b3e174);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.25s linear;
+}
+
+.cc-launch-countdown {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #9e9c98;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-launch-lock-meta.is-unlocked .cc-launch-countdown {
+  color: #a9d574;
+}
+
+@media (max-width: 34em) {
+  .cc-launch-dialog {
+    width: calc(100vw - 20px);
+    border-radius: 14px;
+  }
+
+  .cc-launch-hero {
+    padding: 22px 20px 18px;
+  }
+
+  .cc-launch-body {
+    padding: 18px 20px 20px;
+    gap: 16px;
+  }
+
+  .cc-launch-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .cc-launch-wordmark {
+    font-size: 18px;
+  }
+
+  .cc-launch-lead {
+    font-size: 14.5px;
+  }
+
+  .cc-launch-cta {
+    min-height: 50px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-launch-dialog[open],
+  .cc-launch-live-dot {
+    animation: none;
+  }
+
+  .cc-launch-cta,
+  .cc-launch-cta-arrow,
+  .cc-launch-stay,
+  .cc-launch-progress-fill {
+    transition: none;
+  }
+}

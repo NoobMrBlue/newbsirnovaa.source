@@ -101,7 +101,7 @@ A browser chess suite built in collaboration with [Mason Mau](https://masonmau.c
 
 - **Engine path & licence**: Stockfish loads from `/chess/engine/stockfish-19-lite-single.js`. If moved, update `engine.ts`. Stockfish is GPLv3 — keep `public/chess/engine/Copying.txt` alongside it.
 - **Third-party assets**: Piece sets, board textures, sounds and UI badges originate from Chess.com and are excluded from this repo's MIT licence (see [NOTICE.md](../NOTICE.md)). Replacing them with openly licensed packs removes that dependency.
-- **Tab title, favicon & notice**: The `/chess/` page title, `/chess-favicon.png` icon and one-time `#notice-modal` are defined in `src/pages/chess/index.astro`.
+- **Tab title, favicon & launch modal**: The `/chess/` page title, `/chess-favicon.png` icon and SafeChess launch modal (`#safechess-launch-modal`) are defined in `src/pages/chess/index.astro`.
 - **Layout**: Follows chess.com's board geometry using CSS variables at the top of `src/chess/styles.css` (`--rail-w`, `--bar-h`, gaps, 300–500px panel). The board rounds down to a multiple of 8px so every square lands on whole pixels. Responsive breakpoints are `60em` (stacked mobile layout with hamburger drawer) and `75em` (icon-only rail).
 - **Home feed**: Update `UPDATED_ON` and `WHATS_NEW` at the top of `src/chess/ui/home-view.ts` when shipping new chess features.
 - **No accounts or profiles**: Local games label the player "You"; online games assign a generated display name (e.g. `Brave-Knight-2341`, re-rollable from the home banner) kept in `sessionStorage`.
@@ -144,7 +144,7 @@ src/
   pages/
     index.astro             Nova Blue homepage (hero, editable title easter eggs, footer)
     aim-trainer/index.astro Reflex Aim Trainer app
-    chess/index.astro       Chess.nova shell (markup, title/favicon, one-time notice modal)
+    chess/index.astro       Chess.nova shell (markup, title/favicon, SafeChess launch modal)
   components/
     QuickLinksBar.astro     Top collapsible Quick Links drawer shared by / and /aim-trainer/
     SymbolBackground.astro  Interactive 24x14 ASCII/symbol matrix background

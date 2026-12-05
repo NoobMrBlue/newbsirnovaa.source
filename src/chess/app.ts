@@ -306,11 +306,7 @@ function bindGlobalEvents(): void {
   document.getElementById('board-gear-btn')?.addEventListener('click', openSettingsModal);
   document.getElementById('rail-credits-btn')?.addEventListener('click', openCreditsModal);
 
-  document.getElementById('notice-ok-btn')?.addEventListener('click', () => {
-    document.getElementById('notice-modal')?.classList.add('is-hidden');
-  });
-
-  ['settings', 'credits', 'share', 'notice'].forEach((name) => {
+  ['settings', 'credits', 'share'].forEach((name) => {
     document.getElementById(`${name}-close-btn`)?.addEventListener('click', () => {
       document.getElementById(`${name}-modal`)?.classList.add('is-hidden');
     });
@@ -339,6 +335,9 @@ function bindGlobalEvents(): void {
   });
 
   window.addEventListener('keydown', (ev) => {
+    const launchDialog = document.getElementById('safechess-launch-modal') as HTMLDialogElement | null;
+    if (launchDialog?.open) return;
+
     const tag = (ev.target as HTMLElement)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -346,7 +345,6 @@ function bindGlobalEvents(): void {
       document.getElementById('settings-modal')?.classList.add('is-hidden');
       document.getElementById('credits-modal')?.classList.add('is-hidden');
       document.getElementById('share-modal')?.classList.add('is-hidden');
-      document.getElementById('notice-modal')?.classList.add('is-hidden');
       document.getElementById('promo-backdrop')?.classList.add('is-hidden');
       appState.pendingPromo = null;
     } else if (ev.key === 'ArrowLeft') {
@@ -389,19 +387,94 @@ function bootstrap(): void {
   });
   botEngine.warmUp().catch(() => {});
   void sound;
-  showBackOnlineNotice();
+  showSafeChessLaunchModal();
 }
 
-// One-time apology / thank-you popup after the site's ban and restoration.
-function showBackOnlineNotice(): void {
-  const key = 'chessnova-back-notice-v1';
-  try {
-    if (localStorage.getItem(key)) return;
-    localStorage.setItem(key, '1');
-  } catch {
-    // Storage unavailable: show the notice anyway.
+const SAFECHESS_URL = 'https://play.safechess.co.uk';
+const SAFECHESS_LOCK_MS = 5000;
+
+// SafeChess launch announcement modal: shown on every visit with a 5-second lock.
+function showSafeChessLaunchModal(): void {
+  const dialog = document.getElementById('safechess-launch-modal') as HTMLDialogElement | null;
+  if (!dialog) return;
+
+  const goBtn = document.getElementById('safechess-go-btn') as HTMLButtonElement | null;
+  const stayBtn = document.getElementById('safechess-stay-btn') as HTMLButtonElement | null;
+  const countdownText = document.getElementById('safechess-countdown-text');
+  const countdownBar = document.getElementById('safechess-countdown-bar') as HTMLElement | null;
+  const lockMeta = document.getElementById('safechess-lock-meta');
+
+  let locked = true;
+  const unlockAt = Date.now() + SAFECHESS_LOCK_MS;
+  let lastShownSec = -1;
+
+  dialog.setAttribute('closedby', 'none');
+  if (stayBtn) stayBtn.disabled = true;
+
+  goBtn?.addEventListener('click', () => {
+    window.location.assign(SAFECHESS_URL);
+  });
+
+  stayBtn?.addEventListener('click', () => {
+    if (locked) return;
+    dialog.close('stay');
+  });
+
+  dialog.addEventListener('cancel', (ev) => {
+    if (locked) {
+      ev.preventDefault();
+    }
+  });
+
+  dialog.addEventListener('keydown', (ev) => {
+    if (locked && ev.key === 'Escape') {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  });
+
+  dialog.addEventListener('close', () => {
+    if (locked && !dialog.open) {
+      dialog.showModal();
+      return;
+    }
+    dialog.returnValue = '';
+  });
+
+  const updateCountdown = (): void => {
+    const remainingMs = Math.max(0, unlockAt - Date.now());
+    const progress = Math.min(1, (SAFECHESS_LOCK_MS - remainingMs) / SAFECHESS_LOCK_MS);
+    if (countdownBar) {
+      countdownBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    }
+
+    if (remainingMs > 0) {
+      const remainingSec = Math.ceil(remainingMs / 1000);
+      if (remainingSec !== lastShownSec) {
+        lastShownSec = remainingSec;
+        if (countdownText) {
+          countdownText.textContent = `You can stay on Chess.nova in ${remainingSec}s`;
+        }
+      }
+      return;
+    }
+
+    window.clearInterval(timerId);
+    locked = false;
+    dialog.setAttribute('closedby', 'closerequest');
+    if (stayBtn) stayBtn.disabled = false;
+    lockMeta?.classList.add('is-unlocked');
+    if (countdownText) {
+      countdownText.textContent = 'You can now stay on Chess.nova or visit SafeChess.';
+    }
+  };
+
+  if (!dialog.open) {
+    dialog.showModal();
   }
-  document.getElementById('notice-modal')?.classList.remove('is-hidden');
+
+  updateCountdown();
+  const timerId = window.setInterval(updateCountdown, 100);
 }
 
 if (document.readyState === 'loading') {

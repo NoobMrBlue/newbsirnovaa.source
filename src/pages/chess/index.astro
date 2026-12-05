@@ -294,22 +294,92 @@ const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-im
     </div>
   </div>
 
-  <!-- Apology / Thank-you Modal (shown once per visitor) -->
-  <div class="cc-modal-backdrop is-hidden" id="notice-modal">
-    <div class="cc-modal" role="dialog" aria-modal="true" aria-labelledby="notice-modal-title">
-      <div class="cc-modal-head">
-        <span id="notice-modal-title">We're back!</span>
-        <button type="button" class="cc-icon-mini" id="notice-close-btn" aria-label="Close">
-          <span data-icon="close"></span>
+  <!-- SafeChess Official Launch Announcement Modal (shown on every visit) -->
+  <dialog
+    class="cc-launch-dialog"
+    id="safechess-launch-modal"
+    aria-labelledby="safechess-launch-title"
+    aria-describedby="safechess-launch-desc"
+    closedby="none"
+  >
+    <div class="cc-launch-hero">
+      <div class="cc-launch-brand-row">
+        <div class="cc-launch-brand" aria-label="SafeChess">
+          <span class="cc-launch-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <defs>
+                <linearGradient id="sc-shield-grad" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#a8dc69" />
+                  <stop offset="100%" stop-color="#5d9432" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M18 2.5L30.5 7.2V16.6C30.5 24.4 25.2 30.8 18 33.5C10.8 30.8 5.5 24.4 5.5 16.6V7.2L18 2.5Z"
+                fill="url(#sc-shield-grad)"
+              />
+              <path
+                d="M18 4.4L28.7 8.4V16.5C28.7 23.3 24.2 28.9 18 31.4C11.8 28.9 7.3 23.3 7.3 16.5V8.4L18 4.4Z"
+                stroke="rgba(255,255,255,0.28)"
+                stroke-width="1.2"
+              />
+              <path
+                d="M13 24.2H23V26H13V24.2ZM14 22.8L12.6 13.8L15.9 16.4L18 11.4L20.1 16.4L23.4 13.8L22 22.8H14Z"
+                fill="#192313"
+              />
+              <circle cx="18" cy="10.2" r="1.4" fill="#192313" />
+            </svg>
+          </span>
+          <span class="cc-launch-wordmark">Safe<span>Chess</span></span>
+        </div>
+        <span class="cc-launch-pill">
+          <span class="cc-launch-live-dot" aria-hidden="true"></span>
+          Official Launch
+        </span>
+      </div>
+
+      <h1 class="cc-launch-title" id="safechess-launch-title">SafeChess is officially LIVE!</h1>
+    </div>
+
+    <div class="cc-launch-body">
+      <div class="cc-launch-copy" id="safechess-launch-desc">
+        <p class="cc-launch-lead">
+          SafeChess is now live as our dedicated platform for private online chess, computer play, pass-and-play, analysis, review, and more.
+        </p>
+        <p class="cc-launch-sub">
+          If you want the full SafeChess experience, head over there now. You can also stay on Chess.nova if you prefer.
+        </p>
+      </div>
+
+      <ul class="cc-launch-features" aria-label="SafeChess highlights">
+        <li>Private Online</li>
+        <li>Computer Play</li>
+        <li>Pass &amp; Play</li>
+        <li>Analysis &amp; Review</li>
+      </ul>
+
+      <div class="cc-launch-actions">
+        <button type="button" class="cc-launch-cta" id="safechess-go-btn" autofocus>
+          <span>Go to play.safechess.co.uk</span>
+          <svg class="cc-launch-cta-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <button type="button" class="cc-launch-stay" id="safechess-stay-btn" disabled>
+          Stay in Chess.nova
         </button>
       </div>
-      <div class="cc-modal-body">
-        <p>We apologize for it getting banned. It's back up now!</p>
-        <p>Thank you to everyone who found out about this and played it.</p>
-        <button type="button" class="cc-btn-primary" id="notice-ok-btn">Let's play</button>
+
+      <div class="cc-launch-lock-meta" id="safechess-lock-meta">
+        <div class="cc-launch-progress" aria-hidden="true">
+          <span class="cc-launch-progress-fill" id="safechess-countdown-bar"></span>
+        </div>
+        <p class="cc-launch-countdown" id="safechess-countdown-text" aria-live="polite" aria-atomic="true">
+          You can stay on Chess.nova in 5s
+        </p>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Toast -->
   <div class="cc-toast is-hidden" id="toast"></div>
