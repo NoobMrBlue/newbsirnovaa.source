@@ -302,45 +302,41 @@ const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-im
     aria-describedby="safechess-launch-desc"
     closedby="none"
   >
-    <div class="cc-launch-hero">
-      <div class="cc-launch-brand-row">
-        <div class="cc-launch-brand" aria-label="SafeChess">
-          <span class="cc-launch-mark" aria-hidden="true">
-            <svg viewBox="0 0 36 36" fill="none">
-              <defs>
-                <linearGradient id="sc-shield-grad" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#a8dc69" />
-                  <stop offset="100%" stop-color="#5d9432" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M18 2.5L30.5 7.2V16.6C30.5 24.4 25.2 30.8 18 33.5C10.8 30.8 5.5 24.4 5.5 16.6V7.2L18 2.5Z"
-                fill="url(#sc-shield-grad)"
-              />
-              <path
-                d="M18 4.4L28.7 8.4V16.5C28.7 23.3 24.2 28.9 18 31.4C11.8 28.9 7.3 23.3 7.3 16.5V8.4L18 4.4Z"
-                stroke="rgba(255,255,255,0.28)"
-                stroke-width="1.2"
-              />
-              <path
-                d="M13 24.2H23V26H13V24.2ZM14 22.8L12.6 13.8L15.9 16.4L18 11.4L20.1 16.4L23.4 13.8L22 22.8H14Z"
-                fill="#192313"
-              />
-              <circle cx="18" cy="10.2" r="1.4" fill="#192313" />
-            </svg>
-          </span>
-          <span class="cc-launch-wordmark">Safe<span>Chess</span></span>
-        </div>
-        <span class="cc-launch-pill">
-          <span class="cc-launch-live-dot" aria-hidden="true"></span>
-          Official Launch
-        </span>
-      </div>
-
-      <h1 class="cc-launch-title" id="safechess-launch-title">SafeChess is officially LIVE!</h1>
+    <div class="cc-launch-banner">
+      <img
+        src="/chess/safechess/banner-dark.png"
+        alt="SafeChess — Private chess with friends. Ready for schools."
+        class="cc-launch-banner-img"
+        width="1200"
+        height="630"
+        fetchpriority="high"
+        decoding="sync"
+      />
     </div>
 
     <div class="cc-launch-body">
+      <div class="cc-launch-head">
+        <div class="cc-launch-brand-row">
+          <div class="cc-launch-brand">
+            <img
+              src="/chess/safechess/icon.png"
+              alt=""
+              class="cc-launch-icon"
+              width="30"
+              height="30"
+              aria-hidden="true"
+            />
+            <span class="cc-launch-wordmark">SafeChess</span>
+          </div>
+          <span class="cc-launch-pill">
+            <span class="cc-launch-live-dot" aria-hidden="true"></span>
+            Official Launch
+          </span>
+        </div>
+
+        <h1 class="cc-launch-title" id="safechess-launch-title">SafeChess is officially LIVE!</h1>
+      </div>
+
       <div class="cc-launch-copy" id="safechess-launch-desc">
         <p class="cc-launch-lead">
           SafeChess is now live as our dedicated platform for private online chess, computer play, pass-and-play, analysis, review, and more.
@@ -349,13 +345,6 @@ const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-im
           If you want the full SafeChess experience, head over there now. You can also stay on Chess.nova if you prefer.
         </p>
       </div>
-
-      <ul class="cc-launch-features" aria-label="SafeChess highlights">
-        <li>Private Online</li>
-        <li>Computer Play</li>
-        <li>Pass &amp; Play</li>
-        <li>Analysis &amp; Review</li>
-      </ul>
 
       <div class="cc-launch-actions">
         <button type="button" class="cc-launch-cta" id="safechess-go-btn" autofocus>

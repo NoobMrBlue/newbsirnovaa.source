@@ -4056,19 +4056,19 @@ kbd {
    SAFECHESS LAUNCH ANNOUNCEMENT MODAL
    ========================================================= */
 .cc-launch-dialog {
-  width: min(560px, calc(100vw - 24px));
-  max-width: 560px;
+  width: min(580px, calc(100vw - 24px));
+  max-width: 580px;
   max-height: calc(100dvh - 24px);
   margin: auto;
   padding: 0;
-  border: 1px solid rgba(163, 209, 96, 0.28);
+  border: 1px solid rgba(93, 151, 235, 0.3);
   border-radius: 16px;
-  background: #23221f;
+  background: #1f2126;
   color: var(--text-primary);
   box-shadow:
-    0 32px 80px rgba(0, 0, 0, 0.78),
+    0 32px 84px rgba(0, 0, 0, 0.8),
     0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-    0 12px 40px rgba(129, 182, 76, 0.12);
+    0 12px 44px rgba(29, 92, 176, 0.22);
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -4085,7 +4085,7 @@ kbd {
 }
 
 .cc-launch-dialog::backdrop {
-  background: rgba(11, 11, 10, 0.78);
+  background: rgba(10, 11, 14, 0.8);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   overflow: hidden;
@@ -4103,14 +4103,33 @@ kbd {
   }
 }
 
-.cc-launch-hero {
-  position: relative;
-  padding: 28px 30px 24px;
-  background:
-    radial-gradient(110% 140% at 12% 0%, rgba(129, 182, 76, 0.28) 0%, rgba(129, 182, 76, 0.06) 46%, rgba(30, 29, 26, 0) 76%),
-    repeating-conic-gradient(rgba(255, 255, 255, 0.024) 0% 25%, transparent 0% 50%) 0 0 / 28px 28px,
-    linear-gradient(180deg, #1d1c19 0%, #23221f 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+.cc-launch-banner {
+  background: #1b1d21;
+  border-bottom: 1px solid rgba(123, 164, 232, 0.18);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cc-launch-banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  object-fit: cover;
+  object-position: center;
+}
+
+.cc-launch-body {
+  padding: 22px 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cc-launch-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .cc-launch-brand-row {
@@ -4119,39 +4138,29 @@ kbd {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
 }
 
 .cc-launch-brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 9px;
 }
 
-.cc-launch-mark {
-  display: inline-flex;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  filter: drop-shadow(0 4px 12px rgba(129, 182, 76, 0.35));
-}
-
-.cc-launch-mark svg {
-  width: 100%;
-  height: 100%;
+.cc-launch-icon {
   display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 8px rgba(29, 92, 176, 0.4));
 }
 
 .cc-launch-wordmark {
   font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #ffffff;
-}
-
-.cc-launch-wordmark span {
-  color: #a3d160;
+  color: #f3f6fb;
 }
 
 .cc-launch-pill {
@@ -4160,9 +4169,9 @@ kbd {
   gap: 7px;
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(129, 182, 76, 0.16);
-  border: 1px solid rgba(163, 209, 96, 0.38);
-  color: #c7ee8e;
+  background: rgba(35, 102, 196, 0.18);
+  border: 1px solid rgba(123, 164, 232, 0.36);
+  color: #9ec0f5;
   font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 11px;
   font-weight: 800;
@@ -4174,8 +4183,8 @@ kbd {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a3d160;
-  box-shadow: 0 0 0 3px rgba(163, 209, 96, 0.25);
+  background: #6ea8fe;
+  box-shadow: 0 0 0 3px rgba(110, 168, 254, 0.25);
   animation: cc-launch-pulse 1.8s ease-in-out infinite;
 }
 
@@ -4193,58 +4202,32 @@ kbd {
 .cc-launch-title {
   margin: 0;
   font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(24px, 4.6vw, 31px);
+  font-size: clamp(23px, 4.4vw, 29px);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.025em;
   color: #ffffff;
 }
 
-.cc-launch-body {
-  padding: 24px 30px 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 .cc-launch-copy {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .cc-launch-lead {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.55;
-  color: #ecebe8;
+  color: #e6e9ef;
 }
 
 .cc-launch-sub {
   margin: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
-  color: #b2b0ac;
-}
-
-.cc-launch-features {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.cc-launch-features li {
-  padding: 5px 11px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #d6d5d1;
-  font-size: 12.5px;
-  font-weight: 600;
+  color: #a4abb8;
 }
 
 .cc-launch-actions {
@@ -4263,26 +4246,26 @@ kbd {
   min-height: 54px;
   padding: 12px 20px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #92c854 0%, #7db345 100%);
+  background: linear-gradient(180deg, #2d74d6 0%, #1d5cb0 100%);
   color: #ffffff;
   font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 16.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
-  text-shadow: 0 1px 2px rgba(20, 42, 10, 0.35);
+  text-shadow: 0 1px 2px rgba(10, 24, 52, 0.4);
   box-shadow:
-    inset 0 1px 0 rgba(214, 244, 168, 0.55),
-    inset 0 -3px 0 #4d7e32,
-    0 10px 24px rgba(129, 182, 76, 0.28);
+    inset 0 1px 0 rgba(168, 206, 255, 0.42),
+    inset 0 -3px 0 #133c75,
+    0 10px 26px rgba(29, 92, 176, 0.36);
   transition: transform 0.1s ease, filter 0.14s ease, box-shadow 0.14s ease;
 }
 
 .cc-launch-cta:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.08);
   box-shadow:
-    inset 0 1px 0 rgba(224, 250, 185, 0.65),
-    inset 0 -3px 0 #4d7e32,
-    0 12px 28px rgba(129, 182, 76, 0.38);
+    inset 0 1px 0 rgba(188, 218, 255, 0.52),
+    inset 0 -3px 0 #133c75,
+    0 12px 30px rgba(45, 116, 214, 0.48);
 }
 
 .cc-launch-cta:active {
@@ -4291,7 +4274,7 @@ kbd {
 
 .cc-launch-cta:focus-visible,
 .cc-launch-stay:focus-visible {
-  outline: 2px solid #c7ee8e;
+  outline: 2px solid #9ec0f5;
   outline-offset: 2px;
 }
 
@@ -4314,9 +4297,9 @@ kbd {
   min-height: 44px;
   padding: 10px 16px;
   border-radius: 9px;
-  background: #34322f;
+  background: #2c2f36;
   border: 1px solid rgba(255, 255, 255, 0.11);
-  color: #e6e5e2;
+  color: #e4e7ed;
   font-family: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -4324,7 +4307,7 @@ kbd {
 }
 
 .cc-launch-stay:hover:not(:disabled) {
-  background: #403e3a;
+  background: #363a43;
   border-color: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
@@ -4334,9 +4317,9 @@ kbd {
 }
 
 .cc-launch-stay:disabled {
-  background: #2b2926;
+  background: #25272d;
   border-color: rgba(255, 255, 255, 0.06);
-  color: #84827e;
+  color: #7d8492;
   opacity: 0.62;
   cursor: not-allowed;
 }
@@ -4367,7 +4350,7 @@ kbd {
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #81b64c, #b3e174);
+  background: linear-gradient(90deg, #2d74d6, #8cb8f8);
   transform-origin: left;
   transform: scaleX(0);
   transition: transform 0.25s linear;
@@ -4377,13 +4360,13 @@ kbd {
   margin: 0;
   font-size: 12.5px;
   font-weight: 500;
-  color: #9e9c98;
+  color: #939aa8;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
 .cc-launch-lock-meta.is-unlocked .cc-launch-countdown {
-  color: #a9d574;
+  color: #9ec0f5;
 }
 
 @media (max-width: 34em) {
@@ -4392,26 +4375,22 @@ kbd {
     border-radius: 14px;
   }
 
-  .cc-launch-hero {
-    padding: 22px 20px 18px;
-  }
-
   .cc-launch-body {
-    padding: 18px 20px 20px;
-    gap: 16px;
+    padding: 16px 18px 18px;
+    gap: 14px;
   }
 
-  .cc-launch-mark {
-    width: 32px;
-    height: 32px;
+  .cc-launch-icon {
+    width: 24px;
+    height: 24px;
   }
 
   .cc-launch-wordmark {
-    font-size: 18px;
+    font-size: 15.5px;
   }
 
   .cc-launch-lead {
-    font-size: 14.5px;
+    font-size: 14px;
   }
 
   .cc-launch-cta {
