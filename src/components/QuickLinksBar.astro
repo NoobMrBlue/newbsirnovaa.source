@@ -1,6 +1,6 @@
 ---
 // Compact, plain & bold quick-links menu at the top of the page.
-// Includes Chess.nova and previous site links, plus subtle detail tags when opened.
+// Includes SafeChess, the Chess.nova notice and previous site links, plus subtle detail tags when opened.
 
 interface Props {
   hint?: string;
@@ -25,7 +25,8 @@ const quickLinks: QuickLink[] = [
   { label: 'TikTok · @newbsirnova', tag: 'Animating', url: 'https://www.tiktok.com/@newbsirnova', domain: 'tiktok.com' },
   { label: 'TikTok · @noobmrblue', tag: 'Videos', url: 'https://www.tiktok.com/@noobmrblue', domain: 'tiktok.com' },
   { label: 'GitHub · NoobMrBlue', tag: 'Code', url: 'https://github.com/NoobMrBlue', domain: 'github.com' },
-  { label: 'Chess.nova', tag: 'Play', url: '/chess/', domain: 'newbsirnovaa.com', internal: true },
+  { label: 'SafeChess', tag: 'Chess', url: 'https://safechess.co.uk', domain: 'safechess.co.uk', icon: '/chess/safechess/icon.png' },
+  { label: 'What happened to Chess.nova?', tag: 'Notice', url: '/chess/', domain: 'newbsirnovaa.com', internal: true, icon: '/favicon.png' },
   { label: 'Aim Trainer', tag: 'Play', url: '/aim-trainer/', domain: 'newbsirnovaa.com', internal: true, icon: '/aim-trainer-icon.svg' },
   { label: 'LinkCuration', tag: 'Links', url: 'https://links.cachefish.com/', domain: 'links.cachefish.com' },
   { label: 'masonmau.com', tag: 'Friend', url: 'https://masonmau.com/', domain: 'masonmau.com' },
@@ -53,7 +54,7 @@ const quickLinks: QuickLink[] = [
               >
                 <span class="ql-ico">
                   <img
-                    src={item.icon ?? (item.internal ? '/chess-favicon.png' : `https://www.google.com/s2/favicons?domain=${item.domain}&sz=32`)}
+                    src={item.icon ?? `https://www.google.com/s2/favicons?domain=${item.domain}&sz=32`}
                     alt=""
                     width="14"
                     height="14"

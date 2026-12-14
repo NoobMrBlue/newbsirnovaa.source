@@ -4,13 +4,13 @@ Technical reference for **[newbsirnovaa.com](https://newbsirnovaa.com)** — a s
 
 1. **Homepage (`/`)** — a minimal, bold **Nova Blue** identity stage with an interactive symbol grid, collapsible Quick Links drawer, and two editable-title easter eggs.
 2. **Aim Trainer (`/aim-trainer/`)** — a mobile-friendly reflex trainer styled in the Nova Blue design system.
-3. **Chess.nova (`/chess/`)** — a full browser chess suite powered by Stockfish 19 (WASM) with Supabase-backed 6-digit-code online play.
+3. **Shutdown notice (`/chess/`)** — Chess.nova is permanently shut down; the page points visitors to SafeChess (<https://safechess.co.uk>).
 
 ## Contents
 
 - [Homepage](#homepage)
 - [Aim Trainer](#aim-trainer)
-- [Chess.nova](#chessnova)
+- [Chess.nova shutdown notice](#chessnova-shutdown-notice)
 - [Project structure](#project-structure)
 - [Local development](#local-development)
 - [Customising the site](#customising-the-site)
@@ -23,7 +23,7 @@ Served by `src/pages/index.astro` at `/`, composing `src/components/SymbolBackgr
 
 ### Design & layout
 
-- **Single-screen layout**: `.page-shell` spans `min-height: 100svh` with three regions — the collapsed top Quick Links drawer, the centred hero stage, and a minimal bottom footer (`© 2026 NewbSirNovaa`, `Chess.nova`, `Aim Trainer`, `Thanks to Mason Mau`).
+- **Single-screen layout**: `.page-shell` spans `min-height: 100svh` with three regions — the collapsed top Quick Links drawer, the centred hero stage, and a minimal bottom footer (`© 2026 NewbSirNovaa`, `SafeChess`, `Aim Trainer`, `Thanks to Mason Mau`).
 - **Nova Blue palette (`data-theme="nova"`)**: Canvas `#05070b`, surface `#0b1018`, overlay `#121925`, border `#1d2636`, foreground `#eef2f7`, muted `#8b95a5`, accent `#3b82f6` / `#60a5fa`.
 - **Typography**: `Mona Sans` (400–800; hero `<h1>` at weight `800`, tight `-0.045em` tracking) and `JetBrains Mono` (400–700) for the `NSN` monogram pill, subtitle (`Computer Science Student, Content Creator`), quick-links metadata/tags, and background symbols.
 - **Interactive symbol background (`SymbolBackground.astro`)**: Fixed `24×14` grid (336 cells on desktop; `12×14` below `768px`) with `contain: strict`. Swaps symbols every `200ms`, highlights hovered cells (`scale(1.22)`), pauses when the tab is hidden (`visibilitychange`), and stays static under `prefers-reduced-motion`.
@@ -38,7 +38,8 @@ A compact top chevron button (`#quickLinksToggle`) expands `#quickLinksBar` with
 | `TikTok · @newbsirnova` | `Animating` | <https://www.tiktok.com/@newbsirnova> |
 | `TikTok · @noobmrblue` | `Videos` | <https://www.tiktok.com/@noobmrblue> |
 | `GitHub · NoobMrBlue` | `Code` | <https://github.com/NoobMrBlue> |
-| `Chess.nova` | `Play` | `/chess/` |
+| `SafeChess` | `Chess` | <https://safechess.co.uk> |
+| `What happened to Chess.nova?` | `Notice` | `/chess/` |
 | `Aim Trainer` | `Play` | `/aim-trainer/` |
 | `LinkCuration` | `Links` | <https://links.cachefish.com/> |
 | `masonmau.com` | `Friend` | <https://masonmau.com/> |
@@ -66,55 +67,14 @@ Served by `src/pages/aim-trainer/index.astro` at `/aim-trainer/`, sharing `Symbo
 - **Feedback & controls**: Synthesized Web Audio beeps (toggleable), vibration haptics on supported devices, `Space` to start, `Esc` to stop, color-coded hit-speed log, and one-click "Copy result" text.
 - **Persistence (`localStorage`)**: Saves preferences (`aim-settings`), up to 500 runs (`aim-history`), personal bests per mode/difficulty/length (`aim-bests`), and 9 achievements (`aim-ach`: *First hit*, *On a roll*, *Max multiplier*, *Quickdraw*, *Flawless*, *Hard mode*, *Speedrunner*, *Marathon*, *Contributor*). The History tab renders a 20-week activity contribution heatmap.
 
-## Chess.nova
+## Chess.nova shutdown notice
 
-A browser chess suite built in collaboration with [Mason Mau](https://masonmau.com/). Everything runs offline in the browser except **online 1v1**, which talks to a hosted Supabase project (see [Online play](#online-play)).
+Chess.nova has been **permanently shut down**. Its application code, Stockfish engine, puzzle and opening data, Chess.com-sourced assets and the Supabase backend for online play have all been removed.
 
-- **Route:** `/chess/`, served by `src/pages/chess/index.astro` (page markup, fonts/CSS imports, title/favicon and modals).
-- **Source:** `src/chess/`, plain TypeScript with no UI framework.
-
-### Capabilities
-
-- **Home dashboard (`home`)**: Landing view for `/chess/` featuring a re-rollable session display name, quick **Play Online** / 6-digit code join form, "What's new" feed, stat summary tiles, mode launch cards and recent games.
-- **Play**: Online 1v1 by room code, 18 Stockfish bot personalities across 6 tiers (250–3200 Elo plus adaptive bot), Play Coach (live advice & retry), local 1v1 Pass & Play with clocks, and 6 variants (Standard, Chess960, King of the Hill, 3-Check, Fog of War with pass-device curtain, and Odds).
-- **Puzzles**: 600 rated Lichess puzzles, Daily Puzzle (with streaks and 5 hearts), Puzzle Rush (3m, 5m and Survival), Custom Puzzles (filter by theme, rating band or missed sets), and 20 Solo Chess capture-chain levels.
-- **Learn**: 15 interactive courses, Openings directory (3,726 ECO opening lines / 7,672 EPDs), and Rules & searchable chess glossary.
-- **Train & Analyze**: MultiPV Stockfish Analysis Board (1–3 lines, threat/best arrows, opening explorer), Game Review (CAPS accuracy, evaluation graph, move classifications, key moments & retry), Board Editor (FEN/PGN import & export), 20 Practice & Endgame drills, and a 30-second Vision Trainer.
-- **Archive & Stats**: Filterable local Game Archive (with PGN download and one-click Review/Analysis) and redesigned Stats page (win/draw/loss donut ring, recent 10-game form, lesson/drill/solo progress bars, puzzle accuracy, most played openings, JSON backup export and two-click reset).
-- **Customisation**: 10 piece sets, 10 board textures, 6 sound packs, coordinate display, animation speed, move confirmation, premoves, Focus Mode (`Z`) and keyboard shortcuts (`←/→`, `↑/↓`, `F`, `Z`, `H`, `Esc`).
-
-### Architecture
-
-| Area | Files |
-| --- | --- |
-| Entry, state & persistence | `app.ts`, `state.ts`, `storage.ts`, `types.ts` |
-| Rules, evaluation & helpers | `chess-rules.ts`, `evaluator.ts`, `openings.ts`, `puzzles.ts` |
-| Engine | `engine.ts` — UCI Web Worker wrapper around Stockfish 19 (`public/chess/engine/`) |
-| Views | `ui/home-view.ts`, `ui/play-view.ts`, `ui/puzzles-view.ts`, `ui/learn-view.ts`, `ui/analysis-view.ts`, `ui/archive-view.ts` (Archive & Stats), `ui/board.ts`, `ui/nav.ts`, `ui/modals.ts` |
-| Online play | `online.ts`, `online-config.ts` (see [Online play](#online-play)) |
-| Premoves | `ui/premoves.ts` (queue of up to 5 premoves, ghost pieces, right-click cancel) |
-| Post-game highlights | `ui/game-highlights.ts` (best move types plus worst mistake on the game-over card) |
-| Data | `data/bots.ts`, `data/drills.ts`, `data/lessons.ts`, `data/openings-book.ts`, `data/puzzles-loader.ts`, `data/reference.ts`, `data/solo-chess.ts` |
-| Assets & styling | `pieces.ts`, `icons.ts`, `sound.ts`, `fonts.css`, `styles.css` |
-
-### Implementation notes
-
-- **Engine path & licence**: Stockfish loads from `/chess/engine/stockfish-19-lite-single.js`. If moved, update `engine.ts`. Stockfish is GPLv3 — keep `public/chess/engine/Copying.txt` alongside it.
-- **Third-party assets**: Piece sets, board textures, sounds and UI badges originate from Chess.com and are excluded from this repo's MIT licence (see [NOTICE.md](../NOTICE.md)). Replacing them with openly licensed packs removes that dependency.
-- **Tab title, favicon & launch modal**: The `/chess/` page title, `/chess-favicon.png` icon and SafeChess launch modal (`#safechess-launch-modal`) are defined in `src/pages/chess/index.astro`.
-- **Layout**: Follows chess.com's board geometry using CSS variables at the top of `src/chess/styles.css` (`--rail-w`, `--bar-h`, gaps, 300–500px panel). The board rounds down to a multiple of 8px so every square lands on whole pixels. Responsive breakpoints are `60em` (stacked mobile layout with hamburger drawer) and `75em` (icon-only rail).
-- **Home feed**: Update `UPDATED_ON` and `WHATS_NEW` at the top of `src/chess/ui/home-view.ts` when shipping new chess features.
-- **No accounts or profiles**: Local games label the player "You"; online games assign a generated display name (e.g. `Brave-Knight-2341`, re-rollable from the home banner) kept in `sessionStorage`.
-
-### Online play
-
-Two players connect with a private 6-digit room code — one creates a room, the other enters the code. There are no accounts and no public matchmaking.
-
-- **Backend**: Supabase project configured in `src/chess/online-config.ts`. The publishable key is safe to ship in client code because access is controlled by Row Level Security and Postgres `security definer` functions. To point at your own Supabase project, run [`online-schema.sql`](online-schema.sql) in the SQL editor and update `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `src/chess/online-config.ts`.
-- **Schema**: `public.rooms` (moves as UCI array, status, result, draw offer, player names) is readable so clients can subscribe; `public.room_seats` stores secret UUID seat tokens with RLS enabled and no select policies, so browsers cannot read it. All mutations happen through `create_room`, `join_room`, `make_move`, `end_game` and `draw_action`, which validate seat tokens and turn order.
-- **Sync**: `online.ts` subscribes via Supabase Realtime and falls back to polling every 3 seconds. `@supabase/supabase-js` is dynamically imported on demand so offline users pay zero bundle cost.
-- **Session seats**: Each tab stores its seat token and generated name in `sessionStorage`, allowing page refreshes to resume an active game; closing the tab relinquishes the seat.
-- **Scope & cleanup**: Untimed standard chess. The server enforces seat ownership and turn order (not full move legality), which suits casual games with friends. Rooms older than 24 hours are purged whenever a new room is created. Free-tier Supabase projects pause after ~7 days of inactivity.
+- **Route:** `/chess/`, served by `src/pages/chess/index.astro`. It is a single self-contained page (inline CSS and script, `noindex`) with the message *"Chess.nova is permanently shut down. For official and school approved chess, visit safechess.co.uk"*.
+- **Visuals:** Light layout in SafeChess's own palette and fonts (`#1f5fad` blue, `#10243d` midnight, `#e8eff8` squares; Bricolage Grotesque and Hanken Grotesk in `public/fonts/safechess/`). The SafeChess banner and icon sit beside the text, and 12 SafeChess piece SVGs (`public/chess/safechess/pieces/`) float over a slowly drifting board, placed so they never cover the text or banner. Pieces drift with the pointer and give way gently when it passes. All motion is off under `prefers-reduced-motion`.
+- **More details:** The "More details" button opens a native `<dialog>` (`#letter`) holding a short letter from the SafeChess founders explaining why Chess.nova closed. It closes with Esc, the close button or a click outside. Edit the text in `src/pages/chess/index.astro`.
+- **Links:** The homepage footer, Aim Trainer footer, menu and Quick Links drawer point straight to <https://safechess.co.uk>.
 
 ## Project structure
 
@@ -122,36 +82,24 @@ Two players connect with a private 6-digit room code — one creates a room, the
 docs/
   documentation.md          This file
   banner.png                Clean Nova Blue README banner (1376x460)
-  online-schema.sql         Supabase schema & RLS functions for Chess.nova online play
 public/                     Served as-is
   favicon.png               Site favicon
   apple-touch-icon.png      iOS home-screen icon
   aim-trainer-icon.svg      Icon used for Aim Trainer in the Quick Links bar
-  chess-favicon.png         Tab favicon for /chess/
   audio/check-up.mp3        Audio track for the Chandol homepage easter egg
   robots.txt                Points crawlers at the sitemap
-  sitemap.xml               Static sitemap (/, /aim-trainer/, /chess/)
+  sitemap.xml               Static sitemap (/, /aim-trainer/)
   _headers                  Security, CSP and caching headers (Cloudflare Pages)
-  fonts/chess/              Self-hosted Rubik and Montserrat (woff2) for /chess/
-  chess/
-    engine/                 Stockfish 19 (WASM) and its GPLv3 licence (Copying.txt)
-    data/                   book.json (3,726 ECO lines / 7,672 EPDs), puzzles.json (600 puzzles)
-    boards/ pieces/         10 board textures (lossless WebP, glass is PNG) & 10 piece sets
-    official/               Icons and move-classification badges
-    sounds/                 6 sound packs (default, marble, metal, nature, newspaper, space)
+  chess/safechess/          SafeChess banner, icon and piece SVGs for the /chess/ notice
   videos/ media/            Retained media & legacy assets (not linked on the active homepage)
 src/
   pages/
     index.astro             Nova Blue homepage (hero, editable title easter eggs, footer)
     aim-trainer/index.astro Reflex Aim Trainer app
-    chess/index.astro       Chess.nova shell (markup, title/favicon, SafeChess launch modal)
+    chess/index.astro       Chess.nova shutdown notice (SafeChess banner and floating pieces)
   components/
     QuickLinksBar.astro     Top collapsible Quick Links drawer shared by / and /aim-trainer/
     SymbolBackground.astro  Interactive 24x14 ASCII/symbol matrix background
-  chess/                    Chess.nova application (plain TypeScript)
-    data/                   Bots, drills, lessons, openings book, puzzles loader, reference, solo chess
-    ui/                     Home, play, puzzles, learn, analysis, archive/stats,
-                            board, nav, modals, premoves, game highlights
 .github/workflows/ci.yml    CI: type check, lint and build on every push and PR to main
 astro.config.mjs            Astro static site config (inlineStylesheets: 'always')
 eslint.config.js            ESLint config (JS/TS + Astro)
@@ -214,9 +162,9 @@ Cloudflare Pages settings:
 - **Build command:** `npm run build`
 - **Build output directory:** `dist`
 
-`public/_headers` configures security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`), a report-only `Content-Security-Policy`, and cache lifetimes: 1 year (`immutable`) for `/_astro/*` and `/fonts/*`, and 1 week for `/audio/*`, `/videos/*` and `/chess/*` assets.
+`public/_headers` configures security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`), a report-only `Content-Security-Policy`, and cache lifetimes: 1 year (`immutable`) for `/_astro/*` and `/fonts/*`, and 1 week for `/audio/*` and `/videos/*` assets.
 
-The CSP allows `https://fonts.googleapis.com` / `https://fonts.gstatic.com` for Google Fonts, `https://www.google.com` / `https://*.gstatic.com` for Quick Links favicons, and `https://*.supabase.co` / `wss://*.supabase.co` for online chess. Update it if you change hosts.
+The CSP allows `https://fonts.googleapis.com` / `https://fonts.gstatic.com` for Google Fonts, `https://www.google.com` / `https://*.gstatic.com` for Quick Links favicons. Update it if you change hosts.
 
 Cloudflare Pages headers do not apply in `npm run dev` or `npm run preview`. Once the deployed site reports zero CSP console violations, rename `Content-Security-Policy-Report-Only` to `Content-Security-Policy` to enforce it.
 

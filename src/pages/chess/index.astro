@@ -1,10 +1,9 @@
 ---
-import '../../chess/fonts.css';
-import '../../chess/styles.css';
-
-const description = 'Chess.nova: play bots powered by Stockfish, solve puzzles, learn openings and review your games, right in the browser.';
+const title = 'Chess.nova is permanently shut down';
+const description = 'Chess.nova has been permanently shut down. For official and school approved chess, visit safechess.co.uk.';
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.pathname;
-const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-image.jpg';
+const ogImage = Astro.site ? new URL('/chess/safechess/banner-dark.png', Astro.site).href : '/chess/safechess/banner-dark.png';
+const pieces = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'];
 ---
 
 <!DOCTYPE html>
@@ -12,367 +11,438 @@ const ogImage = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-im
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OneNote</title>
+  <title>{title}</title>
   <meta name="description" content={description} />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="canonical" href={canonical} />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="OneNote" />
+  <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/png" href="/chess-favicon.png" />
-  <link rel="preload" href="/fonts/chess/rubik-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/fonts/chess/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" type="image/png" href="/chess/safechess/icon.png" />
+  <link rel="preload" href="/fonts/safechess/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/safechess/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body>
-  <div class="cc-app">
-    <!-- Left Navigation Rail -->
-    <aside class="cc-rail" aria-label="Chess Navigation">
-      <div class="cc-rail-top">
-        <!-- Hamburger for the stacked mobile header; opens the nav list below as a drawer. -->
-        <button type="button" class="cc-menu-toggle" id="rail-menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="rail-drawer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 6.5h16M4 12h16M4 17.5h16"></path>
+  <div class="board" aria-hidden="true"></div>
+  <div class="swarm" id="swarm" aria-hidden="true" data-pieces={pieces.join(',')}></div>
+
+  <main class="page">
+    <section class="copy" data-keepout>
+      <a class="brand" href="https://safechess.co.uk" rel="noopener" aria-label="SafeChess">
+        <img src="/chess/safechess/icon.png" alt="" width="44" height="44" />
+        <span>SafeChess</span>
+      </a>
+
+      <h1>Chess.nova is <mark>permanently shut down</mark></h1>
+
+      <p class="lead">
+        For official and school approved chess, visit
+        <a href="https://safechess.co.uk" rel="noopener">safechess.co.uk</a>
+      </p>
+
+      <div class="actions">
+        <a class="btn" href="https://safechess.co.uk" rel="noopener">
+          Go to SafeChess
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-        </button>
-
-        <a href="/chess/" class="cc-brand" id="brand-home">
-          <span class="cc-brand-icon" id="brand-icon-slot"></span>
-          <span class="cc-brand-text">Chess<span>.nova</span></span>
         </a>
-
-        <nav class="cc-nav-list" id="rail-drawer" aria-label="Sections">
-          <button type="button" class="cc-nav-btn is-active" data-nav="play">
-            <span class="cc-nav-icon" data-icon="play"></span>
-            <span class="cc-nav-label">Play</span>
-          </button>
-
-          <button type="button" class="cc-nav-btn" data-nav="puzzles">
-            <span class="cc-nav-icon" data-icon="puzzles"></span>
-            <span class="cc-nav-label">Puzzles</span>
-          </button>
-
-          <button type="button" class="cc-nav-btn" data-nav="learn">
-            <span class="cc-nav-icon" data-icon="learn"></span>
-            <span class="cc-nav-label">Learn</span>
-          </button>
-
-          <button type="button" class="cc-nav-btn" data-nav="train">
-            <span class="cc-nav-icon" data-icon="train"></span>
-            <span class="cc-nav-label">Train</span>
-          </button>
-
-          <button type="button" class="cc-nav-btn" data-nav="more">
-            <span class="cc-nav-icon" data-icon="more"></span>
-            <span class="cc-nav-label">More</span>
-          </button>
-        </nav>
+        <button class="btn-outline" type="button" id="letter-open" aria-haspopup="dialog">More details</button>
+        <a class="back" href="/">Back to newbsirnovaa.com</a>
       </div>
+    </section>
 
-      <div class="cc-rail-bottom">
-        <div class="cc-rail-meta-links">
-          <a href="/" class="cc-meta-link" title="Return to Portfolio">
-            <span data-icon="arrowLeft"></span>
-            <span class="cc-meta-label">Portfolio</span>
-          </a>
-          <a
-            href="https://masonmau.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cc-meta-link cc-contributor-link"
-            title="Mason Mau — Contributor Portfolio"
-          >
-            <span data-icon="externalLink"></span>
-            <span class="cc-meta-label">by <strong>Mason Mau</strong></span>
-          </a>
-        </div>
-
-        <div class="cc-util-dock">
-          <button type="button" class="cc-dock-btn is-on" id="rail-eval-btn" title="Toggle Evaluation Bar" aria-label="Toggle Evaluation Bar">
-            <span data-icon="evalBar"></span>
-          </button>
-
-          <button type="button" class="cc-dock-btn is-on" id="rail-sound-btn" title="Toggle Sound" aria-label="Toggle Sound">
-            <span data-icon="soundOn" id="rail-sound-icon"></span>
-          </button>
-
-          <button type="button" class="cc-dock-btn" id="rail-focus-btn" title="Focus Mode (Z)" aria-label="Focus Mode">
-            <span data-icon="focus"></span>
-          </button>
-
-          <button type="button" class="cc-dock-btn" id="rail-settings-btn" title="Board &amp; Game Settings" aria-label="Board and Game Settings">
-            <span data-icon="settings"></span>
-          </button>
-
-          <button type="button" class="cc-dock-btn" id="rail-credits-btn" title="Credits &amp; Contributors" aria-label="Credits and Contributors">
-            <span data-icon="info"></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Hover Flyout Submenu -->
-      <div class="cc-flyout is-hidden" id="nav-flyout" role="menu"></div>
-    </aside>
-
-    <!-- Focus Mode Restore Pill -->
-    <button type="button" class="cc-focus-exit is-hidden" id="focus-exit-btn" title="Exit Focus Mode (Z)">
-      <span data-icon="focus"></span>
-      <span>Exit Focus</span>
-    </button>
-
-    <!-- Main Chess Workspace -->
-    <main class="cc-main">
-      <!-- 3-Column Board Workspace -->
-      <div class="cc-board-workspace" id="workspace-board">
-        <section class="cc-board-section">
-          <!-- Vertical Evaluation Bar -->
-          <div class="cc-eval-wrap" id="eval-bar" title="Stockfish 19 Live Evaluation">
-            <div class="cc-eval-white" id="eval-white"></div>
-            <span class="cc-eval-label is-top on-dark" id="eval-label-top"></span>
-            <span class="cc-eval-label is-bottom on-light" id="eval-label-bottom">0.0</span>
-          </div>
-
-          <div class="cc-board-column">
-            <!-- Top Player Bar -->
-            <div class="cc-player-bar">
-              <div class="cc-player-left">
-                <div class="cc-avatar" id="top-avatar"></div>
-                <div class="cc-player-meta">
-                  <div class="cc-player-name-row">
-                    <span class="cc-player-name" id="top-name">Stockfish 19</span>
-                    <span class="cc-player-elo" id="top-elo">(1200)</span>
-                    <span class="cc-thinking-badge is-hidden" id="thinking-badge">
-                      <span class="cc-dot-pulse"></span>
-                      <span>Thinking</span>
-                    </span>
-                  </div>
-                  <div class="cc-captured-row" id="top-captured"></div>
-                </div>
-              </div>
-              <div class="cc-player-right">
-                <div class="cc-clock is-idle is-hidden" id="top-clock">10:00</div>
-              </div>
-            </div>
-
-            <!-- Layered 8x8 Board Stage + Quick Settings Gear -->
-            <div class="cc-board-stage-row">
-              <div class="cc-board-stage" id="board-stage">
-                <div class="cc-board-squares" id="board-squares"></div>
-                <div class="cc-board-pieces" id="board-pieces"></div>
-                <svg class="cc-board-arrows" id="board-arrows" viewBox="0 0 800 800"></svg>
-                <div class="cc-board-badges" id="board-badges"></div>
-
-                <!-- Vision Trainer Target Overlay -->
-                <div class="cc-vision-overlay is-hidden" id="vision-overlay">e4</div>
-
-                <!-- Fog of War Turn Transition Curtain -->
-                <div class="cc-fog-curtain is-hidden" id="fog-curtain">
-                  <div class="cc-fog-card">
-                    <h3 id="fog-curtain-title">Pass Device</h3>
-                    <p>Click below when the next player is ready to view the board.</p>
-                    <button type="button" class="cc-btn-primary" id="fog-reveal-btn" style="height:40px;font-size:14px;">Reveal Board</button>
-                  </div>
-                </div>
-
-                <!-- Inline Move Confirmation Bar -->
-                <div class="cc-confirm-bar is-hidden" id="confirm-move-bar">
-                  <span>Confirm Move?</span>
-                  <button type="button" class="cc-btn-primary cc-btn-sm" id="confirm-ok-btn">Submit</button>
-                  <button type="button" class="cc-btn-secondary cc-btn-sm" id="confirm-cancel-btn">Cancel</button>
-                </div>
-
-                <!-- Inline Pawn Promotion Picker -->
-                <div class="cc-promo-backdrop is-hidden" id="promo-backdrop">
-                  <div class="cc-promo-column" id="promo-column"></div>
-                </div>
-
-                <!-- Game Over Modal -->
-                <div class="cc-gameover-overlay is-hidden" id="gameover-overlay">
-                  <div class="cc-gameover-card">
-                    <div class="cc-gameover-header" id="gameover-header">
-                      <h2 class="cc-gameover-title" id="gameover-title">Game Over</h2>
-                      <p class="cc-gameover-sub" id="gameover-reason">by Checkmate</p>
-                      <button type="button" class="cc-gameover-close" id="gameover-close-btn" aria-label="Close">
-                        <span data-icon="close"></span>
-                      </button>
-                    </div>
-                    <div class="cc-gameover-body">
-                      <div class="cc-gameover-players" id="gameover-players"></div>
-                      <div class="cc-hl" id="gameover-highlights" aria-hidden="true"><div class="cc-hl-inner"></div></div>
-                      <button type="button" class="cc-btn-primary" id="gameover-review-btn" style="font-size:15px;height:44px;">
-                        Game Review
-                      </button>
-                      <button type="button" class="cc-btn-secondary" id="gameover-rematch-btn" style="width:100%;height:40px;">
-                        Play Again
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <button type="button" class="cc-board-gear" id="board-gear-btn" title="Board Settings" aria-label="Board Settings">
-                <span data-icon="settings"></span>
-              </button>
-            </div>
-
-            <!-- Bottom Player Bar -->
-            <div class="cc-player-bar">
-              <div class="cc-player-left">
-                <div class="cc-avatar" id="bottom-avatar"></div>
-                <div class="cc-player-meta">
-                  <div class="cc-player-name-row">
-                    <span class="cc-player-name" id="bottom-name">You</span>
-                    <span class="cc-player-elo" id="bottom-elo"></span>
-                  </div>
-                  <div class="cc-captured-row" id="bottom-captured"></div>
-                </div>
-              </div>
-              <div class="cc-player-right">
-                <div class="cc-clock is-idle is-hidden" id="bottom-clock">10:00</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Right Sidebar Control Panel -->
-        <aside class="cc-panel" aria-label="Game Controls">
-          <div class="cc-panel-header">
-            <div class="cc-panel-title-wrap">
-              <span class="cc-panel-title-icon" id="panel-title-icon"></span>
-              <h1 class="cc-panel-title" id="panel-title">Play Bots</h1>
-            </div>
-          </div>
-          <div class="cc-panel-body" id="panel-body"></div>
-        </aside>
-      </div>
-
-      <!-- Full-Page Workspace (Home Dashboard, Openings Directory, Archive, Stats, Rules) -->
-      <div class="cc-page-workspace is-hidden" id="workspace-page"></div>
-    </main>
-  </div>
-
-  <!-- Floating Dragged Piece Ghost -->
-  <div class="cc-drag-ghost" id="drag-ghost"></div>
-
-  <!-- Settings Modal -->
-  <div class="cc-modal-backdrop is-hidden" id="settings-modal">
-    <div class="cc-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-      <div class="cc-modal-head">
-        <span id="settings-modal-title">Board &amp; Game Settings</span>
-        <button type="button" class="cc-icon-mini" id="settings-close-btn" aria-label="Close Settings">
-          <span data-icon="close"></span>
-        </button>
-      </div>
-      <div class="cc-modal-body" id="settings-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- Credits & Contributors Modal -->
-  <div class="cc-modal-backdrop is-hidden" id="credits-modal">
-    <div class="cc-modal" role="dialog" aria-modal="true" aria-labelledby="credits-modal-title">
-      <div class="cc-modal-head">
-        <span id="credits-modal-title">Credits &amp; Contributors</span>
-        <button type="button" class="cc-icon-mini" id="credits-close-btn" aria-label="Close Credits">
-          <span data-icon="close"></span>
-        </button>
-      </div>
-      <div class="cc-modal-body" id="credits-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- Share / FEN / PGN Modal -->
-  <div class="cc-modal-backdrop is-hidden" id="share-modal">
-    <div class="cc-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
-      <div class="cc-modal-head">
-        <span id="share-modal-title">Export / Load Position</span>
-        <button type="button" class="cc-icon-mini" id="share-close-btn" aria-label="Close">
-          <span data-icon="close"></span>
-        </button>
-      </div>
-      <div class="cc-modal-body" id="share-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- SafeChess Official Launch Announcement Modal (shown on every visit) -->
-  <dialog
-    class="cc-launch-dialog"
-    id="safechess-launch-modal"
-    aria-labelledby="safechess-launch-title"
-    aria-describedby="safechess-launch-desc"
-    closedby="none"
-  >
-    <div class="cc-launch-banner">
+    <figure class="banner" data-keepout>
       <img
         src="/chess/safechess/banner-dark.png"
-        alt="SafeChess — Private chess with friends. Ready for schools."
-        class="cc-launch-banner-img"
+        alt="SafeChess: Private chess with friends. Ready for schools."
         width="1200"
         height="630"
         fetchpriority="high"
-        decoding="sync"
       />
-    </div>
+    </figure>
+  </main>
 
-    <div class="cc-launch-body">
-      <div class="cc-launch-head">
-        <div class="cc-launch-brand-row">
-          <div class="cc-launch-brand">
-            <img
-              src="/chess/safechess/icon.png"
-              alt=""
-              class="cc-launch-icon"
-              width="30"
-              height="30"
-              aria-hidden="true"
-            />
-            <span class="cc-launch-wordmark">SafeChess</span>
-          </div>
-          <span class="cc-launch-pill">
-            <span class="cc-launch-live-dot" aria-hidden="true"></span>
-            Official Launch
-          </span>
-        </div>
+  <dialog class="letter" id="letter" aria-labelledby="letter-title" closedby="any">
+    <button class="letter-close" type="button" id="letter-close" aria-label="Close">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
 
-        <h1 class="cc-launch-title" id="safechess-launch-title">SafeChess is officially LIVE!</h1>
-      </div>
+    <article class="letter-body">
+      <h2 id="letter-title">Why Chess.nova is closing</h2>
 
-      <div class="cc-launch-copy" id="safechess-launch-desc">
-        <p class="cc-launch-lead">
-          SafeChess is now live as our dedicated platform for private online chess, computer play, pass-and-play, analysis, review, and more.
-        </p>
-        <p class="cc-launch-sub">
-          If you want the full SafeChess experience, head over there now. You can also stay on Chess.nova if you prefer.
-        </p>
-      </div>
+      <p>Chess.nova started as a place to play chess with our friends at school.</p>
 
-      <div class="cc-launch-actions">
-        <button type="button" class="cc-launch-cta" id="safechess-go-btn" autofocus>
-          <span>Go to play.safechess.co.uk</span>
-          <svg class="cc-launch-cta-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M4.5 10H15.5M15.5 10L10.75 5.25M15.5 10L10.75 14.75" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
+      <p>
+        It grew into something the people around us actually used. We watched them play, send
+        feedback and come back for another game, and that made us think the idea could go
+        further. SafeChess is what we built from there.
+      </p>
 
-        <button type="button" class="cc-launch-stay" id="safechess-stay-btn" disabled>
-          Stay in Chess.nova
-        </button>
-      </div>
+      <p>
+        Our goals changed along the way. We wanted more people to be able to play, we wanted it
+        to work reliably in schools, and we wanted the chess itself to be better. A few friends
+        playing chess became a project we want to keep working on.
+      </p>
 
-      <div class="cc-launch-lock-meta" id="safechess-lock-meta">
-        <div class="cc-launch-progress" aria-hidden="true">
-          <span class="cc-launch-progress-fill" id="safechess-countdown-bar"></span>
-        </div>
-        <p class="cc-launch-countdown" id="safechess-countdown-text" aria-live="polite" aria-atomic="true">
-          You can stay on Chess.nova in 5s
-        </p>
-      </div>
-    </div>
+      <p>
+        SafeChess is now ready to take over from Chess.nova, so we have closed Chess.nova for
+        good and are putting our time into SafeChess.
+      </p>
+
+      <p>
+        Chess.nova is where we started. We learned from the mistakes we made on it, and a lot of
+        what SafeChess is today came from it.
+      </p>
+
+      <p>
+        Thank you to everyone who played a game, reported a bug, suggested a feature or
+        supported us along the way. We hope to see you on SafeChess.
+      </p>
+
+      <p class="sign">
+        With appreciation,
+        <strong>The founders of SafeChess</strong>
+      </p>
+    </article>
   </dialog>
 
-  <!-- Toast -->
-  <div class="cc-toast is-hidden" id="toast"></div>
+  <script>
+    const swarm = document.getElementById('swarm') as HTMLElement;
+    const names = (swarm.dataset.pieces ?? '').split(',');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  <script src="../../chess/app.ts"></script>
+    interface Floater {
+      el: HTMLElement;
+      x: number; y: number; // base position in px
+      depth: number;
+      rot: number;
+      ox: number; oy: number; // repel offset in px
+      r: number; // half size
+    }
+    let floaters: Floater[] = [];
+
+    function keepouts(): DOMRect[] {
+      return [...document.querySelectorAll<HTMLElement>('[data-keepout]')].map((e) => e.getBoundingClientRect());
+    }
+
+    // Place pieces by rejection sampling: never over the text or banner, never on top of each other.
+    function build() {
+      swarm.replaceChildren();
+      floaters = [];
+      const w = innerWidth, h = innerHeight;
+      const target = w < 640 ? 9 : w < 1000 ? 13 : 18;
+      const blocks = keepouts().map((r) => ({ l: r.left - 28, t: r.top - 28, r: r.right + 28, b: r.bottom + 28 }));
+      let tries = 0;
+      while (floaters.length < target && tries++ < 600) {
+        const depth = 0.4 + Math.random() * 0.6;
+        const size = Math.round(46 + depth * 50);
+        const r = size / 2;
+        const x = r + Math.random() * (w - size);
+        const y = r + Math.random() * (h - size);
+        if (blocks.some((b) => x + r > b.l && x - r < b.r && y + r > b.t && y - r < b.b)) continue;
+        if (floaters.some((f) => Math.hypot(f.x - x, f.y - y) < f.r + r + 24)) continue;
+        const name = names[floaters.length % names.length];
+        const wrap = document.createElement('div');
+        wrap.className = 'piece';
+        wrap.style.width = wrap.style.height = `${size}px`;
+        const img = document.createElement('img');
+        img.src = `/chess/safechess/pieces/${name}.svg`;
+        img.alt = '';
+        img.width = img.height = size;
+        img.draggable = false;
+        img.style.setProperty('--dur', `${7 + Math.random() * 7}s`);
+        img.style.setProperty('--delay', `${-Math.random() * 10}s`);
+        img.style.setProperty('--amp', `${6 + Math.random() * 10}px`);
+        wrap.appendChild(img);
+        swarm.appendChild(wrap);
+        floaters.push({ el: wrap, x, y, depth, rot: (Math.random() - 0.5) * 36, ox: 0, oy: 0, r });
+      }
+      paint(0, 0);
+    }
+
+    let tx = 0, ty = 0; // smoothed parallax, -0.5..0.5
+    let mx = 0, my = 0;
+    let px = -9999, py = -9999;
+
+    function paint(parx: number, pary: number) {
+      for (const f of floaters) {
+        const spin = f.rot + f.ox * 0.15;
+        f.el.style.transform =
+          `translate3d(${(f.x + parx * f.depth * 24 + f.ox).toFixed(1)}px, ${(f.y + pary * f.depth * 24 + f.oy).toFixed(1)}px, 0) translate(-50%, -50%) rotate(${spin.toFixed(1)}deg)`;
+      }
+    }
+
+    function frame() {
+      tx += (mx - tx) * 0.05;
+      ty += (my - ty) * 0.05;
+      for (const f of floaters) {
+        // A light nudge away from the pointer, easing back on its own.
+        const dx = f.x - px, dy = f.y - py;
+        const d = Math.hypot(dx, dy);
+        const reach = 110;
+        if (d < reach && d > 0.1) {
+          const push = (1 - d / reach) * 1.4;
+          f.ox += (dx / d) * push;
+          f.oy += (dy / d) * push;
+        }
+        f.ox *= 0.92;
+        f.oy *= 0.92;
+      }
+      paint(tx, ty);
+      requestAnimationFrame(frame);
+    }
+
+    const letter = document.getElementById('letter') as HTMLDialogElement;
+    document.getElementById('letter-open')?.addEventListener('click', () => {
+      letter.showModal();
+      letter.scrollTop = 0;
+    });
+    document.getElementById('letter-close')?.addEventListener('click', () => letter.close());
+    // Browsers without closedby="any": close when the backdrop is clicked.
+    letter.addEventListener('click', (e) => { if (e.target === letter) letter.close(); });
+
+    build();
+    let lastW = innerWidth;
+    let timer: number | undefined;
+    addEventListener('resize', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { if (innerWidth !== lastW) { lastW = innerWidth; build(); } }, 200);
+    });
+
+    if (!reduce) {
+      addEventListener('pointermove', (e) => {
+        mx = e.clientX / innerWidth - 0.5;
+        my = e.clientY / innerHeight - 0.5;
+        px = e.clientX;
+        py = e.clientY;
+      }, { passive: true });
+      document.documentElement.addEventListener('pointerleave', () => { px = py = -9999; });
+      requestAnimationFrame(frame);
+    }
+    document.body.classList.add('ready');
+  </script>
+
+  <style is:global>
+    @font-face {
+      font-family: 'Bricolage Grotesque Variable';
+      src: url('/fonts/safechess/bricolage-grotesque-latin.woff2') format('woff2-variations');
+      font-weight: 200 800;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Hanken Grotesk Variable';
+      src: url('/fonts/safechess/hanken-grotesk-latin.woff2') format('woff2-variations');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    /* Colours and type taken from safechess.co.uk. */
+    :root {
+      --sc-blue: #1f5fad;
+      --sc-blue-hover: #153f75;
+      --sc-midnight: #10243d;
+      --sc-blue-surface: #eaf1fa;
+      --sc-canvas: #ffffff;
+      --sc-text: #172331;
+      --sc-text-muted: #4a5a6b;
+      --sc-line: #dde3ec;
+      --sc-square-light: #e8eff8;
+      --sc-square-dark: #1f5fad;
+      --sc-last-move: #f3cf6b;
+      --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+      --shadow-float: 0 2px 4px #10243d14, 0 32px 64px -16px #10243d59;
+      --ease-out: cubic-bezier(.2, .7, .2, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100svh;
+      background: var(--sc-canvas);
+      color: var(--sc-text);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* The board: SafeChess's own square colours, drifting one square at a time. */
+    .board {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        conic-gradient(
+          var(--sc-square-light) 25%, var(--sc-square-dark) 0 50%,
+          var(--sc-square-light) 0 75%, var(--sc-square-dark) 0
+        );
+      background-size: 160px 160px;
+      opacity: .13;
+      -webkit-mask-image: radial-gradient(90% 100% at 100% 50%, #000 0%, transparent 85%);
+      mask-image: radial-gradient(90% 100% at 100% 50%, #000 0%, transparent 85%);
+      animation: drift 60s linear infinite;
+    }
+    @keyframes drift { to { background-position: 160px 80px; } }
+
+    .swarm { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .piece {
+      position: absolute; left: 0; top: 0;
+      will-change: transform;
+      opacity: 0;
+      transition: opacity .9s ease;
+    }
+    body.ready .piece { opacity: 1; }
+    .piece img {
+      display: block; width: 100%; height: 100%;
+      filter: drop-shadow(0 10px 12px #10243d2e);
+      animation: bob var(--dur, 9s) ease-in-out var(--delay, 0s) infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(calc(var(--amp, 10px) * -1)); }
+    }
+
+    .page {
+      position: relative; z-index: 2;
+      min-height: 100svh;
+      max-width: 82.5rem; margin: 0 auto;
+      padding: clamp(1.25rem, 4vw, 3rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      align-items: center;
+      gap: clamp(2rem, 5vw, 5rem);
+    }
+
+    .brand {
+      display: inline-flex; align-items: center; gap: .6rem;
+      margin-bottom: clamp(1.5rem, 4vw, 2.75rem);
+      color: var(--sc-text); text-decoration: none;
+      font-family: var(--font-display); font-weight: 650; font-size: 1.35rem; letter-spacing: -.02em;
+    }
+    .brand img { width: 44px; height: 44px; margin: -6px; }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 650;
+      font-size: clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem);
+      line-height: 1.02;
+      letter-spacing: -.04em;
+      color: var(--sc-text);
+      text-wrap: balance;
+    }
+    h1 mark { color: var(--sc-blue); background: none; }
+
+    .lead {
+      margin: 1.25rem 0 0; max-width: 28em;
+      font-size: clamp(1.125rem, 1.07rem + .25vw, 1.25rem);
+      color: var(--sc-text-muted);
+    }
+    .lead a { color: var(--sc-blue); font-weight: 600; text-underline-offset: 3px; }
+    .lead a:hover { color: var(--sc-blue-hover); }
+
+    .actions { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: .6rem;
+      padding: .8rem 1.25rem;
+      background: var(--sc-blue); color: #fff;
+      border: 1px solid transparent; border-radius: 8px;
+      font: 600 1.0625rem/1 var(--font-body); text-decoration: none;
+      transition: background .14s var(--ease-out), transform .14s var(--ease-out);
+    }
+    .btn svg { width: 18px; height: 18px; transition: transform .28s var(--ease-out); }
+    .btn:hover { background: var(--sc-blue-hover); }
+    .btn:hover svg { transform: translateX(3px); }
+    .btn-outline {
+      padding: .8rem 1.25rem;
+      background: transparent; color: var(--sc-text);
+      border: 1px solid #b8c4d3; border-radius: 8px;
+      font: 600 1.0625rem/1 var(--font-body); cursor: pointer;
+      transition: background .14s var(--ease-out), border-color .14s var(--ease-out);
+    }
+    .btn-outline:hover { background: var(--sc-blue-surface); border-color: var(--sc-blue); }
+    button:focus-visible { outline: 3px solid var(--sc-blue); outline-offset: 3px; }
+
+    /* The letter: plain white paper on the page, a reading column, nothing ornamental. */
+    body:has(.letter[open]) { overflow: hidden; }
+    .letter {
+      position: relative;
+      width: min(40rem, calc(100% - 2rem));
+      margin: auto; padding: .5rem;
+      border: 1px solid var(--sc-line); border-radius: 14px;
+      background: var(--sc-canvas); color: var(--sc-text);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+    }
+    .letter[open] { animation: letter-in .28s var(--ease-out); }
+    .letter::backdrop { background: #10243d8c; }
+    @keyframes letter-in { from { opacity: 0; transform: translateY(10px); } }
+    /* Only the text scrolls, so the thin bar sits inside the card's edge instead of against its rounded corner. */
+    .letter-body {
+      max-height: min(calc(86svh - 1rem), 45rem);
+      padding: clamp(1.5rem, 5vw, 2.75rem);
+      overflow-y: auto; overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #b8c4d3 transparent;
+    }
+    .letter-body::-webkit-scrollbar { width: 8px; }
+    .letter-body::-webkit-scrollbar-thumb { background: #b8c4d3; border-radius: 8px; }
+    .letter-body::-webkit-scrollbar-thumb:hover { background: var(--sc-blue); }
+    .letter h2 {
+      margin: 0 3rem 1.5rem 0;
+      font-family: var(--font-display); font-weight: 650;
+      font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
+      line-height: 1.1; letter-spacing: -.03em;
+    }
+    .letter p { margin: 0 0 1.1em; font-size: 1.0625rem; line-height: 1.7; color: var(--sc-text); }
+    .letter .sign { margin: 2rem 0 0; color: var(--sc-text-muted); }
+    .letter .sign strong {
+      display: block; margin-top: .15rem;
+      font-family: var(--font-display); font-weight: 650; font-size: 1.25rem;
+      letter-spacing: -.02em; color: var(--sc-text);
+    }
+    .letter-close {
+      position: absolute; top: 1.25rem; right: 1.5rem;
+      width: 40px; height: 40px;
+      display: grid; place-items: center; padding: 0;
+      background: var(--sc-canvas); color: var(--sc-text-muted);
+      border: 1px solid var(--sc-line); border-radius: 8px; cursor: pointer;
+      z-index: 1;
+    }
+    .letter-close:hover { color: var(--sc-text); background: var(--sc-blue-surface); }
+    .letter-close svg { width: 18px; height: 18px; }
+
+    .back { color: var(--sc-text-muted); font-size: .9375rem; text-underline-offset: 3px; }
+    .back:hover { color: var(--sc-text); }
+
+    .banner {
+      margin: 0;
+      border-radius: 14px; overflow: hidden;
+      box-shadow: var(--shadow-float);
+      border: 1px solid var(--sc-line);
+      background: #17181d;
+    }
+    .banner img { display: block; width: 100%; height: auto; }
+
+    a:focus-visible { outline: 3px solid var(--sc-blue); outline-offset: 3px; border-radius: 4px; }
+
+    @media (max-width: 900px) {
+      .page { grid-template-columns: 1fr; align-content: center; padding-block: 2.5rem; }
+      .banner { order: 2; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .board, .piece img { animation: none; }
+      .piece { transition: none; }
+      .btn, .btn svg, .btn-outline { transition: none; }
+      .letter[open] { animation: none; }
+    }
+  </style>
 </body>
 </html>
